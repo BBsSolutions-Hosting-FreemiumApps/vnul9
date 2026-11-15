@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digitale Visitekaart - Funbedrukkingen</title>
+    <!-- Iconen: inline SVG uit Font Awesome Free 6.0.0-beta3 (Icons: CC BY 4.0, https://fontawesome.com/license/free). Geen externe stylesheet meer nodig. -->
+    <style>
+        /* ---------- RESET & FULL-SCREEN ACHTERGROND ---------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+
+            /* ★★★ NIEUWE ACHTERGROND AFBEELDING ★★★ */
+            /* achtergrond.jpg moet naast dit bestand staan; ontbreekt het, dan toont de pagina de effen kleur hieronder */
+            background-image: url('achtergrond.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+
+            /* Val-back voor als de afbeelding niet laadt */
+            background-color: #0f0c29;
+        }
+
+        /* ---------- DE KAART (gecentreerd, glas) ---------- */
+        .card {
+            position: relative;
+            z-index: 10;
+            max-width: 480px;
+            width: 100%;
+            background: rgba(10, 10, 20, 0.7);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 56px;
+            padding: 36px 28px 30px;
+            box-shadow: 
+                0 30px 80px rgba(0, 0, 0, 0.8),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                0 0 0 1px rgba(255, 255, 255, 0.03);
+            text-align: center;
+            transition: transform 0.2s ease;
+        }
+
+        /* ---- LOGO ---- */
+        .logo {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.15), 0 15px 40px rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            background: #1e293b;
+        }
+        .logo:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.25), 0 20px 50px rgba(0, 0, 0, 0.6);
+        }
+        .logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;   /* was: cover. Nu blijft het hele merkteken zichtbaar in de cirkel */
+            padding: 13%;          /* ruimte rond het merkteken */
+            display: block;
+        }
+        /* Terugval als logo.png niet laadt: initialen in de cirkel (de <img> wordt dan door onerror verwijderd) */
+        .logo-fallback::before {
+            content: 'FB';
+            font-size: 38px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: #f1f5f9;
+        }
+
+        .name {
+            font-size: 30px;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+            margin-bottom: 2px;
+        }
+
+        .title {
+            font-size: 17px;
+            font-weight: 500;
+            color: #c4b5fd;
+            margin-bottom: 2px;
+        }
+
+        .company {
+            font-size: 15px;
+            font-weight: 400;
+            color: #94a3b8;
+            margin-bottom: 14px;
+        }
+
+        .bio {
+            font-size: 14px;
+            font-weight: 400;
+            color: #e2e8f0;
+            background: rgba(255, 255, 255, 0.06);
+            padding: 6px 22px;
+            border-radius: 60px;
+            display: inline-block;
+            margin-bottom: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(4px);
+        }
+
+        /* ---- ICONEN (inline SVG, Font Awesome Free 6.0.0-beta3) ---- */
+        .icon {
+            display: inline-block;
+            height: 1em;
+            vertical-align: -0.125em;
+            overflow: visible;
+            fill: currentColor;
+        }
+        .w576 { width: 1.125em; }
+        .w512 { width: 1em; }
+        .w448 { width: 0.875em; }
+        .w384 { width: 0.75em; }
+
+        /* ---- ★★★ DE GROTE OPSLAAN-KNOP ★★★ ---- */
+        .btn-save {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            width: 100%;
+            padding: 24px 20px;
+            border-radius: 80px;
+            
+            background: linear-gradient(135deg, #f7971e, #ffd200);
+            color: #0b0e14;
+            font-size: 24px;
+            font-weight: 800;
+            border: 4px solid #ffffff;
+            box-shadow: 
+                0 0 0 2px #0b0e14,
+                0 15px 40px rgba(247, 151, 30, 0.5),
+                0 0 30px rgba(255, 210, 0, 0.3);
+            transition: all 0.25s ease;
+            cursor: pointer;
+            text-decoration: none;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            position: relative;
+        }
+
+        /* Pulserende gloed */
+        .btn-save::after {
+            content: '';
+            position: absolute;
+            inset: -6px;
+            border-radius: 80px;
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            animation: pulseRing 2s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        @keyframes pulseRing {
+            0% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.04); opacity: 0.2; }
+            100% { transform: scale(1); opacity: 0.8; }
+        }
+
+        .btn-save .icon {
+            font-size: 30px;
+            color: #0b0e14;
+        }
+
+        .btn-save:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 0 4px #fff, 0 20px 50px rgba(247, 151, 30, 0.7);
+        }
+        .btn-save:active {
+            transform: scale(0.96);
+        }
+
+        .save-hint {
+            font-size: 14px;
+            font-weight: 500;
+            color: #a5b4fc;
+            background: rgba(0,0,0,0.3);
+            padding: 6px 14px;
+            border-radius: 40px;
+            display: inline-block;
+            margin-bottom: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            text-wrap: balance;   /* nieuwe, langere hint: voorkomt een los woord op de tweede regel (smalle schermen) */
+        }
+        .save-hint .icon {
+            color: #ffd200;
+            margin-right: 8px;
+        }
+
+        /* ---- STATUSREGEL NA HET OPSLAAN (leeg en onzichtbaar tot er op de knop is getikt) ---- */
+        .save-status {
+            font-size: 13px;
+            line-height: 1.5;
+            color: #cbd5e1;
+        }
+        .save-status.is-visible {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 10px 16px;
+            margin: -12px 0 28px;
+        }
+        .save-status summary {
+            margin-top: 6px;
+            color: #a5b4fc;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+        .save-status .save-details {
+            margin-top: 6px;
+            color: #ffffff;
+            font-weight: 600;
+            white-space: pre-line;
+        }
+        .save-status button {
+            display: block;
+            margin: 8px auto 0;
+            min-height: 44px;
+            padding: 0 20px;
+            border: 0;
+            border-radius: 40px;
+            background: linear-gradient(135deg, #f7971e, #ffd200);
+            color: #0b0e14;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .save-status button:focus-visible,
+        .save-status summary:focus-visible {
+            outline: 3px solid #ffffff;
+            outline-offset: 2px;
+        }
+
+        /* ---- DE OVERIGE KNOPPEN (6 stuks) ---- */
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+
+        .btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            background: rgba(255, 255, 255, 0.06);
+            padding: 14px 4px;
+            border-radius: 24px;
+            text-decoration: none;
+            color: #f1f5f9;
+            font-size: 12px;
+            font-weight: 600;
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.2s;
+            cursor: pointer;
+            min-height: 70px;
+        }
+        .btn .icon {
+            font-size: 24px;
+            color: #94a3b8;
+            transition: color 0.2s;
+            margin-bottom: 2px;
+        }
+        .btn:nth-child(1) { border-color: rgba(59, 130, 246, 0.3); }
+        .btn:nth-child(2) { border-color: rgba(236, 72, 153, 0.3); }
+        .btn:nth-child(3) { border-color: rgba(16, 185, 129, 0.3); }
+        .btn:nth-child(4) { border-color: rgba(245, 158, 11, 0.3); }
+        .btn:nth-child(5) { border-color: rgba(139, 92, 246, 0.3); }
+        .btn:nth-child(6) { border-color: rgba(34, 211, 238, 0.3); }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-3px);
+        }
+        .btn:hover .icon {
+            color: #ffffff;
+        }
+
+        /* ---- EXTRA INFO (openingstijden) ---- */
+        .extra-info {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 20px;
+            padding: 12px 16px;
+            margin: 16px 0 18px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(4px);
+        }
+        .extra-info p {
+            color: #cbd5e1;
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 0;
+        }
+        .extra-info .icon {
+            color: #ffd200;
+            margin-right: 8px;
+            width: 18px;
+        }
+
+        /* ---------- MOBIEL EERST ---------- */
+        @media (max-width: 480px) {
+            body { padding: 12px; }
+            .card { 
+                padding: 28px 16px 24px; 
+                border-radius: 40px;
+                border-width: 1.5px;
+            }
+            .logo { width: 90px; height: 90px; }
+            .name { font-size: 26px; }
+            .btn-save { 
+                font-size: 20px; 
+                padding: 20px 16px; 
+                border-width: 3px;
+                gap: 12px;
+            }
+            .btn-save .icon { font-size: 26px; }
+            .button-grid { gap: 8px; }
+            .btn { 
+                /* font-size blijft 12px (was 10px) */ 
+                padding: 10px 2px; 
+                min-height: 60px;
+                border-radius: 18px;
+            }
+            .btn .icon { font-size: 20px; }
+            .save-hint { font-size: 12px; }
+            .extra-info p { font-size: 12px; }
+        }
+
+        @media (max-width: 380px) {
+            .btn-save { font-size: 17px; padding: 16px; }
+            .btn { /* font-size blijft 12px (was 9px) */ min-height: 50px; }
+            .btn .icon { font-size: 16px; }
+            .logo { width: 80px; height: 80px; }
+        }
+
+        /* =====================================================================
+           COMPACT-CLAUDE: alleen CSS, alleen toegevoegd. Alle regels hierboven zijn ongewijzigd.
+           A. Desktop/brede tablet: de kaart schaalt mee met de schermhoogte, zodat hij zonder scrollen past.
+           B. Uitgeklapt blok ("Toon de gegevens"): compacter, tekst blijft minstens 12px.
+           ===================================================================== */
+
+        /* Maateenheid --u: 1px, tenzij het scherm lager is dan de kaart (zie A). Zo schaalt alles in dezelfde verhouding. */
+        :root { --u: 1px; }
+
+        /* ---- B. Uitgeklapt blok (alle schermen). Dichte stand en de rest van de kaart blijven zoals ze waren. ---- */
+        .save-status details[open] { line-height: 1.3; }
+        .save-status .save-details { margin-top: calc(3 * var(--u)); font-size: 12px; line-height: 1.3; }
+        /* Alleen als het blok open is (of de gegevens meteen zichtbaar zijn): minder ruimte onder het vak */
+        .save-status.is-visible:has(details[open], > .save-details) {
+            padding-bottom: calc(8 * var(--u));
+            margin-bottom: calc(16 * var(--u));
+        }
+
+        /* ---- A. Alles boven 480px breed (de mobiele regels hierboven blijven voor <= 480px gelden) ---- */
+        @media not all and (max-width: 480px) {
+            /* 900 = schermhoogte (px) waarboven de kaart ongeschaald past (kaart 843px + marge voor de randen en de 12px-ondergrens, die niet meeschalen). Lager scherm: --u krimpt mee, tot 0,6 (daaronder scrolt de pagina gewoon). */
+            :root { --u: max(0.6px, min(1px, 100vh / 900)); }
+            @supports (height: 100svh) {
+                /* svh = de kleinste zichtbare hoogte (met werkbalk), zodat de kaart ook op tablets niet te hoog wordt */
+                :root { --u: max(0.6px, min(1px, 100svh / 900)); }
+                body { min-height: 100svh; }
+            }
+
+            body { padding: calc(16 * var(--u)); }
+            .card {
+                max-width: calc(480 * var(--u));
+                padding: calc(36 * var(--u)) calc(28 * var(--u)) calc(30 * var(--u));
+                border-radius: calc(56 * var(--u));
+            }
+            .logo { width: calc(110 * var(--u)); height: calc(110 * var(--u)); margin-bottom: calc(16 * var(--u)); }
+            .logo-fallback::before { font-size: calc(38 * var(--u)); }
+            .name { font-size: calc(30 * var(--u)); margin-bottom: calc(2 * var(--u)); }
+            .title { font-size: max(12px, calc(17 * var(--u))); margin-bottom: calc(2 * var(--u)); }
+            .company { font-size: max(12px, calc(15 * var(--u))); margin-bottom: calc(14 * var(--u)); }
+            .bio {
+                font-size: max(12px, calc(14 * var(--u)));
+                padding: calc(6 * var(--u)) calc(22 * var(--u));
+                border-radius: calc(60 * var(--u));
+                margin-bottom: calc(28 * var(--u));
+            }
+            .btn-save {
+                gap: calc(16 * var(--u));
+                padding: calc(24 * var(--u)) calc(20 * var(--u));
+                border-radius: calc(80 * var(--u));
+                font-size: calc(24 * var(--u));
+                margin-bottom: calc(8 * var(--u));
+            }
+            .btn-save .icon { font-size: calc(30 * var(--u)); }
+            .save-hint {
+                font-size: max(12px, calc(14 * var(--u)));
+                padding: calc(6 * var(--u)) calc(14 * var(--u));
+                border-radius: calc(40 * var(--u));
+                margin-bottom: calc(28 * var(--u));
+            }
+            .save-status { font-size: max(12px, calc(13 * var(--u))); }
+            .save-status.is-visible {
+                padding: calc(10 * var(--u)) calc(16 * var(--u));
+                margin: calc(-12 * var(--u)) 0 calc(28 * var(--u));
+                border-radius: calc(20 * var(--u));
+            }
+            .save-status summary { margin-top: calc(6 * var(--u)); }
+            .button-grid { gap: calc(10 * var(--u)); margin-bottom: calc(28 * var(--u)); }
+            .btn {
+                gap: calc(4 * var(--u));
+                padding: calc(14 * var(--u)) calc(4 * var(--u));
+                border-radius: calc(24 * var(--u));
+                min-height: calc(70 * var(--u));
+            }
+            .btn .icon { font-size: calc(24 * var(--u)); margin-bottom: calc(2 * var(--u)); }
+            .extra-info {
+                border-radius: calc(20 * var(--u));
+                padding: calc(12 * var(--u)) calc(16 * var(--u));
+                margin: calc(16 * var(--u)) 0 calc(18 * var(--u));
+            }
+            .extra-info p { font-size: max(12px, calc(13 * var(--u))); }
+            .extra-info .icon { width: calc(18 * var(--u)); margin-right: calc(8 * var(--u)); }
+
+        }
+
+        /* =====================================================================
+           RONDE 2 (alleen desktop): de ruimte voor de statusmelding is altijd gereserveerd, dus er verspringt
+           niets als de melding verschijnt, en de kaart is zo klein dat hij inclusief die ruimte past.
+           "Desktop" = breder dan 1199px met een muis (hover + fijne aanwijzer). Tablets en telefoons vallen hier
+           buiten en blijven precies zoals hierboven.
+           ===================================================================== */
+        @media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
+            /* 1040 = kaart 843px + gereserveerde melding (ca. 110px) = 953px, plus marge voor wat niet meeschaalt.
+               Gemeten: met 1020 miste 1280x720 nog 11px. */
+            :root { --u: max(0.6px, min(1px, 100vh / 1040)); }
+            @supports (height: 100svh) {
+                :root { --u: max(0.6px, min(1px, 100svh / 1040)); }
+            }
+            :root { --fs: max(12px, calc(13 * var(--u))); }   /* lettergrootte van de melding, zelfde som als hierboven */
+
+            /* Gereserveerd, ook als de melding leeg is, op dezelfde plek met dezelfde marges als de zichtbare melding.
+               Hoogte = de hoogste melding met het blok dicht: de variant met de knop (rand 2px + padding 20u + 1 regel
+               + 8u + knop 44u) of de variant met de opklapregel (rand 2px + padding 20u + 2 regels + 6u + 1 regel). */
+            .save-status {
+                margin: calc(-12 * var(--u)) 0 calc(28 * var(--u));
+                min-height: max(calc(2px + 72 * var(--u) + 1.5 * var(--fs)), calc(2px + 26 * var(--u) + 4.5 * var(--fs)));
+            }
+            /* De lagere melding staat verticaal in het midden van de gereserveerde ruimte */
+            .save-status.is-visible { display: flex; flex-direction: column; justify-content: center; }
+            /* Met een muis is geen 44px-aanraakdoel nodig: de knop schaalt mee (minstens 24px bij u = 0,6) */
+            .save-status button { margin-top: calc(8 * var(--u)); min-height: calc(44 * var(--u)); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+
+        <!-- ★★★ LOGO ★★★ -->
+        <div class="logo" role="img" aria-label="Logo Funbedrukkingen">
+            <img src="logo.png" alt="" onerror="this.parentNode.classList.add('logo-fallback');this.remove()">
+        </div>
+
+        <!-- PERSOONLIJKE GEGEVENS -->
+        <div class="name">Peter Vondeling</div>
+        <div class="title">Eigenaar</div>
+        <div class="company">🏢 Funbedrukkingen</div>
+        <div class="bio">✨ "Alles voor bedrukking en promotie"</div>
+
+        <!-- ★★★ GROTE OPSLAAN-KNOP ★★★ -->
+        <button id="saveContactBtn" class="btn-save">
+            <svg class="icon w576" viewBox="0 0 576 512" aria-hidden="true" focusable="false"><path d="M512 32H64C28.65 32 0 60.65 0 96v320c0 35.35 28.65 64 64 64h448c35.35 0 64-28.65 64-64V96C576 60.65 547.3 32 512 32zM176 128c35.35 0 64 28.65 64 64s-28.65 64-64 64s-64-28.65-64-64S140.7 128 176 128zM272 384h-192C71.16 384 64 376.8 64 368C64 323.8 99.82 288 144 288h64c44.18 0 80 35.82 80 80C288 376.8 280.8 384 272 384zM496 320h-128C359.2 320 352 312.8 352 304S359.2 288 368 288h128C504.8 288 512 295.2 512 304S504.8 320 496 320zM496 256h-128C359.2 256 352 248.8 352 240S359.2 224 368 224h128C504.8 224 512 231.2 512 240S504.8 256 496 256zM496 192h-128C359.2 192 352 184.8 352 176S359.2 160 368 160h128C504.8 160 512 167.2 512 176S504.8 192 496 192z"/></svg> 📇 Opslaan in telefoon
+        </button>
+        <div class="save-hint">
+            <svg class="icon w512" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M256 0C114.6 0 0 114.6 0 256s114.6 256 256 256s256-114.6 256-256S397.4 0 256 0zM371.8 211.8l-128 128C238.3 345.3 231.2 348 224 348s-14.34-2.719-19.81-8.188l-64-64c-10.91-10.94-10.91-28.69 0-39.63c10.94-10.94 28.69-10.94 39.63 0L224 280.4l108.2-108.2c10.94-10.94 28.69-10.94 39.63 0C382.7 183.1 382.7 200.9 371.8 211.8z"/></svg> Tik, open het bestand en bevestig = klaar!
+        </div>
+        <!-- Statusregel: leeg en onzichtbaar tot er op de knop is getikt -->
+        <div id="saveStatus" class="save-status" role="status" aria-live="polite"></div>
+
+        <!-- ACTIEKNOPPEN -->
+        <div class="button-grid">
+            <a href="tel:+31685421725" class="btn"><svg class="icon w512" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M18.92 351.2l108.5-46.52c12.78-5.531 27.77-1.801 36.45 8.98l44.09 53.82c69.25-34 125.5-90.31 159.5-159.5l-53.81-44.04c-10.75-8.781-14.41-23.69-8.974-36.47l46.51-108.5c6.094-13.91 21.1-21.52 35.79-18.11l100.8 23.25c14.25 3.25 24.22 15.8 24.22 30.46c0 252.3-205.2 457.5-457.5 457.5c-14.67 0-27.18-9.968-30.45-24.22l-23.25-100.8C-2.571 372.4 5.018 357.2 18.92 351.2z"/></svg> Bellen</a>
+            <a href="mailto:info@funbedrukkingen.nl" class="btn"><svg class="icon w512" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M256 352c-16.53 0-33.06-5.422-47.16-16.41L0 173.2V400C0 426.5 21.49 448 48 448h416c26.51 0 48-21.49 48-48V173.2l-208.8 162.5C289.1 346.6 272.5 352 256 352zM16.29 145.3l212.2 165.1c16.19 12.6 38.87 12.6 55.06 0l212.2-165.1C505.1 137.3 512 125 512 112C512 85.49 490.5 64 464 64h-416C21.49 64 0 85.49 0 112C0 125 6.01 137.3 16.29 145.3z"/></svg> Mail</a>
+            <a href="https://www.funbedrukkingen.nl" target="_blank" class="btn"><svg class="icon w512" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M352 256C352 278.2 350.8 299.6 348.7 320H163.3C161.2 299.6 159.1 278.2 159.1 256C159.1 233.8 161.2 212.4 163.3 192H348.7C350.8 212.4 352 233.8 352 256zM503.9 192C509.2 212.5 512 233.9 512 256C512 278.1 509.2 299.5 503.9 320H380.8C382.9 299.4 384 277.1 384 256C384 234 382.9 212.6 380.8 192H503.9zM493.4 160H376.7C366.7 96.14 346.9 42.62 321.4 8.442C399.8 29.09 463.4 85.94 493.4 160zM344.3 160H167.7C173.8 123.6 183.2 91.38 194.7 65.35C205.2 41.74 216.9 24.61 228.2 13.81C239.4 3.178 248.7 0 256 0C263.3 0 272.6 3.178 283.8 13.81C295.1 24.61 306.8 41.74 317.3 65.35C328.8 91.38 338.2 123.6 344.3 160H344.3zM18.61 160C48.59 85.94 112.2 29.09 190.6 8.442C165.1 42.62 145.3 96.14 135.3 160H18.61zM131.2 192C129.1 212.6 127.1 234 127.1 256C127.1 277.1 129.1 299.4 131.2 320H8.065C2.8 299.5 0 278.1 0 256C0 233.9 2.8 212.5 8.065 192H131.2zM194.7 446.6C183.2 420.6 173.8 388.4 167.7 352H344.3C338.2 388.4 328.8 420.6 317.3 446.6C306.8 470.3 295.1 487.4 283.8 498.2C272.6 508.8 263.3 512 255.1 512C248.7 512 239.4 508.8 228.2 498.2C216.9 487.4 205.2 470.3 194.7 446.6H194.7zM190.6 503.6C112.2 482.9 48.59 426.1 18.61 352H135.3C145.3 415.9 165.1 469.4 190.6 503.6V503.6zM321.4 503.6C346.9 469.4 366.7 415.9 376.7 352H493.4C463.4 426.1 399.8 482.9 321.4 503.6V503.6z"/></svg> Website</a>
+            <a href="https://www.google.com/maps/search/?api=1&query=Westzijdeweg+4a+2391+JG+Hazerswoude-Dorp" target="_blank" class="btn"><svg class="icon w384" viewBox="0 0 384 512" aria-hidden="true" focusable="false"><path d="M168.3 499.2C116.1 435 0 279.4 0 192C0 85.96 85.96 0 192 0C298 0 384 85.96 384 192C384 279.4 267 435 215.7 499.2C203.4 514.5 180.6 514.5 168.3 499.2H168.3zM192 256C227.3 256 256 227.3 256 192C256 156.7 227.3 128 192 128C156.7 128 128 156.7 128 192C128 227.3 156.7 256 192 256z"/></svg> Route</a>
+            <a href="https://funbedrukkingen.nl/offerte-formulier/" class="btn"><svg class="icon w384" viewBox="0 0 384 512" aria-hidden="true" focusable="false"><path d="M256 0v128h128L256 0zM288 256H96v64h192V256zM224 128L224 0H48C21.49 0 0 21.49 0 48v416C0 490.5 21.49 512 48 512h288c26.51 0 48-21.49 48-48V160h-127.1C238.3 160 224 145.7 224 128zM64 72C64 67.63 67.63 64 72 64h80C156.4 64 160 67.63 160 72v16C160 92.38 156.4 96 152 96h-80C67.63 96 64 92.38 64 88V72zM64 136C64 131.6 67.63 128 72 128h80C156.4 128 160 131.6 160 136v16C160 156.4 156.4 160 152 160h-80C67.63 160 64 156.4 64 152V136zM320 440c0 4.375-3.625 8-8 8h-80C227.6 448 224 444.4 224 440v-16c0-4.375 3.625-8 8-8h80c4.375 0 8 3.625 8 8V440zM320 240v96c0 8.875-7.125 16-16 16h-224C71.13 352 64 344.9 64 336v-96C64 231.1 71.13 224 80 224h224C312.9 224 320 231.1 320 240z"/></svg> Offerte</a>
+            <a href="https://wa.me/31685421725" target="_blank" class="btn"><svg class="icon w448" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg> WhatsApp</a>
+        </div>
+
+        <!-- ★★★ EXTRA INFORMATIE (openingstijden) ★★★ -->
+        <div class="extra-info">
+            <p>
+                <svg class="icon w512" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M256 512C114.6 512 0 397.4 0 256C0 114.6 114.6 0 256 0C397.4 0 512 114.6 512 256C512 397.4 397.4 512 256 512zM232 256C232 264 236 271.5 242.7 275.1L338.7 339.1C349.7 347.3 364.6 344.3 371.1 333.3C379.3 322.3 376.3 307.4 365.3 300L280 243.2V120C280 106.7 269.3 96 255.1 96C242.7 96 231.1 106.7 231.1 120L232 256z"/></svg> <strong>Openingstijden:</strong><br>
+                Ma – Vr: 09:00 – 17:00<br>
+                Za – Zo: Gesloten
+            </p>
+        </div>
+
+    </div>
+
+    <!-- ---------- JAVASCRIPT: .VCF GENEREREN (MET UITGEBREIDE VELDEN) ---------- -->
+    <script>
+        // ---- Statusregel onder de opslaan-knop (vervangt de alert) ----
+        const saveStatus = document.getElementById('saveStatus');
+
+        function clearStatus() {
+            saveStatus.textContent = '';
+            saveStatus.classList.remove('is-visible');
+        }
+
+        // options: { buttonText, onButton } voor een knop; { lines, summary } voor de gegevens
+        // (met summary: opklapbaar, zonder summary: meteen zichtbaar)
+        function showStatus(message, options) {
+            options = options || {};
+            clearStatus();
+
+            const text = document.createElement('div');
+            text.textContent = message;
+            saveStatus.appendChild(text);
+
+            if (options.lines) {
+                const list = document.createElement('div');
+                list.className = 'save-details';
+                list.textContent = options.lines.join('\n');
+                if (options.summary) {
+                    const details = document.createElement('details');
+                    const summary = document.createElement('summary');
+                    summary.textContent = options.summary;
+                    details.appendChild(summary);
+                    details.appendChild(list);
+                    saveStatus.appendChild(details);
+                } else {
+                    saveStatus.appendChild(list);
+                }
+            }
+
+            if (options.buttonText) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.textContent = options.buttonText;
+                button.addEventListener('click', options.onButton);
+                saveStatus.appendChild(button);
+            }
+
+            saveStatus.classList.add('is-visible');
+        }
+
+        document.getElementById('saveContactBtn').addEventListener('click', async function(e) {
+            e.preventDefault();
+            clearStatus();
+
+            // ⬇️ GEGEVENS VAN HET VISITEKAARTJE
+            const firstName = "Peter";
+            const lastName = "Vondeling";
+            const fullName = firstName + " " + lastName;
+            const company = "Funbedrukkingen";
+            const phone = "+31685421725";
+            const email = "info@funbedrukkingen.nl";
+            const website = "https://www.funbedrukkingen.nl";
+            const street = "Westzijdeweg 4a";
+            const postalCode = "2391 JG";
+            const city = "Hazerswoude-Dorp";
+            const country = "Nederland";
+
+            // ★ EXTRA VELDEN (toegevoegd)
+            const categories = "Drukkerij, Promotie, Textielbedrukking";
+            const note = "Openingstijden: Ma-Vr 09:00-17:00 | Za-Zo gesloten. " +
+                         "Alles voor bedrukking en promotie.";
+
+            // Bouw de vCard (met extra velden)
+            const vcardLines = [
+                "BEGIN:VCARD",
+                "VERSION:3.0",
+                "FN:" + fullName,
+                "N:" + lastName + ";" + firstName + ";;;",
+                "ORG:" + company,
+                "TEL;TYPE=CELL:" + phone,
+                "EMAIL:" + email,
+                "URL:" + website,
+                "ADR;TYPE=WORK:;;" + street + ";" + city + ";;" + postalCode + ";" + country,
+                "CATEGORIES:" + categories,
+                "NOTE:" + note,
+                "END:VCARD"
+            ];
+            const vcardData = vcardLines.join("\r\n") + "\r\n";
+
+            // Download via anker-link: gebruikt door de fallback (optie 2) en door de knop in de statusregel
+            function downloadVcf() {
+                const blob = new Blob([vcardData], { type: 'text/vcard;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `${firstName}_${lastName}_contact.vcf`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                setTimeout(() => URL.revokeObjectURL(url), 5000);
+            }
+
+            // Download starten en het resultaat zichtbaar melden (in plaats van een alert)
+            function downloadAndReport() {
+                const contactLines = [
+                    fullName + " – " + company,
+                    phone,
+                    email,
+                    street,
+                    postalCode + " " + city
+                ];
+                try {
+                    downloadVcf();
+                    showStatus('Contactbestand gedownload. Open het bestand om het contact toe te voegen.', {
+                        lines: contactLines,
+                        summary: 'Gebeurt er niets? Toon de gegevens'
+                    });
+                } catch (downloadError) {
+                    showStatus('Opslaan mislukt. Probeer het later opnieuw, of kopieer de gegevens handmatig:', {
+                        lines: contactLines
+                    });
+                    console.error(downloadError);
+                }
+            }
+
+            // Optie 1: navigator.share (iPhone/Android)
+            if (navigator.share) {
+                try {
+                    const blob = new Blob([vcardData], { type: 'text/vcard' });
+                    const file = new File([blob], `${firstName}_${lastName}.vcf`, { type: 'text/vcard' });
+                    await navigator.share({
+                        title: 'Contact',
+                        files: [file]
+                    });
+                    return;
+                } catch (shareError) {
+                    if (shareError.name !== 'AbortError') {
+                        console.warn('Share mislukt, fallback naar download', shareError);
+                    } else {
+                        // AbortError = geannuleerd, maar ook "geen deelbestemming beschikbaar":
+                        // geef de bezoeker daarom een zichtbare weg naar de download
+                        showStatus('Delen geannuleerd of niet mogelijk.', {
+                            buttonText: 'Download het contactbestand',
+                            onButton: downloadAndReport
+                        });
+                        return;
+                    }
+                }
+            }
+
+            // Optie 2: Fallback – download via anker-link
+            downloadAndReport();
+        });
+    </script>
+
+</body>
+</html>
