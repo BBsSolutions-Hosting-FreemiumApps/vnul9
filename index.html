@@ -463,12 +463,31 @@
                Hoogte = de hoogste melding met het blok dicht: de variant met de knop (rand 2px + padding 20u + 1 regel
                + 8u + knop 44u) of de variant met de opklapregel (rand 2px + padding 20u + 2 regels + 6u + 1 regel). */
             .save-status {
-                margin: calc(-12 * var(--u)) 0 calc(28 * var(--u));
-                min-height: max(calc(2px + 72 * var(--u) + 1.5 * var(--fs)), calc(2px + 26 * var(--u) + 4.5 * var(--fs)));
+                margin: 0; min-height: 0; --x: max(calc(2px + 72 * var(--u) + 1.5 * var(--fs)), calc(2px + 26 * var(--u) + 4.5 * var(--fs)));
             }
             /* De lagere melding staat verticaal in het midden van de gereserveerde ruimte */
-            .save-status.is-visible { display: flex; flex-direction: column; justify-content: center; }
+            .save-status.is-visible { display: block; }
             /* Met een muis is geen 44px-aanraakdoel nodig: de knop schaalt mee (minstens 24px bij u = 0,6) */
+            .save-status button { margin-top: calc(8 * var(--u)); min-height: calc(44 * var(--u)); }
+        }
+        /* =====================================================================
+           COMPACT-CLAUDE-3: nieuwe indeling. Openingstijden onder de gele knop; onderaan een vaste plek
+           ("bottom-slot") met de hint, die bij een tik door de statusmelding wordt vervangen.
+           ===================================================================== */
+        .extra-info { margin: 12px 0 16px; }
+        .button-grid { margin-bottom: 14px; }
+        .bottom-slot { display: flex; flex-direction: column; justify-content: center; text-align: center; }
+        .bottom-slot .save-hint { margin: 0 auto; }
+        .bottom-slot .save-status.is-visible { margin: 0 !important; }
+        .bottom-slot:has(.save-status.is-visible) .save-hint { display: none; }
+        @media not all and (max-width: 480px) {
+            :root { --u: max(0.6px, min(1px, 100vh / 1040)); }
+            @supports (height: 100svh) { :root { --u: max(0.6px, min(1px, 100svh / 1040)); } }
+            :root { --fs: max(12px, calc(13 * var(--u))); }
+            .extra-info { margin: calc(12 * var(--u)) 0 calc(16 * var(--u)); }
+            .button-grid { margin-bottom: calc(14 * var(--u)); }
+            .bottom-slot { min-height: max(calc(2px + 72 * var(--u) + 1.5 * var(--fs)), calc(2px + 26 * var(--u) + 4.5 * var(--fs))); }
+            .bottom-slot .save-status.is-visible { margin: 0 !important; }
             .save-status button { margin-top: calc(8 * var(--u)); min-height: calc(44 * var(--u)); }
         }
     </style>
@@ -492,11 +511,15 @@
         <button id="saveContactBtn" class="btn-save">
             <svg class="icon w576" viewBox="0 0 576 512" aria-hidden="true" focusable="false"><path d="M512 32H64C28.65 32 0 60.65 0 96v320c0 35.35 28.65 64 64 64h448c35.35 0 64-28.65 64-64V96C576 60.65 547.3 32 512 32zM176 128c35.35 0 64 28.65 64 64s-28.65 64-64 64s-64-28.65-64-64S140.7 128 176 128zM272 384h-192C71.16 384 64 376.8 64 368C64 323.8 99.82 288 144 288h64c44.18 0 80 35.82 80 80C288 376.8 280.8 384 272 384zM496 320h-128C359.2 320 352 312.8 352 304S359.2 288 368 288h128C504.8 288 512 295.2 512 304S504.8 320 496 320zM496 256h-128C359.2 256 352 248.8 352 240S359.2 224 368 224h128C504.8 224 512 231.2 512 240S504.8 256 496 256zM496 192h-128C359.2 192 352 184.8 352 176S359.2 160 368 160h128C504.8 160 512 167.2 512 176S504.8 192 496 192z"/></svg> 📇 Opslaan in telefoon
         </button>
-        <div class="save-hint">
-            <svg class="icon w512" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M256 0C114.6 0 0 114.6 0 256s114.6 256 256 256s256-114.6 256-256S397.4 0 256 0zM371.8 211.8l-128 128C238.3 345.3 231.2 348 224 348s-14.34-2.719-19.81-8.188l-64-64c-10.91-10.94-10.91-28.69 0-39.63c10.94-10.94 28.69-10.94 39.63 0L224 280.4l108.2-108.2c10.94-10.94 28.69-10.94 39.63 0C382.7 183.1 382.7 200.9 371.8 211.8z"/></svg> Tik, open het bestand en bevestig = klaar!
+
+        <!-- ★★★ EXTRA INFORMATIE (openingstijden) ★★★ -->
+        <div class="extra-info">
+            <p>
+                <svg class="icon w512" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M256 512C114.6 512 0 397.4 0 256C0 114.6 114.6 0 256 0C397.4 0 512 114.6 512 256C512 397.4 397.4 512 256 512zM232 256C232 264 236 271.5 242.7 275.1L338.7 339.1C349.7 347.3 364.6 344.3 371.1 333.3C379.3 322.3 376.3 307.4 365.3 300L280 243.2V120C280 106.7 269.3 96 255.1 96C242.7 96 231.1 106.7 231.1 120L232 256z"/></svg> <strong>Openingstijden:</strong><br>
+                Ma – Vr: 09:00 – 17:00<br>
+                Za – Zo: Gesloten
+            </p>
         </div>
-        <!-- Statusregel: leeg en onzichtbaar tot er op de knop is getikt -->
-        <div id="saveStatus" class="save-status" role="status" aria-live="polite"></div>
 
         <!-- ACTIEKNOPPEN -->
         <div class="button-grid">
@@ -508,13 +531,13 @@
             <a href="https://wa.me/31685421725" target="_blank" class="btn"><svg class="icon w448" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg> WhatsApp</a>
         </div>
 
-        <!-- ★★★ EXTRA INFORMATIE (openingstijden) ★★★ -->
-        <div class="extra-info">
-            <p>
-                <svg class="icon w512" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M256 512C114.6 512 0 397.4 0 256C0 114.6 114.6 0 256 0C397.4 0 512 114.6 512 256C512 397.4 397.4 512 256 512zM232 256C232 264 236 271.5 242.7 275.1L338.7 339.1C349.7 347.3 364.6 344.3 371.1 333.3C379.3 322.3 376.3 307.4 365.3 300L280 243.2V120C280 106.7 269.3 96 255.1 96C242.7 96 231.1 106.7 231.1 120L232 256z"/></svg> <strong>Openingstijden:</strong><br>
-                Ma – Vr: 09:00 – 17:00<br>
-                Za – Zo: Gesloten
-            </p>
+        <!-- Onderaan: hint, of (na een tik) de statusmelding op dezelfde plek -->
+        <div class="bottom-slot">
+        <div class="save-hint">
+            <svg class="icon w512" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M256 0C114.6 0 0 114.6 0 256s114.6 256 256 256s256-114.6 256-256S397.4 0 256 0zM371.8 211.8l-128 128C238.3 345.3 231.2 348 224 348s-14.34-2.719-19.81-8.188l-64-64c-10.91-10.94-10.91-28.69 0-39.63c10.94-10.94 28.69-10.94 39.63 0L224 280.4l108.2-108.2c10.94-10.94 28.69-10.94 39.63 0C382.7 183.1 382.7 200.9 371.8 211.8z"/></svg> Tik, open het bestand en bevestig = klaar!
+        </div>
+        <!-- Statusregel: leeg en onzichtbaar tot er op de knop is getikt -->
+        <div id="saveStatus" class="save-status" role="status" aria-live="polite"></div>
         </div>
 
     </div>
