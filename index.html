@@ -567,6 +567,16 @@
         /* Bedrijfsnaam staat boven het logo */
         .card .company { margin-bottom: 10px; }
         @media not all and (max-width: 480px) { .card .company { margin-bottom: calc(10 * var(--u)); } }
+
+        /* Lettergroottes omhoog: knoplabels, slogan en hint minimaal 14px; gele knop minder padding; kleinere gereserveerde ruimte onderaan */
+        .button-grid .btn { font-size: 14px; }
+        .bio, .save-hint { font-size: 14px; }
+        @media (max-width: 480px) { .save-hint { font-size: 14px; } }
+        @media not all and (max-width: 480px) {
+            .bio, .save-hint { font-size: 14px; }
+            .btn-save { padding: calc(21 * var(--u)) calc(20 * var(--u)); }
+            .bottom-slot { min-height: calc(0.6 * max(calc(2px + 72 * var(--u) + 1.5 * var(--fs)), calc(2px + 26 * var(--u) + 4.5 * var(--fs)))); }
+        }
     </style>
 </head>
 <body>
@@ -583,7 +593,7 @@
         <!-- PERSOONLIJKE GEGEVENS -->
         <div class="name">Peter Vondeling</div>
         <div class="title">Eigenaar</div>
-        <div class="bio">✨ Helpt bedrijven opvallen met professionele bedrukking en promotionele gadgets</div>
+        <div class="bio">✨ Opvallen met bedrukking en gadgets</div>
 
         <!-- ★★★ GROTE OPSLAAN-KNOP ★★★ -->
         <button id="saveContactBtn" class="btn-save">
