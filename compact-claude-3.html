@@ -721,8 +721,8 @@
 
             // Download starten en het resultaat zichtbaar melden (in plaats van een alert)
             function downloadAndReport() {
+                // Naam en bedrijf staan al op de kaart: niet herhalen onder "Gebeurt er niets?"
                 const contactLines = [
-                    fullName + " – " + company,
                     phone,
                     email,
                     street,
@@ -736,7 +736,7 @@
                     });
                 } catch (downloadError) {
                     showStatus('Opslaan mislukt. Probeer het later opnieuw, of kopieer de gegevens handmatig:', {
-                        lines: contactLines
+                        lines: [fullName + " – " + company].concat(contactLines)
                     });
                     console.error(downloadError);
                 }
