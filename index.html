@@ -359,6 +359,118 @@
             .btn .icon { font-size: 16px; }
             .logo { width: 80px; height: 80px; }
         }
+
+        /* =====================================================================
+           COMPACT-CLAUDE: alleen CSS, alleen toegevoegd. Alle regels hierboven zijn ongewijzigd.
+           A. Desktop/brede tablet: de kaart schaalt mee met de schermhoogte, zodat hij zonder scrollen past.
+           B. Uitgeklapt blok ("Toon de gegevens"): compacter, tekst blijft minstens 12px.
+           ===================================================================== */
+
+        /* Maateenheid --u: 1px, tenzij het scherm lager is dan de kaart (zie A). Zo schaalt alles in dezelfde verhouding. */
+        :root { --u: 1px; }
+
+        /* ---- B. Uitgeklapt blok (alle schermen). Dichte stand en de rest van de kaart blijven zoals ze waren. ---- */
+        .save-status details[open] { line-height: 1.3; }
+        .save-status .save-details { margin-top: calc(3 * var(--u)); font-size: 12px; line-height: 1.3; }
+        /* Alleen als het blok open is (of de gegevens meteen zichtbaar zijn): minder ruimte onder het vak */
+        .save-status.is-visible:has(details[open], > .save-details) {
+            padding-bottom: calc(8 * var(--u));
+            margin-bottom: calc(16 * var(--u));
+        }
+
+        /* ---- A. Alles boven 480px breed (de mobiele regels hierboven blijven voor <= 480px gelden) ---- */
+        @media not all and (max-width: 480px) {
+            /* 900 = schermhoogte (px) waarboven de kaart ongeschaald past (kaart 843px + marge voor de randen en de 12px-ondergrens, die niet meeschalen). Lager scherm: --u krimpt mee, tot 0,6 (daaronder scrolt de pagina gewoon). */
+            :root { --u: max(0.6px, min(1px, 100vh / 900)); }
+            @supports (height: 100svh) {
+                /* svh = de kleinste zichtbare hoogte (met werkbalk), zodat de kaart ook op tablets niet te hoog wordt */
+                :root { --u: max(0.6px, min(1px, 100svh / 900)); }
+                body { min-height: 100svh; }
+            }
+
+            body { padding: calc(16 * var(--u)); }
+            .card {
+                max-width: calc(480 * var(--u));
+                padding: calc(36 * var(--u)) calc(28 * var(--u)) calc(30 * var(--u));
+                border-radius: calc(56 * var(--u));
+            }
+            .logo { width: calc(110 * var(--u)); height: calc(110 * var(--u)); margin-bottom: calc(16 * var(--u)); }
+            .logo-fallback::before { font-size: calc(38 * var(--u)); }
+            .name { font-size: calc(30 * var(--u)); margin-bottom: calc(2 * var(--u)); }
+            .title { font-size: max(12px, calc(17 * var(--u))); margin-bottom: calc(2 * var(--u)); }
+            .company { font-size: max(12px, calc(15 * var(--u))); margin-bottom: calc(14 * var(--u)); }
+            .bio {
+                font-size: max(12px, calc(14 * var(--u)));
+                padding: calc(6 * var(--u)) calc(22 * var(--u));
+                border-radius: calc(60 * var(--u));
+                margin-bottom: calc(28 * var(--u));
+            }
+            .btn-save {
+                gap: calc(16 * var(--u));
+                padding: calc(24 * var(--u)) calc(20 * var(--u));
+                border-radius: calc(80 * var(--u));
+                font-size: calc(24 * var(--u));
+                margin-bottom: calc(8 * var(--u));
+            }
+            .btn-save .icon { font-size: calc(30 * var(--u)); }
+            .save-hint {
+                font-size: max(12px, calc(14 * var(--u)));
+                padding: calc(6 * var(--u)) calc(14 * var(--u));
+                border-radius: calc(40 * var(--u));
+                margin-bottom: calc(28 * var(--u));
+            }
+            .save-status { font-size: max(12px, calc(13 * var(--u))); }
+            .save-status.is-visible {
+                padding: calc(10 * var(--u)) calc(16 * var(--u));
+                margin: calc(-12 * var(--u)) 0 calc(28 * var(--u));
+                border-radius: calc(20 * var(--u));
+            }
+            .save-status summary { margin-top: calc(6 * var(--u)); }
+            .button-grid { gap: calc(10 * var(--u)); margin-bottom: calc(28 * var(--u)); }
+            .btn {
+                gap: calc(4 * var(--u));
+                padding: calc(14 * var(--u)) calc(4 * var(--u));
+                border-radius: calc(24 * var(--u));
+                min-height: calc(70 * var(--u));
+            }
+            .btn .icon { font-size: calc(24 * var(--u)); margin-bottom: calc(2 * var(--u)); }
+            .extra-info {
+                border-radius: calc(20 * var(--u));
+                padding: calc(12 * var(--u)) calc(16 * var(--u));
+                margin: calc(16 * var(--u)) 0 calc(18 * var(--u));
+            }
+            .extra-info p { font-size: max(12px, calc(13 * var(--u))); }
+            .extra-info .icon { width: calc(18 * var(--u)); margin-right: calc(8 * var(--u)); }
+
+        }
+
+        /* =====================================================================
+           RONDE 2 (alleen desktop): de ruimte voor de statusmelding is altijd gereserveerd, dus er verspringt
+           niets als de melding verschijnt, en de kaart is zo klein dat hij inclusief die ruimte past.
+           "Desktop" = breder dan 1199px met een muis (hover + fijne aanwijzer). Tablets en telefoons vallen hier
+           buiten en blijven precies zoals hierboven.
+           ===================================================================== */
+        @media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
+            /* 1040 = kaart 843px + gereserveerde melding (ca. 110px) = 953px, plus marge voor wat niet meeschaalt.
+               Gemeten: met 1020 miste 1280x720 nog 11px. */
+            :root { --u: max(0.6px, min(1px, 100vh / 1040)); }
+            @supports (height: 100svh) {
+                :root { --u: max(0.6px, min(1px, 100svh / 1040)); }
+            }
+            :root { --fs: max(12px, calc(13 * var(--u))); }   /* lettergrootte van de melding, zelfde som als hierboven */
+
+            /* Gereserveerd, ook als de melding leeg is, op dezelfde plek met dezelfde marges als de zichtbare melding.
+               Hoogte = de hoogste melding met het blok dicht: de variant met de knop (rand 2px + padding 20u + 1 regel
+               + 8u + knop 44u) of de variant met de opklapregel (rand 2px + padding 20u + 2 regels + 6u + 1 regel). */
+            .save-status {
+                margin: calc(-12 * var(--u)) 0 calc(28 * var(--u));
+                min-height: max(calc(2px + 72 * var(--u) + 1.5 * var(--fs)), calc(2px + 26 * var(--u) + 4.5 * var(--fs)));
+            }
+            /* De lagere melding staat verticaal in het midden van de gereserveerde ruimte */
+            .save-status.is-visible { display: flex; flex-direction: column; justify-content: center; }
+            /* Met een muis is geen 44px-aanraakdoel nodig: de knop schaalt mee (minstens 24px bij u = 0,6) */
+            .save-status button { margin-top: calc(8 * var(--u)); min-height: calc(44 * var(--u)); }
+        }
     </style>
 </head>
 <body>
