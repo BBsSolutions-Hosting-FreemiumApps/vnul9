@@ -644,21 +644,111 @@
         }
 
         /* =====================================================================
-           DESKTOP-INDELING (vanaf 1200px breed): het beeld is verdeeld in 35% | 30% | 35%.
-           De kaart staat in het midden en is precies 30% van het beeld; links en rechts blijft 35% vrij voor later
+           DESKTOP-INDELING (vanaf 1200px breed): het beeld is verdeeld in 30% | 40% | 30%.
+           De kaart staat in het midden en is precies 40% van het beeld; links en rechts blijft 30% vrij voor later
            (nieuwe blokken komen daar met grid-column: 1 of grid-column: 3).
            Telefoons en tablets tot 11 inch (smaller dan 1200px) houden hun eigen maat.
            ===================================================================== */
         @media (min-width: 1200px) {
             body {
                 display: grid;
-                grid-template-columns: 35% 30% 35%;
+                grid-template-columns: 30% 40% 30%;
                 justify-content: normal;
                 align-items: center;
                 padding-left: 0;
                 padding-right: 0;
             }
             .card { grid-column: 2; width: 100%; max-width: none; }
+        }
+
+        /* =====================================================================
+           GLAS-STIJL: matglas met kleur erachter, lichte randen en een glans op de bovenrand.
+           Staat achtergrond.jpg naast dit bestand, dan komt die als eerste laag boven de gekleurde bollen
+           (en ziet de kaart daar dwars doorheen); ontbreekt het bestand, dan tonen de bollen hieronder.
+           ===================================================================== */
+        body {
+            background-image:
+                url('achtergrond.jpg'),
+                radial-gradient(circle 18vmin at 27% 22%, #c084fc 0%, #7c3aed 55%, #4c1d95 calc(100% - 1px), transparent 100%),
+                radial-gradient(circle 16vmin at 73% 78%, #fcd34d 0%, #f97316 55%, #be185d calc(100% - 1px), transparent 100%),
+                radial-gradient(circle 11vmin at 28% 90%, #67e8f9 0%, #0891b2 60%, #164e63 calc(100% - 1px), transparent 100%),
+                radial-gradient(circle 7vmin at 72% 12%, #f9a8d4 0%, #db2777 calc(100% - 1px), transparent 100%),
+                radial-gradient(ellipse 75% 55% at 50% 0%, rgba(99, 102, 241, 0.35), transparent 70%),
+                linear-gradient(160deg, #15103f 0%, #0d0b2b 55%, #0a1230 100%);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        @media (max-width: 480px) {
+            /* Smal scherm: de bollen aan de randen, zodat er naast de kaart ook iets scherp te zien is */
+            body {
+                background-image:
+                    url('achtergrond.jpg'),
+                    radial-gradient(circle 26vmin at 0% 12%, #c084fc 0%, #7c3aed 55%, #4c1d95 calc(100% - 1px), transparent 100%),
+                    radial-gradient(circle 24vmin at 100% 88%, #fcd34d 0%, #f97316 55%, #be185d calc(100% - 1px), transparent 100%),
+                    radial-gradient(circle 16vmin at 0% 96%, #67e8f9 0%, #0891b2 60%, #164e63 calc(100% - 1px), transparent 100%),
+                    radial-gradient(circle 10vmin at 100% 6%, #f9a8d4 0%, #db2777 calc(100% - 1px), transparent 100%),
+                    linear-gradient(160deg, #15103f 0%, #0d0b2b 55%, #0a1230 100%);
+            }
+        }
+
+        /* De kaart zelf: doorschijnend, wazig, met een lichte rand en glans linksboven */
+        .card {
+            background:
+                linear-gradient(135deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.05) 34%, rgba(255, 255, 255, 0) 60%),
+                rgba(16, 13, 44, 0.46);
+            backdrop-filter: blur(26px) saturate(170%);
+            -webkit-backdrop-filter: blur(26px) saturate(170%);
+            border: 1px solid rgba(255, 255, 255, 0.30);
+            box-shadow:
+                0 30px 80px rgba(0, 0, 0, 0.55),
+                inset 0 1px 0 rgba(255, 255, 255, 0.50),
+                inset 1px 0 0 rgba(255, 255, 255, 0.18),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.10),
+                inset 0 0 60px rgba(255, 255, 255, 0.04);
+        }
+
+        /* Glaslagen op de kaart: slogan, hint, openingstijden, knoppen */
+        .bio, .save-hint {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03)), rgba(8, 6, 28, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.20);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+        .extra-info {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+            border: 1px solid rgba(255, 255, 255, 0.20);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+        .button-grid .btn, .text-size-btn {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03));
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #f1f5f9;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 6px 16px rgba(0, 0, 0, 0.18);
+        }
+        .button-grid .btn:hover, .text-size-btn:hover {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.09));
+            border-color: rgba(255, 255, 255, 0.45);
+        }
+        .text-size-btn[aria-pressed="true"] { background: #e2e8f0; border-color: #ffffff; }
+        .button-grid .btn-accent {
+            background: linear-gradient(135deg, #34d399, #10b981);
+            border: 1px solid #a7f3d0;
+            color: #04210f;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 6px 18px rgba(16, 185, 129, 0.35);
+        }
+        .button-grid .btn-accent:hover { background: linear-gradient(135deg, #6ee7b7, #34d399); border-color: #ffffff; }
+        .save-status.is-visible { background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05)); border-color: rgba(255, 255, 255, 0.20); }
+        /* Op lichter glas iets lichtere tekst, zodat het contrast boven 4,5:1 blijft */
+        .company { color: #e2e8f0; }
+        .title { color: #d8ccff; }
+        .save-hint { color: #dbe4ff; }
+
+        /* Geen backdrop-filter, of "minder transparantie" gevraagd: dichter glas zonder blur */
+        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+            .card { background: rgba(16, 13, 44, 0.92); }
+        }
+        @media (prefers-reduced-transparency: reduce) {
+            .card { background: rgba(16, 13, 44, 0.94); backdrop-filter: none; -webkit-backdrop-filter: none; }
         }
     </style>
 </head>
