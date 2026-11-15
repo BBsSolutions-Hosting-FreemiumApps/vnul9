@@ -4,6 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Digitale Visitekaart - Funbedrukkingen</title>
+    <meta name="description" content="Peter Vondeling, eigenaar van Funbedrukkingen. Opvallen met bedrukking en gadgets: bel, mail of app direct, vraag een offerte aan of sla het contact op in je telefoon.">
+    <meta name="theme-color" content="#0f0c29">
+    <link rel="icon" type="image/png" href="logo.png">
+    <!-- Voorbeeld bij het delen van de link (WhatsApp, e-mail, social media) -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="nl_NL">
+    <meta property="og:site_name" content="Funbedrukkingen">
+    <meta property="og:title" content="Peter Vondeling – Funbedrukkingen">
+    <meta property="og:description" content="Opvallen met bedrukking en gadgets. Sla het contact op, bel, app of vraag een offerte aan.">
+    <meta property="og:image" content="https://bbssolutions-hosting-freemiumapps.github.io/vnul9/delen.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Peter Vondeling, eigenaar van Funbedrukkingen, met het logo">
+    <meta name="twitter:card" content="summary_large_image">
     <!-- Iconen: inline SVG uit Font Awesome Free 6.0.0-beta3 (Icons: CC BY 4.0, https://fontawesome.com/license/free). Geen externe stylesheet meer nodig. -->
     <style>
         /* ---------- RESET & FULL-SCREEN ACHTERGROND ---------- */
@@ -719,13 +733,13 @@
             border: 1px solid rgba(255, 255, 255, 0.20);
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
         }
-        .button-grid .btn, .text-size-btn {
+        .button-grid .btn, .text-size-btn, .social {
             background: linear-gradient(160deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03));
             border: 1px solid rgba(255, 255, 255, 0.22);
             color: #f1f5f9;
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 6px 16px rgba(0, 0, 0, 0.18);
         }
-        .button-grid .btn:hover, .text-size-btn:hover {
+        .button-grid .btn:hover, .text-size-btn:hover, .social:hover {
             background: linear-gradient(160deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.09));
             border-color: rgba(255, 255, 255, 0.45);
         }
@@ -749,6 +763,52 @@
         }
         @media (prefers-reduced-transparency: reduce) {
             .card { background: rgba(16, 13, 44, 0.94); backdrop-filter: none; -webkit-backdrop-filter: none; }
+        }
+
+        /* =====================================================================
+           NIEUW: "Nu open/gesloten", sociale iconen, tikgevoel en rustige beweging
+           ===================================================================== */
+        /* Nu open / Nu gesloten (de tekst komt uit het script onderaan; zonder JavaScript blijft het verborgen) */
+        .open-now {
+            display: inline-flex; align-items: center; gap: 6px;
+            margin-left: 8px; padding: 1px 10px 1px 8px;
+            border-radius: 40px; border: 1px solid transparent;
+            font-weight: 600; white-space: nowrap; vertical-align: middle;
+        }
+        .open-now[hidden] { display: none; }
+        .open-now::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+        .open-now.is-open { color: #6ee7b7; background: rgba(16, 185, 129, 0.16); border-color: rgba(110, 231, 183, 0.45); }
+        .open-now.is-open::before { box-shadow: 0 0 0 3px rgba(110, 231, 183, 0.25); }
+        .open-now.is-closed { color: #fecdd3; background: rgba(244, 63, 94, 0.16); border-color: rgba(254, 205, 211, 0.40); }
+
+        /* Onderste rij: sociale iconen links, lettergrootte rechts (zelfde hoogte als de rij die er al stond) */
+        .card-tools { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; }
+        .card-tools .text-size { margin-top: 0; }
+        .socials { display: flex; gap: 8px; }
+        .social {
+            display: flex; align-items: center; justify-content: center;
+            width: 44px; height: 44px; border-radius: 50%;
+            text-decoration: none; cursor: pointer;
+        }
+        .social .icon { font-size: 20px; }
+        .social-instagram .icon { color: #f9a8d4; }
+        .social-facebook .icon { color: #60a5fa; }
+        .social:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
+        @media (hover: hover) and (pointer: fine) {
+            .social { width: 34px; height: 34px; }
+            .social .icon { font-size: 17px; }
+        }
+        @media not all and (max-width: 480px) { .card-tools { margin-top: calc(10 * var(--u)); } }
+
+        /* Tikgevoel: de knop zakt even in (de trilling zit in het script onderaan) */
+        .button-grid .btn:active, .social:active, .text-size-btn:active { transform: scale(0.96); }
+
+        /* Wie "minder beweging" heeft ingesteld: geen pulserende gloed, geen zweven of inzakken */
+        @media (prefers-reduced-motion: reduce) {
+            .btn-save::after { animation: none; }
+            .btn, .btn-save, .logo, .social, .text-size-btn { transition: none; }
+            .btn:hover, .btn-save:hover, .logo:hover,
+            .btn:active, .btn-save:active, .social:active, .text-size-btn:active { transform: none; }
         }
     </style>
 </head>
@@ -777,7 +837,7 @@
         <!-- ★★★ EXTRA INFORMATIE (openingstijden) ★★★ -->
         <div class="extra-info">
             <p class="hours-line">
-                <svg class="icon w512" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M256 512C114.6 512 0 397.4 0 256C0 114.6 114.6 0 256 0C397.4 0 512 114.6 512 256C512 397.4 397.4 512 256 512zM232 256C232 264 236 271.5 242.7 275.1L338.7 339.1C349.7 347.3 364.6 344.3 371.1 333.3C379.3 322.3 376.3 307.4 365.3 300L280 243.2V120C280 106.7 269.3 96 255.1 96C242.7 96 231.1 106.7 231.1 120L232 256z"/></svg> Ma–Vr 09:00–17:00
+                <svg class="icon w512" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M256 512C114.6 512 0 397.4 0 256C0 114.6 114.6 0 256 0C397.4 0 512 114.6 512 256C512 397.4 397.4 512 256 512zM232 256C232 264 236 271.5 242.7 275.1L338.7 339.1C349.7 347.3 364.6 344.3 371.1 333.3C379.3 322.3 376.3 307.4 365.3 300L280 243.2V120C280 106.7 269.3 96 255.1 96C242.7 96 231.1 106.7 231.1 120L232 256z"/></svg> Ma–Vr 09:00–17:00 <span class="open-now" id="openNow" hidden></span>
             </p>
             <!-- Uitklapblok zonder JavaScript; hier kan later meer informatie bij -->
             <details class="more">
@@ -807,10 +867,16 @@
         <div id="saveStatus" class="save-status" role="status" aria-live="polite"></div>
         </div>
 
-        <!-- Lettergrootte: A+ (groter) en A++ (nog groter); nog een keer tikken zet het terug -->
-        <div class="text-size" role="group" aria-label="Lettergrootte">
-            <button type="button" class="text-size-btn" data-level="1" aria-pressed="false" aria-label="Grotere letters">A+</button>
-            <button type="button" class="text-size-btn" data-level="2" aria-pressed="false" aria-label="Nog grotere letters">A++</button>
+        <!-- Onderste rij: links de sociale iconen, rechts de lettergrootte (A+ groter, A++ nog groter; nog een keer tikken zet het terug) -->
+        <div class="card-tools">
+            <div class="socials">
+                <a class="social social-instagram" href="https://www.instagram.com/funbedrukkingen/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg class="icon w448" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></svg></a>
+                <a class="social social-facebook" href="https://www.facebook.com/profile.php?id=61571652566299" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg class="icon w512" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M504 256C504 119 393 8 256 8S8 119 8 256c0 123.78 90.69 226.38 209.25 245V327.69h-63V256h63v-54.64c0-62.15 37-96.48 93.67-96.48 27.14 0 55.52 4.84 55.52 4.84v61h-31.28c-30.8 0-40.41 19.12-40.41 38.73V256h68.78l-11 71.69h-57.78V501C413.31 482.38 504 379.78 504 256z"/></svg></a>
+            </div>
+            <div class="text-size" role="group" aria-label="Lettergrootte">
+                <button type="button" class="text-size-btn" data-level="1" aria-pressed="false" aria-label="Grotere letters">A+</button>
+                <button type="button" class="text-size-btn" data-level="2" aria-pressed="false" aria-label="Nog grotere letters">A++</button>
+            </div>
         </div>
 
     </div>
@@ -988,6 +1054,41 @@
                     var level = this.getAttribute('aria-pressed') === 'true' ? 0 : Number(this.getAttribute('data-level'));
                     apply(level);
                     try { localStorage.setItem('bigText', String(level)); } catch (e) {}
+                });
+            }
+        })();
+    </script>
+
+    <!-- Nu open / Nu gesloten, en een korte trilling bij een tik (los van het vCard-script) -->
+    <script>
+        (function () {
+            // Openingstijden in Nederlandse tijd: ma t/m vr 09:00-17:00, za en zo gesloten (feestdagen worden niet bijgehouden)
+            var el = document.getElementById('openNow');
+            var OPEN = 9 * 60, CLOSE = 17 * 60, WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+            function update() {
+                var parts;
+                try {
+                    parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Amsterdam', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
+                } catch (e) { return; }   // geen tijdzone-ondersteuning: niets tonen
+                var day = '', h = 0, m = 0;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i].type === 'weekday') day = parts[i].value;
+                    if (parts[i].type === 'hour') h = parseInt(parts[i].value, 10) % 24;
+                    if (parts[i].type === 'minute') m = parseInt(parts[i].value, 10);
+                }
+                var t = h * 60 + m;
+                var open = WEEKDAYS.indexOf(day) !== -1 && t >= OPEN && t < CLOSE;
+                el.textContent = open ? 'Nu open' : 'Nu gesloten';
+                el.className = 'open-now ' + (open ? 'is-open' : 'is-closed');
+                el.hidden = false;
+            }
+            if (el) { update(); setInterval(update, 60000); }
+
+            // Tikgevoel: 15 ms trillen op telefoons die dat kunnen; niet bij "minder beweging"
+            var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (navigator.vibrate && !reduce) {
+                document.addEventListener('click', function (e) {
+                    if (e.target.closest && e.target.closest('.btn-save, .btn, .social, .text-size-btn')) navigator.vibrate(15);
                 });
             }
         })();
