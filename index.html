@@ -1212,7 +1212,9 @@ html[data-card-style="minimal"] .icon-btn:not(.icon-btn--quiet) { background: tr
 .sheet__grab::before { content: ""; width: 42px; height: 5px; border-radius: 3px; background: rgb(var(--fg) / .28); }
 .sheet__head { flex: none; display: flex; align-items: center; gap: 12px; padding: 4px 14px 12px 20px; }
 .sheet__title { flex: 1; min-width: 0; font: 800 1.375rem/1.15 var(--font-display); letter-spacing: -.02em; }
-.sheet__body { display: grid; gap: 16px; align-content: start; padding: 2px 20px 22px; overflow-y: auto; overscroll-behavior: contain; }
+/* minmax(0, 1fr): de kolom groeit niet mee met lange tekst (zoals een lang adres in de linkbalk) */
+.sheet__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; padding: 2px 20px 22px; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
+.sheet__body > * { min-width: 0; }
 .sheet__lead { font-size: 1rem; color: rgb(var(--muted)); }
 @media (min-width: 640px) {
     .sheet-layer { align-items: center; padding: 24px; }
@@ -1317,10 +1319,10 @@ html[data-card-style="minimal"] .icon-btn:not(.icon-btn--quiet) { background: tr
     line-height: 1.4;
 }
 .notice .ico { margin-top: 2px; font-size: 1.25rem; color: rgb(var(--p-ink)); }
-.stack { display: grid; gap: 8px; }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 
 /* Offerteformulier */
-.quote { display: grid; gap: 16px; }
+.quote { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .quote__choices { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .quote__choices > legend { float: left; width: 100%; margin-bottom: 2px; padding: 0; }
 .choice { position: relative; display: inline-flex; }
@@ -1329,7 +1331,9 @@ html[data-card-style="minimal"] .icon-btn:not(.icon-btn--quiet) { background: tr
 .choice input:checked + span { background: rgb(var(--fg)); color: rgb(var(--bg)); border-color: transparent; }
 .choice input:focus-visible + span { outline: 3px solid rgb(var(--p-ink)); outline-offset: 2px; }
 @media (hover: hover) { .choice input:not(:checked) + span:hover { background: var(--tile-hover); } }
-.quote__row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.quote__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.quote__row .input { min-width: 0; }
+@media (max-width: 380px) { .quote__row { grid-template-columns: minmax(0, 1fr); } }   /* smalle telefoon: aantal en datum onder elkaar */
 .quote__error { padding: 10px 12px; border-radius: var(--r-ctrl); background: rgb(var(--bad) / .14); color: rgb(var(--bad-ink)); font-weight: 600; }
 .quote__error[hidden] { display: none; }
 .quote__hint { text-align: center; }
@@ -1863,7 +1867,8 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
     /* Links: QR-vak onder de opslaan-knop, social media onderaan.
        Rechts: contactknoppen onderaan, op één lijn met de social media. */
     /* even hoog als de rij contactknoppen (31 px rand, opvulling en tussenruimte + icoon en label in rem), dus bij elke lettergrootte op één lijn */
-    html[data-desktop="landscape"] .cta { margin-bottom: auto; }   /* werk, reviews en social media onderaan de kolom */
+    html[data-desktop="landscape"] .cta { margin-bottom: auto; }
+    html[data-desktop="landscape"] .reviews { order: -1; }   /* rechts bovenaan, boven de openingstijden */   /* werk, reviews en social media onderaan de kolom */
     html[data-desktop="landscape"] .socials { order: 2; min-height: calc(31px + var(--round, 2.625rem) + 1.05rem); align-items: center; }
     html[data-desktop="landscape"] .quick-wrap { order: 3; margin-top: auto; }
 
@@ -3727,12 +3732,30 @@ const SizeMenu = {
 const Handoff = {
     get node() { return $("#slot-handoff"); },
     get isOpen() { const node = this.node; return !!node && node.classList.contains("is-open"); },
+    hover: false,
+    /* Muis over de kleine QR-code: de grote verschijnt meteen, en verdwijnt als de muis weggaat */
+    bind() {
+        const node = this.node;
+        if (!node) return;
+        let timer = 0;
+        node.addEventListener("pointerenter", (event) => {
+            if (event.pointerType !== "mouse") return;
+            clearTimeout(timer);
+            if (!this.isOpen && node.classList.contains("is-ready")) { this.set(true); this.hover = true; }
+        });
+        node.addEventListener("pointerleave", (event) => {
+            if (event.pointerType !== "mouse" || !this.hover) return;
+            timer = setTimeout(() => { if (this.hover) this.set(false); }, 300);
+        });
+    },
     start() {
+        this.bind();
         setTimeout(() => {
             const node = this.node;
             if (!node) return;
+            const used = node.classList.contains("is-ready");   // al gebruikt (muis erover of geklikt): niet nog eens vanzelf opspringen
             node.classList.add("is-ready");
-            if (node.hidden || !node.getClientRects().length) return;   // telefoon, tablet of geen deelbaar adres
+            if (used || node.hidden || !node.getClientRects().length) return;   // ook niet op telefoon, tablet of zonder deelbaar adres
             if (Sheets.isOpen || document.body.classList.contains("is-editing")) return;   // niet storen
             this.set(true, true);
             setTimeout(() => { if (this.node && this.node.classList.contains("is-auto")) this.set(false); }, 3000);
@@ -3741,6 +3764,7 @@ const Handoff = {
     set(open, auto = false) {
         const node = this.node;
         if (!node) return;
+        this.hover = false;
         node.classList.add("is-ready");
         node.classList.toggle("is-open", open);
         node.classList.toggle("is-auto", open && auto);
@@ -3749,8 +3773,8 @@ const Handoff = {
         if (open) this.place();
         else setTimeout(() => { if (!this.isOpen) node.classList.remove("is-down"); }, 500);   // na het dichtgaan weer boven
     },
-    /* klik tijdens het automatische opspringen: blijft open; anders aan/uit */
-    click() { this.set(!this.isOpen || this.node.classList.contains("is-auto")); },
+    /* klik terwijl hij vanzelf of door de muis open is: blijft open; anders aan/uit */
+    click() { this.set(!this.isOpen || this.hover || this.node.classList.contains("is-auto")); },
     /* onder de kleine QR-code als daar plaats is in het venster, anders erboven */
     place() {
         const node = this.node, pop = node && $(".handoff__pop", node);
@@ -3889,7 +3913,9 @@ const Align = {
         this.sizes(card);
         const columns = colA.getClientRects().length > 0;   // op een telefoon en in de brede indeling zijn de kolommen onzichtbaar
         if (!columns || !name || document.documentElement.dataset.cardStyle === "bento") { card.style.removeProperty("--b-top"); return; }
-        const first = Array.from(colB.children)
+        /* de openingstijden (staat er een reviewknop boven, dan blijft "Nu open" toch naast de naam); anders de bovenste regel */
+        const hours = $("#slot-hours");
+        const first = hours && !hours.hidden && hours.getClientRects().length ? hours : Array.from(colB.children)
             .filter((node) => node.getClientRects().length)
             .sort((a, b) => this.top(a, card) - this.top(b, card))[0];
         const head = first && (first.firstElementChild || first);   // de kop, niet het hele (misschien opengeklapte) vak
@@ -4188,10 +4214,10 @@ const Card = {
                 </header>
                 <section class="cta" id="slot-cta" style="--i:3"></section>
                 <section class="work" id="slot-gallery" style="--i:8"></section>
-                <div class="reviews" id="slot-reviews" style="--i:8"></div>
                 <nav class="socials" id="slot-socials" aria-label="Social media" style="--i:9"></nav>
             </div>
             <div class="card__col card__col--b">
+                <div class="reviews" id="slot-reviews" style="--i:4"></div>
                 <div class="quick-wrap" style="--i:4">
                     <nav class="quick" id="slot-quick" aria-label="Direct contact"></nav>
                     <div class="qa-pop" id="qa-pop" role="group" hidden></div>
