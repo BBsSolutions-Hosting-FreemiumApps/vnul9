@@ -424,6 +424,8 @@ img, svg { display: block; max-width: 100%; }
     transition: transform .6s var(--spring);
 }
 .avatar--rounded { border-radius: 30px; }
+button.avatar { padding: 0; border: 0; cursor: zoom-in; }
+@media (hover: hover) { button.avatar:hover { transform: scale(1.04); } }
 .avatar__img { width: 100%; height: 100%; object-fit: cover; transition: opacity .5s; }
 .avatar--contain .avatar__img { object-fit: contain; padding: 13%; }
 .avatar.is-loading .avatar__img { opacity: 0; }
@@ -644,11 +646,12 @@ img, svg { display: block; max-width: 100%; }
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: center;   /* "Nu open" en de tijd in het midden */
     gap: 4px 10px;
     width: 100%;
     min-height: 54px;
-    padding: 10px 42px 10px 12px;
-    text-align: left;
+    padding: 10px 42px;
+    text-align: center;
 }
 .status {
     display: inline-flex;
@@ -675,9 +678,11 @@ img, svg { display: block; max-width: 100%; }
 }
 .hours.is-open .hours__panel { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .42s var(--ease), visibility 0s; }
 .hours__inner { min-height: 0; overflow: hidden; }
+/* De dagen gecentreerd: dag rechts uitgelijnd, tijd links, rond het midden van het vak */
 .hours__list { display: grid; gap: 7px; padding: 4px 16px 14px; font-size: .9375rem; }
-.hours__row { display: flex; justify-content: space-between; gap: 16px; color: rgb(var(--muted)); }
-.hours__row dd { font-variant-numeric: tabular-nums; text-align: right; }
+.hours__row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; color: rgb(var(--muted)); }
+.hours__row dt { text-align: right; }
+.hours__row dd { font-variant-numeric: tabular-nums; text-align: left; }
 .hours__row.is-today { font-weight: 700; color: rgb(var(--fg)); }
 @keyframes pulse-dot {
     0% { box-shadow: 0 0 0 0 rgb(var(--ok) / .55); }
@@ -885,8 +890,55 @@ a.row__main { transition: background .2s; }
 }
 
 /* Voet: lettergrootte, delen, instellingen */
-.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
-.foot__right { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.foot { position: relative; z-index: 6; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+.foot__group { display: flex; align-items: center; gap: 4px; }
+.foot__group--end { justify-content: flex-end; }
+
+/* Lettergrootte op telefoon en tablet: één knop, het lijstje klapt omhoog open */
+.sizemenu { position: relative; }
+.sizemenu__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 44px;
+    padding: 0 12px 0 13px;
+    border-radius: var(--r-pill);
+    background: var(--tile);
+    border: 1px solid var(--line);
+    font-size: .9375rem;
+    font-weight: 700;
+    transition: background .25s, border-color .25s;
+}
+.sizemenu__btn > .ico:first-child { font-size: 1.25rem; }
+.sizemenu__caret { font-size: .875rem; color: rgb(var(--faint)); transform: rotate(180deg); transition: transform .3s var(--ease); }
+.sizemenu__btn[aria-expanded="true"] { border-color: rgb(var(--p) / .8); }
+.sizemenu__btn[aria-expanded="true"] .sizemenu__caret { transform: none; }
+.sizemenu__list {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 10px);
+    z-index: 20;
+    display: grid;
+    gap: 4px;
+    width: max-content;
+    min-width: 190px;
+    padding: 6px;
+    border-radius: 20px;
+    background: var(--panel-solid);
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 24px 50px -18px rgb(2 1 16 / .7);
+    transform: translateX(-50%);
+    transform-origin: 50% 100%;
+    animation: sizemenu-in .32s var(--spring) both;
+}
+.sizemenu__list[hidden] { display: none; }
+@keyframes sizemenu-in { from { opacity: 0; transform: translateX(-50%) translateY(10px) scale(.92); } }
+.sizemenu__item { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px 0 12px; border-radius: 14px; text-align: left; font-weight: 600; }
+.sizemenu__item[aria-pressed="true"] { background: rgb(var(--fg)); color: rgb(var(--bg)); }
+@media (hover: hover) { .sizemenu__item:not([aria-pressed="true"]):hover { background: var(--tile-hover); } }
+.sizemenu__a { flex: none; width: 3rem; font-weight: 800; }   /* rem: de woorden ernaast staan recht onder elkaar */
+.sizemenu__item[data-level="1"] .sizemenu__a { font-size: 1.15em; }
+.sizemenu__item[data-level="2"] .sizemenu__a { font-size: 1.3em; }
 .textsize { display: inline-flex; padding: 3px; border-radius: var(--r-pill); background: var(--tile); border: 1px solid var(--line); }
 .textsize__btn {
     min-width: 46px;
@@ -1579,8 +1631,8 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
    zijn ze onzichtbaar en staat alles onder elkaar, in dezelfde volgorde als altijd. */
 .card__col { display: contents; }
 .socials { order: 1; }
-.scan, .foot { order: 2; }
-.scan { display: none; }
+.foot { order: 2; }
+.handoff { display: none; }
 .proof { container: kaart / inline-size; }
 @media (min-width: 1000px) {
     .proof { max-width: 880px; }
@@ -1589,22 +1641,65 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
     .stage { padding-top: 34px; padding-bottom: 14px; }
 }
 
-/* QR-vak in de kaart: om op de telefoon verder te gaan. Alleen op een groot scherm met muis. */
-.scan {
-    align-items: center;
-    gap: 14px;
-    padding: 10px 16px 10px 10px;
-    border-radius: var(--r-tile);
-    background: var(--tile);
-    border: 1px solid var(--line);
-    text-align: left;
-    transition: background .25s, border-color .25s, transform .3s var(--ease);
+/* QR-code onder de lettergrootte, om de kaart op de telefoon te openen. Alleen op een computer met muis.
+   Eerst onzichtbaar (de ruimte is er al, dus er verspringt niets); zie Handoff in het script. */
+.handoff { position: relative; z-index: 6; justify-content: center; height: 52px; margin-top: 12px; }
+.handoff__mini {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    padding: 6px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 14px 28px -14px rgb(2 1 16 / .8), 0 0 0 1px var(--card-border);
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(.3);
+    transition: opacity .3s, transform .5s var(--spring), visibility 0s .5s;
 }
-.scan__qr { flex: none; width: 84px; height: 84px; overflow: hidden; border-radius: 10px; background: #fff; }   /* kleiner scant een telefoon minder betrouwbaar */
-.scan__qr svg { width: 100%; height: 100%; }
-.scan__text { display: grid; gap: 2px; font-size: .875rem; line-height: 1.35; color: rgb(var(--muted)); text-wrap: balance; }
-.scan__text strong { font: 700 1rem/1.2 var(--font-display); color: rgb(var(--fg)); }
-@media (hover: hover) { .scan:hover { background: var(--tile-hover); border-color: var(--line-strong); transform: translateY(-2px); } }
+.handoff.is-ready:not(.is-auto) .handoff__mini { opacity: 1; visibility: visible; transform: none; transition: opacity .3s, transform .5s var(--spring), visibility 0s; }
+.handoff__mini[aria-expanded="true"] { box-shadow: 0 0 0 3px rgb(var(--p)), 0 14px 28px -14px rgb(2 1 16 / .8); }
+@media (hover: hover) { .handoff.is-ready:not(.is-auto) .handoff__mini:hover { transform: scale(1.08); } }
+:is(.handoff__qr, .handoff__big) { display: block; width: 100%; height: 100%; }
+:is(.handoff__qr, .handoff__big) svg { display: block; width: 100%; height: 100%; }
+.handoff__pop {
+    position: absolute;
+    bottom: calc(100% + 12px);
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: max-content;
+    padding: 12px 22px 12px 12px;
+    border-radius: 24px;
+    background: var(--panel-solid);
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 30px 60px -22px rgb(2 1 16 / .8);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-50%) scale(.25);
+    transform-origin: 50% 100%;
+    transition: opacity .25s, transform .45s var(--ease), visibility 0s .45s;
+}
+.handoff.is-down .handoff__pop { bottom: auto; top: calc(100% + 12px); transform-origin: 50% 0; }
+.handoff.is-open .handoff__pop { opacity: 1; visibility: visible; transform: translateX(-50%); transition: opacity .2s, transform .5s var(--spring), visibility 0s; }
+.handoff__big { flex: none; width: 148px; height: 148px; padding: 14px; border-radius: 16px; background: #fff; }   /* groot genoeg en met een witte rand: zo scant een telefoon vlot */
+.handoff__text { display: grid; gap: 4px; font-size: .9375rem; line-height: 1.35; color: rgb(var(--muted)); }
+.handoff__text strong { font: 700 1.125rem/1.2 var(--font-display); color: rgb(var(--fg)); }
+
+/* Het logo groot in beeld */
+.zoom { inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 24px; border: 0; background: transparent; color: #fff; overflow: hidden; }
+.zoom[open] { display: grid; place-items: center; }
+.zoom::backdrop { background: rgb(8 6 24 / .8); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.zoom__figure { display: grid; justify-items: center; gap: 18px; margin: 0; cursor: zoom-out; animation: zoom-in .5s var(--spring) both; }
+.zoom__img { display: block; width: min(72vmin, 360px); aspect-ratio: 1; overflow: hidden; border-radius: 50%; background: var(--avatar-bg, #fff); box-shadow: 0 0 0 6px rgb(255 255 255 / .92), 0 40px 90px -30px rgb(0 0 0 / .9); }
+.zoom__img.avatar--rounded { border-radius: 56px; }
+.zoom__caption { display: grid; gap: 2px; text-align: center; font-size: 1rem; color: rgb(255 255 255 / .78); }
+.zoom__caption strong { font: 800 1.375rem/1.2 var(--font-display); color: #fff; }
+.zoom__close { position: fixed; top: max(16px, env(safe-area-inset-top)); right: 16px; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: rgb(255 255 255 / .14); color: #fff; font-size: 1.25rem; }
+@media (hover: hover) { .zoom__close:hover { background: rgb(255 255 255 / .26); } }
+@keyframes zoom-in { from { opacity: 0; transform: scale(.55); } }
 
 /* Regel onder de kaart (groot scherm): licht/donker links, delen en lettergrootte rechts */
 .toolbar { display: none; }
@@ -1627,7 +1722,7 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
 
 @container kaart (min-width: 720px) {
     @media (hover: hover) and (pointer: fine) {
-        .scan { display: flex; }
+        .handoff { display: flex; }
     }
 
     /* Op een groot scherm staan licht/donker, delen en lettergrootte onder de kaart, niet erin */
@@ -1663,7 +1758,6 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
     html[data-desktop="landscape"]:not([data-card-style="bento"]) .cover__raster { right: 260px; top: 110px; width: 170px; height: 64px; }
     /* Links: QR-vak onder de opslaan-knop, social media onderaan.
        Rechts: contactknoppen onderaan, op één lijn met de social media. */
-    html[data-desktop="landscape"] .scan { order: 1; }
     /* even hoog als de rij contactknoppen (31 px rand, opvulling en tussenruimte + icoon en label in rem), dus bij elke lettergrootte op één lijn */
     html[data-desktop="landscape"] .socials { order: 2; margin-top: auto; min-height: calc(31px + 3.675rem); align-items: center; }
     html[data-desktop="landscape"] .quick-wrap { order: 3; margin-top: auto; }
@@ -1686,6 +1780,10 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
 
     /* C. Breed: alles onder elkaar in één brede kolom; de omslag loopt vanzelf mee over de breedte */
     html[data-desktop="wide"] .cover--image { height: 190px; }
+    /* Breed: ook de teksten van de knoppen (offerte, website, Handige links) in het midden; het pijltje blijft rechts */
+    html[data-desktop="wide"]:not([data-card-style="bento"]) :is(.link, .more__head) { position: relative; justify-content: center; }
+    html[data-desktop="wide"]:not([data-card-style="bento"]) :is(.link__text, .more__text) { flex: 0 1 auto; text-align: center; }
+    html[data-desktop="wide"]:not([data-card-style="bento"]) :is(.link__go, .more__caret) { position: absolute; top: 50%; right: 18px; margin-top: -.5em; }
 }
 
 /* ---------- 10c. EIGEN ACHTERGROND ---------- */
@@ -1733,8 +1831,6 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
     :root { --pad: 16px; }
     .quick { grid-template-columns: 1fr 1fr; }
     .qa { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 8px 10px; }
-    .foot { justify-content: center; }
-    .foot__right { margin-left: 0; }
     html[data-card-style="bento"] .links { grid-template-columns: 1fr; }
 }
 html[data-text="2"] .quick { grid-template-columns: 1fr 1fr; }
@@ -1742,8 +1838,6 @@ html[data-text="2"] .qa { flex-direction: row; justify-content: flex-start; gap:
 @media (max-width: 420px) {
     html[data-text="1"] .quick { grid-template-columns: 1fr 1fr; }
     html[data-text="1"] .qa { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 8px 10px; }
-    html[data-text="2"] .foot { flex-wrap: wrap; justify-content: center; }
-    html[data-text="2"] .foot__right { margin-left: 0; }
 }
 
 /* Minder beweging gevraagd: geen zweven, kantelen of opkomen */
@@ -1776,7 +1870,7 @@ html[data-text="2"] .qa { flex-direction: row; justify-content: flex-start; gap:
 
 /* Afdrukken: alleen de kaart, zonder glas en achtergrond */
 @media print {
-    .backdrop, .disc, .crop, .editor, .scan, .toasts, .sheet-layer, .hero__tools, .foot { display: none !important; }
+    .backdrop, .disc, .crop, .editor, .handoff, .toasts, .sheet-layer, .toolbar, .zoom, .foot { display: none !important; }
     body { background: #fff; color: #000; }
     .stage { display: block; padding: 0; }
     .card { border: 1px solid #999; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; background: #fff; }
@@ -1827,6 +1921,9 @@ html[data-text="2"] .qa { flex-direction: row; justify-content: flex-start; gap:
 
         <!-- Groot scherm: licht/donker links, delen en lettergrootte rechts, onder de kaart -->
         <div class="toolbar" id="slot-toolbar" role="group" aria-label="Weergave en delen"></div>
+
+        <!-- Computer: QR-code om de kaart op je telefoon te openen (verschijnt na 7 seconden) -->
+        <div class="handoff" id="slot-handoff"></div>
     </main>
 </div>
 
@@ -2295,6 +2392,7 @@ const ICONS = {
     "arrow-square-out": "M224,104a8,8,0,0,1-16,0V59.32l-66.33,66.34a8,8,0,0,1-11.32-11.32L196.68,48H152a8,8,0,0,1,0-16h64a8,8,0,0,1,8,8Zm-40,24a8,8,0,0,0-8,8v72H48V80h72a8,8,0,0,0,0-16H48A16,16,0,0,0,32,80V208a16,16,0,0,0,16,16H176a16,16,0,0,0,16-16V136A8,8,0,0,0,184,128Z",
     "eye": "M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z",
     "eye-slash": "M53.92,34.62A8,8,0,1,0,42.08,45.38L61.32,66.55C25,88.84,9.38,123.2,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208a127.11,127.11,0,0,0,52.07-10.83l22,24.21a8,8,0,1,0,11.84-10.76Zm47.33,75.84,41.67,45.85a32,32,0,0,1-41.67-45.85ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.16,133.16,0,0,1,25,128c4.69-8.79,19.66-33.39,47.35-49.38l18,19.75a48,48,0,0,0,63.66,70l14.73,16.2A112,112,0,0,1,128,192Zm6-95.43a8,8,0,0,1,3-15.72,48.16,48.16,0,0,1,38.77,42.64,8,8,0,0,1-7.22,8.71,6.39,6.39,0,0,1-.75,0,8,8,0,0,1-8-7.26A32.09,32.09,0,0,0,134,96.57Zm113.28,34.69c-.42.94-10.55,23.37-33.36,43.8a8,8,0,1,1-10.67-11.92A132.77,132.77,0,0,0,231.05,128a133.15,133.15,0,0,0-23.12-30.77C185.67,75.19,158.78,64,128,64a118.37,118.37,0,0,0-19.36,1.57A8,8,0,1,1,106,49.79,134,134,0,0,1,128,48c34.88,0,66.57,13.26,91.66,38.35,18.83,18.83,27.3,37.62,27.65,38.41A8,8,0,0,1,247.31,131.26Z",
+    "text-aa": "M87.24,52.59a8,8,0,0,0-14.48,0l-64,136a8,8,0,1,0,14.48,6.81L39.9,160h80.2l16.66,35.4a8,8,0,1,0,14.48-6.81ZM47.43,144,80,74.79,112.57,144ZM200,96c-12.76,0-22.73,3.47-29.63,10.32a8,8,0,0,0,11.26,11.36c3.8-3.77,10-5.68,18.37-5.68,13.23,0,24,9,24,20v3.22A42.76,42.76,0,0,0,200,128c-22.06,0-40,16.15-40,36s17.94,36,40,36a42.73,42.73,0,0,0,24-7.25,8,8,0,0,0,16-.75V132C240,112.15,222.06,96,200,96Zm0,88c-13.23,0-24-9-24-20s10.77-20,24-20,24,9,24,20S213.23,184,200,184Z",
     "x": "M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z",
     "check": "M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z",
     "caret-down": "M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z",
@@ -2572,7 +2670,8 @@ function normalizeConfig(raw) {
         },
         labels: {
             saveContact: str(labels.saveContact, 40).trim() || "Opslaan in contacten",
-            saveHint: str(labels.saveHint, 120),
+            /* de oude standaardzin uit een eerder opgeslagen versie wordt de nieuwe */
+            saveHint: str(labels.saveHint, 120) === "Tik, open het bestand en bevestig = klaar!" ? DEFAULT_CONFIG.labels.saveHint : str(labels.saveHint, 120),
             moreLinks: str(labels.moreLinks, 40).trim() || "Handige links"
         },
         options: {
@@ -2805,7 +2904,8 @@ const Theme = {
         Prefs.save();
         document.documentElement.dataset.text = String(level);
         Card.render();
-        const button = visible(`[data-action="text-scale"][data-level="${level}"]`);
+        /* op de telefoon is het lijstje na de keuze dicht: dan terug naar de knop die het opende */
+        const button = visible(`[data-action="text-scale"][data-level="${level}"]`) || visible('[data-action="size-menu"]');
         if (button) button.focus({ preventScroll: true });
     }
 };
@@ -3292,6 +3392,20 @@ const Controls = {
         return `<div class="textsize" role="group" aria-label="Lettergrootte">${["A", "A+", "A++"].map((text, level) =>
             `<button type="button" class="textsize__btn" data-action="text-scale" data-level="${level}" aria-pressed="${ui.textScale === level}">${text}<span class="sr-only"> ${labels[level]}</span></button>`).join("")}</div>`;
     },
+    /* Telefoon en tablet: één knop in het midden; A, A+ en A++ klappen onder elkaar open (omhoog) */
+    textSizeMenu(config, ui) {
+        if (!config.options.showTextSize) return "";
+        const names = ["A", "A+", "A++"], labels = ["Normaal", "Groter", "Nog groter"];
+        return `
+            <div class="sizemenu">
+                <button type="button" class="sizemenu__btn" data-action="size-menu" aria-expanded="false" aria-controls="size-menu">
+                    ${icon("text-aa")}<span class="sr-only">Lettergrootte: </span><span class="sizemenu__now">${names[ui.textScale]}</span>${icon("caret-down", "sizemenu__caret")}
+                </button>
+                <div class="sizemenu__list" id="size-menu" role="group" aria-label="Lettergrootte" hidden>
+                    ${names.map((text, level) => `<button type="button" class="sizemenu__item" data-action="text-scale" data-level="${level}" aria-pressed="${ui.textScale === level}"><span class="sizemenu__a">${text}</span><span class="sizemenu__label">${labels[level]}</span></button>`).join("")}
+                </div>
+            </div>`;
+    },
     share() {
         return `<button type="button" class="btn btn--ghost btn--sm" data-action="share">${icon("share-network")}Deel</button>`;
     },
@@ -3318,6 +3432,95 @@ const Fold = {
         const open = !state.ui[this.keys[kind]];
         if (open) Object.keys(this.keys).filter((other) => other !== kind && state.ui[this.keys[other]]).forEach((other) => this.set(other, false));
         this.set(kind, open);
+    }
+};
+
+/* Het uitklapmenu met de lettergrootte (telefoon en tablet) */
+const SizeMenu = {
+    current() { return $$(".sizemenu__btn").find((button) => button.getAttribute("aria-expanded") === "true") || null; },
+    get isOpen() { return !!this.current(); },
+    toggle(button, event) {
+        if (button.getAttribute("aria-expanded") === "true") { this.close(); return; }
+        const list = document.getElementById(button.getAttribute("aria-controls"));
+        if (!list) return;
+        button.setAttribute("aria-expanded", "true");
+        list.hidden = false;
+        if (event && event.detail === 0) {   // met het toetsenbord geopend: focus op de huidige keuze
+            const pressed = $('[aria-pressed="true"]', list) || $("button", list);
+            if (pressed) pressed.focus({ preventScroll: true });
+        }
+    },
+    close({ restoreFocus = false } = {}) {
+        const button = this.current();
+        if (!button) return;
+        button.setAttribute("aria-expanded", "false");
+        const list = document.getElementById(button.getAttribute("aria-controls"));
+        if (list) list.hidden = true;
+        if (restoreFocus) button.focus({ preventScroll: true });
+    }
+};
+
+/* Computer: na 7 seconden springt de QR-code (om de kaart op de telefoon te openen) even groot op,
+   na 3 seconden wordt hij een kleine QR-code onder de lettergrootte. Klik erop en de grote komt terug;
+   die blijft staan tot je nog eens klikt, ergens anders klikt of op Escape drukt. */
+const Handoff = {
+    get node() { return $("#slot-handoff"); },
+    get isOpen() { const node = this.node; return !!node && node.classList.contains("is-open"); },
+    start() {
+        setTimeout(() => {
+            const node = this.node;
+            if (!node) return;
+            node.classList.add("is-ready");
+            if (node.hidden || !node.getClientRects().length) return;   // telefoon, tablet of geen deelbaar adres
+            if (Sheets.isOpen || document.body.classList.contains("is-editing")) return;   // niet storen
+            this.set(true, true);
+            setTimeout(() => { if (this.node && this.node.classList.contains("is-auto")) this.set(false); }, 3000);
+        }, 7000);
+    },
+    set(open, auto = false) {
+        const node = this.node;
+        if (!node) return;
+        node.classList.add("is-ready");
+        node.classList.toggle("is-open", open);
+        node.classList.toggle("is-auto", open && auto);
+        const mini = $(".handoff__mini", node);
+        if (mini) mini.setAttribute("aria-expanded", String(open));
+        if (open) this.place();
+        else setTimeout(() => { if (!this.isOpen) node.classList.remove("is-down"); }, 500);   // na het dichtgaan weer boven
+    },
+    /* klik tijdens het automatische opspringen: blijft open; anders aan/uit */
+    click() { this.set(!this.isOpen || this.node.classList.contains("is-auto")); },
+    /* onder de kleine QR-code als daar plaats is in het venster, anders erboven */
+    place() {
+        const node = this.node, pop = node && $(".handoff__pop", node);
+        if (!pop) return;
+        const rect = node.getBoundingClientRect(), need = pop.offsetHeight + 24;
+        node.classList.toggle("is-down", innerHeight - rect.bottom >= need);
+    }
+};
+
+/* Klik op het logo of de profielfoto: groot in beeld. Klik ergens, het kruisje of Escape sluit. */
+const Zoom = {
+    open(trigger) {
+        const image = $(".avatar__img", trigger);
+        if (!image || typeof HTMLDialogElement === "undefined") return;
+        let dialog = $("#zoom");
+        if (!dialog) {
+            dialog = document.createElement("dialog");
+            dialog.id = "zoom";
+            dialog.className = "zoom";
+            dialog.addEventListener("click", () => dialog.close());
+            document.body.append(dialog);
+        }
+        const config = state.config, photo = config.profile.photo, name = displayName(config), company = config.profile.company;
+        dialog.setAttribute("aria-label", `Logo van ${name}`);
+        dialog.innerHTML = `
+            <figure class="zoom__figure">
+                <span class="zoom__img avatar--${photo.shape} avatar--${photo.fit}" style="--avatar-bg:${esc(photo.background)}"><img class="avatar__img" src="${esc(image.currentSrc || image.src)}" alt="${esc(image.alt)}"></span>
+                <figcaption class="zoom__caption"><strong>${esc(name)}</strong>${company && company !== name ? `<span>${esc(company)}</span>` : ""}</figcaption>
+            </figure>
+            <button type="button" class="zoom__close" autofocus>${icon("x")}<span class="sr-only">Sluiten</span></button>`;
+        dialog.showModal();
     }
 };
 
@@ -3365,19 +3568,18 @@ const Card = {
             return `<span class="ink ink--p" style="--i:0"></span><span class="ink ink--s" style="--i:1"></span><span class="ink ink--t" style="--i:2"></span><span class="cover__raster"></span>`;
         },
 
-        tools() {
-            return `${Controls.theme()}<button type="button" class="icon-btn" data-action="share" aria-label="Deel deze kaart">${icon("share-network")}</button>`;
-        },
-
         avatar(config) {
             const photo = config.profile.photo;
             const src = safeImg(photo.base64) || safeImg(photo.url);
             const upgrade = photo.base64 && photo.url ? safeImg(photo.url) : "";
-            return `
-                <div class="avatar avatar--${photo.shape} avatar--${photo.fit}${src ? " is-loading" : " is-empty"}" style="--avatar-bg:${esc(photo.background)}">
+            const classes = `avatar avatar--${photo.shape} avatar--${photo.fit}${src ? " is-loading" : " is-empty"}`, style = `--avatar-bg:${esc(photo.background)}`;
+            const inner = `
                     ${src ? `<img class="avatar__img" src="${esc(src)}"${upgrade ? ` data-upgrade="${esc(upgrade)}"` : ""} alt="${esc(displayName(config))}" width="108" height="108" decoding="async">` : ""}
-                    <span class="avatar__initials" aria-hidden="true">${esc(initials(config))}</span>
-                </div>`;
+                    <span class="avatar__initials" aria-hidden="true">${esc(initials(config))}</span>`;
+            /* met een foto of logo: een knop die hem groot in beeld zet */
+            return src
+                ? `<button type="button" class="${classes}" style="${style}" data-action="zoom-avatar" title="Vergroten">${inner}<span class="sr-only"> (vergroten)</span></button>`
+                : `<div class="${classes}" style="${style}">${inner}</div>`;
         },
 
         identity(config) {
@@ -3513,20 +3715,27 @@ const Card = {
         },
 
         /* Groot scherm: QR-code om de kaart op de telefoon te openen. Een klik opent het deelvenster. */
-        scan() {
+        handoff() {
             const url = shareUrl();
             if (!/^https?:/i.test(url)) return "";
-            try {
-                return `
-                    <span class="scan__qr" aria-hidden="true">${QR.svg(url, { level: "M" })}</span>
-                    <span class="scan__text"><strong>Open op je telefoon</strong><span>Scan de code met je camera</span></span>`;
-            } catch (error) {
-                return "";
-            }
+            let svg;
+            try { svg = QR.svg(url, { level: "M" }); } catch (error) { return ""; }
+            return `
+                <button type="button" class="handoff__mini" data-action="handoff" aria-expanded="false" aria-controls="handoff-pop">
+                    <span class="handoff__qr" aria-hidden="true">${svg}</span><span class="sr-only">QR-code om deze kaart op je telefoon te openen</span>
+                </button>
+                <div class="handoff__pop" id="handoff-pop">
+                    <span class="handoff__big" aria-hidden="true">${svg}</span>
+                    <span class="handoff__text"><strong>Open op je telefoon</strong><span>Scan de code met je camera</span></span>
+                </div>`;
         },
 
+        /* Telefoon en tablet: licht/donker (en het tandwiel) links, lettergrootte in het midden, delen rechts */
         foot(config, ui) {
-            return `${Controls.textSize(config, ui)}<div class="foot__right">${Controls.share()}${Controls.edit(config)}</div>`;
+            return `
+                <div class="foot__group">${Controls.theme()}${Controls.edit(config)}</div>
+                <div class="foot__group foot__group--mid">${Controls.textSizeMenu(config, ui)}</div>
+                <div class="foot__group foot__group--end">${Controls.share()}</div>`;
         },
 
         /* Groot scherm: regel onder de kaart. Links licht/donker (en het tandwiel), in het midden de lettergrootte, rechts delen. */
@@ -3564,6 +3773,10 @@ const Card = {
         hours(node) { node.classList.toggle("is-open", state.ui.hoursOpen); },
         links() { if (QuickPop.isOpen && QuickPop.kind.startsWith("link:")) QuickPop.close(); },
         more(node) { node.classList.toggle("is-open", state.ui.moreOpen); },
+        handoff(node) {
+            const mini = $(".handoff__mini", node);
+            if (mini) mini.setAttribute("aria-expanded", String(node.classList.contains("is-open")));
+        },
         socials(node) {
             /* knoppen per rij: tot vijf op één rij, bij meer twee nette rijen */
             const count = node.children.length;
@@ -3579,12 +3792,10 @@ const Card = {
             <div class="card__col card__col--a">
                 <header class="hero" id="sec-hero" style="--i:0">
                     <div class="cover" id="slot-cover" aria-hidden="true"></div>
-                    <div class="hero__tools" id="slot-tools" style="--i:1"></div>
                     <div id="slot-avatar" style="--i:1"></div>
                     <div class="hero__text" id="slot-identity" style="--i:2"></div>
                 </header>
                 <section class="cta" id="slot-cta" style="--i:3"></section>
-                <button type="button" class="scan" id="slot-scan" data-action="share" style="--i:8"></button>
                 <nav class="socials" id="slot-socials" aria-label="Social media" style="--i:9"></nav>
             </div>
             <div class="card__col card__col--b">
@@ -4731,6 +4942,9 @@ const actions = {
         QuickPop.open(el, { pinned: true, focus: event.detail === 0 });
     },
     "toggle-hours": () => Fold.toggle("hours"),
+    "size-menu": (el, event) => SizeMenu.toggle(el, event),
+    "handoff": () => Handoff.click(),
+    "zoom-avatar": (el) => Zoom.open(el),
     "copy": async (el) => {
         if (!(await copyText(el.dataset.copy))) { toast("Kopiëren lukt niet in deze browser.", { tone: "error" }); return; }
         toast(`${el.dataset.label} gekopieerd`);
@@ -4831,6 +5045,8 @@ const actions = {
 };
 
 document.addEventListener("click", (event) => {
+    if (SizeMenu.isOpen && !event.target.closest(".sizemenu")) SizeMenu.close();
+    if (Handoff.isOpen && !event.target.closest(".handoff")) Handoff.set(false);
     const target = event.target.closest("[data-action]");
     if (target && !target.disabled) {
         const run = actions[target.dataset.action];
@@ -4843,8 +5059,11 @@ document.addEventListener("click", (event) => {
 
 document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
+        if ($("dialog[open]")) return;   // de vergrote foto (een <dialog>) sluit zichzelf
         if (Sheets.isOpen) Sheets.close();
         else if (QuickPop.isOpen) QuickPop.close({ restoreFocus: true });
+        else if (SizeMenu.isOpen) SizeMenu.close({ restoreFocus: true });
+        else if (Handoff.isOpen) Handoff.set(false);
         else if (Editor.isOpen) Editor.requestClose();
     } else if (event.key === "Tab" && Sheets.isOpen) {
         Sheets.trap(event);
@@ -4863,6 +5082,7 @@ async function init() {
     Card.mount();
     Card.bindTilt();
     QuickPop.bind();
+    Handoff.start();
     VCard.preparePhoto();
     if (loaded.error) toast("De opgeslagen versie kon niet worden geladen. Je ziet de standaardkaart.", { tone: "error", duration: 5200 });
 
