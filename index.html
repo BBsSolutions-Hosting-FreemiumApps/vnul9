@@ -324,6 +324,7 @@ img, svg { display: block; max-width: 100%; }
 
 /* ---------- 4. KAART EN KOP ---------- */
 .tilt {
+    position: relative;   /* de snijtekens meten vanaf de kaart */
     transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
     transition: transform .7s var(--ease);
 }
@@ -1577,7 +1578,9 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
 .proof { container: kaart / inline-size; }
 @media (min-width: 1000px) {
     .proof { max-width: 880px; }
-    .stage { padding-top: 46px; padding-bottom: 46px; }   /* zo past de liggende kaart op een laptopscherm */
+    /* Minimale marges; op een hoger scherm centreert de kaart zichzelf. Boven is ruimte voor de snijtekens.
+       Zo past de liggende kaart mét de regel eronder op een laptopscherm van 1440 × 900. */
+    .stage { padding-top: 36px; padding-bottom: 20px; }
 }
 
 /* QR-vak in de kaart: om op de telefoon verder te gaan. Alleen op een groot scherm met muis. */
@@ -1597,10 +1600,32 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
 .scan__text strong { font: 700 1rem/1.2 var(--font-display); color: rgb(var(--fg)); }
 @media (hover: hover) { .scan:hover { background: var(--tile-hover); border-color: var(--line-strong); transform: translateY(-2px); } }
 
+/* Regel onder de kaart (groot scherm): licht/donker links, delen en lettergrootte rechts */
+.toolbar { display: none; }
+.toolbar__group { display: flex; align-items: center; gap: 8px; }
+.toolbar :is(.icon-btn, .btn--ghost, .textsize) {
+    background: var(--card);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid var(--card-border);
+    box-shadow: 0 12px 26px -16px rgb(2 1 16 / .75), inset 0 1px 0 rgb(255 255 255 / var(--edge));
+    color: rgb(var(--fg));
+}
+.toolbar .icon-btn { width: 44px; height: 44px; }
+.toolbar .icon-btn--quiet { color: rgb(var(--muted)); }
+.toolbar .btn--ghost { min-height: 44px; padding: 0 18px; border-radius: var(--r-pill); }
+@media (hover: hover) {
+    .toolbar .btn--ghost:hover { background: rgb(var(--fg)); color: rgb(var(--bg)); }
+}
+
 @container kaart (min-width: 720px) {
     @media (hover: hover) and (pointer: fine) {
         .scan { display: flex; }
     }
+
+    /* Op een groot scherm staan licht/donker, delen en lettergrootte onder de kaart, niet erin */
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 32px; }   /* onder de snijtekens */
+    .card .hero__tools, .card .foot { display: none; }
 
     /* A. Liggend: omslag over de hele breedte; links wie je bent, rechts hoe je contact opneemt */
     html[data-desktop="landscape"] .card {
@@ -1611,7 +1636,7 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
         padding-bottom: 0;
     }
     html[data-desktop="landscape"] .card__col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-    html[data-desktop="landscape"] .card__col--a { flex: 0 0 44%; padding-bottom: 26px; }
+    html[data-desktop="landscape"] .card__col--a { flex: 0 0 44%; padding-bottom: 24px; }
     html[data-desktop="landscape"] .card__col--b {
         flex: 1;
         padding: calc(var(--cover-h) + 24px) 0 24px;
@@ -1627,8 +1652,14 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
     html[data-desktop="landscape"]:not([data-card-style="bento"]) .ink--s { width: 160px; height: 160px; left: 26%; top: 18px; }
     html[data-desktop="landscape"]:not([data-card-style="bento"]) .ink--t { width: 250px; height: 250px; right: 80px; top: -120px; }
     html[data-desktop="landscape"]:not([data-card-style="bento"]) .cover__raster { right: 260px; top: 110px; width: 170px; height: 64px; }
-    html[data-desktop="landscape"] .socials { margin-top: auto; }
-    html[data-desktop="landscape"] .foot { margin-top: auto; }
+    /* Links: QR-vak onder de opslaan-knop, social media onderaan.
+       Rechts: contactknoppen onderaan, op één lijn met de social media. */
+    html[data-desktop="landscape"] .scan { order: 1; }
+    html[data-desktop="landscape"] .socials { order: 2; margin-top: auto; min-height: 5.625rem; align-items: center; }
+    html[data-desktop="landscape"] .quick-wrap { order: 3; margin-top: auto; }
+    /* Die contactknoppen staan nu onderaan: hun popover opent omhoog */
+    html[data-desktop="landscape"] #qa-pop { top: auto; bottom: calc(100% + 12px); transform-origin: var(--ax, 50%) calc(100% + 12px); }
+    html[data-desktop="landscape"] #qa-pop .qa-pop__arrow { top: auto; bottom: -8px; transform: rotate(225deg); }
 
     /* Minimaal zonder omslagfoto: geen omslag, dus ook geen ruimte ervoor */
     html[data-card-style="minimal"][data-desktop="landscape"] .card:not(.has-cover) { --cover-h: 0px; }
@@ -1758,12 +1789,12 @@ html[data-text="2"] .qa { flex-direction: row; justify-content: flex-start; gap:
         <span class="disc disc--s" aria-hidden="true"></span>
         <span class="disc disc--t" aria-hidden="true"></span>
         <span class="disc disc--raster" aria-hidden="true"></span>
-        <i class="crop crop--tl" aria-hidden="true"></i>
-        <i class="crop crop--tr" aria-hidden="true"></i>
-        <i class="crop crop--bl" aria-hidden="true"></i>
-        <i class="crop crop--br" aria-hidden="true"></i>
 
         <div class="tilt" id="tilt">
+            <i class="crop crop--tl" aria-hidden="true"></i>
+            <i class="crop crop--tr" aria-hidden="true"></i>
+            <i class="crop crop--bl" aria-hidden="true"></i>
+            <i class="crop crop--br" aria-hidden="true"></i>
             <article class="card" id="card" aria-busy="true" aria-label="Digitale visitekaart">
                 <!-- Laadstaat: zichtbaar tot het profiel is geladen -->
                 <div class="skeleton" aria-hidden="true">
@@ -1783,6 +1814,9 @@ html[data-text="2"] .qa { flex-direction: row; justify-content: flex-start; gap:
                 </div>
             </article>
         </div>
+
+        <!-- Groot scherm: licht/donker links, delen en lettergrootte rechts, onder de kaart -->
+        <div class="toolbar" id="slot-toolbar" role="group" aria-label="Weergave en delen"></div>
     </main>
 </div>
 
@@ -1976,7 +2010,7 @@ const DEFAULT_CONFIG = {
     // ── 9. TEKSTEN & OPTIES ────────────────────────────────────────────────
     "labels": {
         "saveContact": "Opslaan in contacten",
-        "saveHint": "Tik, open het bestand en bevestig = klaar!",
+        "saveHint": "Zet naam, nummer, e-mail en adres in één keer in je contacten.",
         "moreLinks": "Handige links"            // titel van de uitklapbare knop met extra websites
     },
     "options": {
@@ -2008,6 +2042,8 @@ const APP = {
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 const isObj = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+/* Sommige knoppen staan twee keer in de pagina (in de kaart en eronder); dit geeft de zichtbare */
+const visible = (selector) => $$(selector).find((node) => node.getClientRects().length > 0) || null;
 const clone = (value) => JSON.parse(JSON.stringify(value));
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 const uid = () => Math.random().toString(36).slice(2, 9);
@@ -2716,7 +2752,7 @@ const Theme = {
             Prefs.save();
             this.apply();
             Card.render();
-            const button = $('[data-action="toggle-theme"]');
+            const button = visible('[data-action="toggle-theme"]');
             if (button) { button.classList.add("is-swapped"); button.focus({ preventScroll: true }); }
         };
         const root = document.documentElement;
@@ -2742,7 +2778,7 @@ const Theme = {
         Prefs.save();
         document.documentElement.dataset.text = String(level);
         Card.render();
-        const button = $(`[data-action="text-scale"][data-level="${level}"]`);
+        const button = visible(`[data-action="text-scale"][data-level="${level}"]`);
         if (button) button.focus({ preventScroll: true });
     }
 };
@@ -3217,6 +3253,27 @@ const QuickPop = {
     }
 };
 
+/* Knoppen die op twee plekken staan: in de kaart (telefoon) en in de regel onder de kaart (computer) */
+const Controls = {
+    theme() {
+        const dark = Theme.mode() === "dark";
+        return `<button type="button" class="icon-btn" data-action="toggle-theme" aria-label="${dark ? "Schakel naar het lichte thema" : "Schakel naar het donkere thema"}">${icon(dark ? "sun" : "moon")}</button>`;
+    },
+    textSize(config, ui) {
+        if (!config.options.showTextSize) return "";
+        const labels = ["normale letters", "grotere letters", "nog grotere letters"];
+        return `<div class="textsize" role="group" aria-label="Lettergrootte">${["A", "A+", "A++"].map((text, level) =>
+            `<button type="button" class="textsize__btn" data-action="text-scale" data-level="${level}" aria-pressed="${ui.textScale === level}">${text}<span class="sr-only"> ${labels[level]}</span></button>`).join("")}</div>`;
+    },
+    share() {
+        return `<button type="button" class="btn btn--ghost btn--sm" data-action="share">${icon("share-network")}Deel</button>`;
+    },
+    edit(config) {
+        if (!config.options.showEditButton) return "";
+        return `<button type="button" class="icon-btn icon-btn--quiet" data-action="open-editor" aria-label="Kaart bewerken" title="Kaart bewerken">${icon("gear-six")}</button>`;
+    }
+};
+
 const Card = {
     el: null,
     cache: {},
@@ -3231,10 +3288,7 @@ const Card = {
         },
 
         tools() {
-            const dark = Theme.mode() === "dark";
-            return `
-                <button type="button" class="icon-btn" data-action="toggle-theme" aria-label="${dark ? "Schakel naar het lichte thema" : "Schakel naar het donkere thema"}">${icon(dark ? "sun" : "moon")}</button>
-                <button type="button" class="icon-btn" data-action="share" aria-label="Deel deze kaart">${icon("share-network")}</button>`;
+            return `${Controls.theme()}<button type="button" class="icon-btn" data-action="share" aria-label="Deel deze kaart">${icon("share-network")}</button>`;
         },
 
         avatar(config) {
@@ -3394,15 +3448,14 @@ const Card = {
         },
 
         foot(config, ui) {
-            const labels = ["normale letters", "grotere letters", "nog grotere letters"];
-            const size = config.options.showTextSize
-                ? `<div class="textsize" role="group" aria-label="Lettergrootte">${["A", "A+", "A++"].map((text, level) =>
-                    `<button type="button" class="textsize__btn" data-action="text-scale" data-level="${level}" aria-pressed="${ui.textScale === level}">${text}<span class="sr-only"> ${labels[level]}</span></button>`).join("")}</div>`
-                : "";
-            const edit = config.options.showEditButton
-                ? `<button type="button" class="icon-btn icon-btn--quiet" data-action="open-editor" aria-label="Kaart bewerken" title="Kaart bewerken">${icon("gear-six")}</button>`
-                : "";
-            return `${size}<div class="foot__right"><button type="button" class="btn btn--ghost btn--sm" data-action="share">${icon("share-network")}Deel</button>${edit}</div>`;
+            return `${Controls.textSize(config, ui)}<div class="foot__right">${Controls.share()}${Controls.edit(config)}</div>`;
+        },
+
+        /* Groot scherm: regel onder de kaart. Links licht/donker (en het tandwiel), rechts delen en lettergrootte. */
+        toolbar(config, ui) {
+            return `
+                <div class="toolbar__group">${Controls.theme()}${Controls.edit(config)}</div>
+                <div class="toolbar__group">${Controls.share()}${Controls.textSize(config, ui)}</div>`;
         }
     },
 
@@ -3447,6 +3500,7 @@ const Card = {
                     <div class="hero__text" id="slot-identity" style="--i:2"></div>
                 </header>
                 <section class="cta" id="slot-cta" style="--i:3"></section>
+                <button type="button" class="scan" id="slot-scan" data-action="share" style="--i:8"></button>
                 <nav class="socials" id="slot-socials" aria-label="Social media" style="--i:9"></nav>
             </div>
             <div class="card__col card__col--b">
@@ -3458,7 +3512,6 @@ const Card = {
                 <section class="links" id="slot-links" aria-label="Links" style="--i:6"></section>
                 <section class="more" id="slot-more" aria-label="Handige links" style="--i:7"></section>
                 <section class="group" id="slot-business" aria-label="Bedrijfsgegevens" style="--i:8"></section>
-                <button type="button" class="scan" id="slot-scan" data-action="share" style="--i:9"></button>
                 <footer class="foot" id="slot-foot" style="--i:10"></footer>
             </div>`;
         this.el.removeAttribute("aria-busy");
@@ -3957,8 +4010,14 @@ const Editor = {
             url.searchParams.delete(APP.editParam);
             try { history.replaceState(null, "", url); } catch (error) { /* bijv. file://: adresbalk blijft zoals hij was */ }
         }
-        const gear = $('[data-action="open-editor"]');
-        if (gear) gear.focus({ preventScroll: true });
+        const focusGear = () => { const gear = visible('[data-action="open-editor"]'); if (gear) gear.focus({ preventScroll: true }); };
+        focusGear();
+        /* Op een smaller computerscherm wordt de kaart weer breed terwijl het paneel wegschuift.
+           Het tandwiel verhuist dan naar de regel onder de kaart: de focus gaat mee. */
+        setTimeout(() => {
+            const active = document.activeElement;
+            if (!this.isOpen && (!active || active === document.body || !active.getClientRects().length)) focusGear();
+        }, 650);
     },
 
     build() {
