@@ -60,7 +60,7 @@
         }
         var mode = prefs.mode || (cache && cache.mode) || root.dataset.theme;
         if (mode === "auto") mode = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-        if (mode === "light" || mode === "dark") root.dataset.theme = mode;
+        if (mode === "light" || mode === "dark" || mode === "warm") root.dataset.theme = mode;
         var scale = prefs.textScale;
         if (scale == null && localStorage.getItem("bigText") != null) scale = Number(localStorage.getItem("bigText")) || 0;   /* instelling van de vorige versie van deze kaart */
         if (scale == null && matchMedia("(min-width: 1000px)").matches) scale = 1;   /* computerscherm: standaard A+ */
@@ -103,13 +103,14 @@
     --r-ctrl: 14px;
     --r-pill: 999px;
     --pad: 20px;
-    --editor-w: 420px;
+    --editor-w: 480px;
     --editor-h: min(64vh, 620px);
 
     --ease: cubic-bezier(.22, 1, .36, 1);
     --spring: cubic-bezier(.34, 1.56, .64, 1);
 }
 html[data-text="1"] { --text-scale: 1.15; }
+/* Warm: licht, maar in papier- en koffietinten; minder blauw licht en zachter contrast */
 html[data-text="2"] { --text-scale: 1.3; }
 
 html[data-theme="dark"] {
@@ -173,6 +174,37 @@ html[data-theme="light"] {
     --toast-ok: 52 211 153;
     --ink-blend: multiply;
     --ink-alpha: .88;
+}
+html[data-theme="warm"] {
+    color-scheme: light;
+    --bg: 246 236 220;
+    --bg2: 240 225 202;
+    --fg: 51 36 24;
+    --muted: 102 80 60;
+    --faint: 118 96 76;
+    --ring: 255 250 242;
+    --card: rgb(255 249 240 / .66);
+    --card-solid: rgb(255 249 240);
+    --card-border: rgb(255 252 246 / .95);
+    --edge: .9;
+    --tile: rgb(255 250 242 / .62);
+    --tile-hover: rgb(255 251 245 / .96);
+    --line: rgb(51 36 24 / .12);
+    --line-strong: rgb(51 36 24 / .22);
+    --shadow: 0 40px 80px -34px rgb(110 70 30 / .32), 0 8px 24px -12px rgb(110 70 30 / .18);
+    --ok: 4 120 87;
+    --ok-ink: 4 98 70;
+    --ok-on: 255 255 255;
+    --bad: 200 30 60;
+    --bad-ink: 150 20 50;
+    --panel: rgb(255 249 240 / .95);
+    --panel-solid: rgb(255 249 240);
+    --field: rgb(51 36 24 / .05);
+    --chip: rgb(255 250 242);
+    --scrim: rgb(51 36 24 / .36);
+    --toast-ok: 52 211 153;
+    --ink-blend: multiply;
+    --ink-alpha: .8;
 }
 
 /* ---------- 2. BASIS ---------- */
@@ -384,6 +416,8 @@ img, svg { display: block; max-width: 100%; }
     isolation: isolate;
     pointer-events: none;
 }
+.cover__zoom { position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: zoom-in; pointer-events: auto; }
+.cover__zoom:focus-visible { outline: 3px solid rgb(var(--p)); outline-offset: -4px; }
 .ink {
     position: absolute;
     border-radius: 50%;
@@ -950,6 +984,41 @@ a.row__main { transition: background .2s; }
 .foot { position: relative; z-index: 6; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
 .foot__group { display: flex; align-items: center; gap: 4px; }
 .foot__group--end { justify-content: flex-end; }
+
+/* Weergavemenu: licht, warm of donker, met uitleg; klapt omhoog open, links uitgelijnd met de knop */
+.thememenu { position: relative; }
+.thememenu__list {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 10px);
+    z-index: 20;
+    display: grid;
+    gap: 4px;
+    width: max-content;
+    max-width: min(300px, calc(100vw - 32px));
+    padding: 8px;
+    border-radius: 20px;
+    background: var(--panel-solid);
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 24px 50px -18px rgb(2 1 16 / .7);
+    transform-origin: 0 100%;
+    animation: thememenu-in .3s var(--spring) both;
+}
+.thememenu__list[hidden] { display: none; }
+@keyframes thememenu-in { from { opacity: 0; transform: translateY(10px) scale(.94); } }
+.thememenu__title { padding: 4px 8px 2px; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--faint)); }
+.thememenu__item { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: 14px; text-align: left; }
+.thememenu__item > .ico { flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 9px; border-radius: 50%; background: var(--tile); font-size: 1.25rem; }
+.thememenu__item[data-mode="light"] > .ico { color: #b7791f; }
+.thememenu__item[data-mode="warm"] > .ico { color: #c2410c; }
+.thememenu__item[data-mode="dark"] > .ico { color: #6d5bd0; }
+.thememenu__text { display: grid; gap: 1px; }
+.thememenu__text strong { font-size: .9375rem; }
+.thememenu__text small { font-size: .8125rem; line-height: 1.35; color: rgb(var(--muted)); }
+.thememenu__item[aria-pressed="true"] { background: rgb(var(--fg)); color: rgb(var(--bg)); }
+.thememenu__item[aria-pressed="true"] .thememenu__text small { color: rgb(var(--bg) / .8); }
+.thememenu__item[aria-pressed="true"] > .ico { background: rgb(var(--bg)); }
+@media (hover: hover) { .thememenu__item:not([aria-pressed="true"]):hover { background: var(--tile-hover); } }
 
 /* Lettergrootte op telefoon en tablet: één knop, het lijstje klapt omhoog open */
 .sizemenu { position: relative; }
@@ -1635,6 +1704,15 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
 .editor__data .btn { padding: 0 6px; }
 .editor__note { display: flex; gap: 8px; font-size: .8125rem; line-height: 1.4; color: rgb(var(--faint)); }
 .editor__note .ico { margin-top: 2px; font-size: 1rem; }
+/* Oogjes: tijdelijk verbergen */
+.eyes { display: flex; flex-wrap: wrap; gap: 8px; }
+.eye-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 4px 13px 4px 10px; border-radius: var(--r-pill); border: 1px solid var(--line-strong); font-size: .875rem; font-weight: 600; transition: background .2s, opacity .2s; }
+.eye-chip .ico { font-size: 1.1rem; }
+.eye-chip[aria-pressed="false"] { opacity: .62; border-style: dashed; }
+.eye-chip[aria-pressed="false"] span { text-decoration: line-through; }
+@media (hover: hover) { .eye-chip:hover { background: var(--tile-hover); } }
+.item.is-off :is(.item__main, .photo-thumb, .select, .input) { opacity: .5; }
+.item--photo .item__bar { grid-template-columns: auto 56px minmax(0, 1fr) auto auto; }
 .exrow { display: grid; gap: 10px; padding: 12px; border-radius: var(--r-ctrl); background: var(--field); border: 1px solid var(--line); }
 .exrow__dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .exrow__dates .input { min-width: 0; padding-inline: 10px; font-variant-numeric: tabular-nums; }
@@ -1738,6 +1816,34 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
     .stage { padding-top: 34px; padding-bottom: 14px; }
 }
 
+/* Cookiemelding: linksonder (telefoon: onderaan over de hele breedte), niet blokkerend */
+.cookies {
+    position: fixed;
+    left: max(16px, env(safe-area-inset-left));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 55;
+    display: grid;
+    gap: 10px;
+    width: min(380px, calc(100vw - 32px));
+    padding: 16px 18px;
+    border-radius: 22px;
+    background: var(--panel-solid);
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 30px 60px -22px rgb(2 1 16 / .7);
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity .35s var(--ease), transform .45s var(--spring);
+}
+.cookies.is-in { opacity: 1; transform: none; }
+/* Computer: smaller, zodat hij links naast de kaart past (vanaf ±1440 px breed) en de knoppen eronder vrij blijven */
+@media (min-width: 1000px) and (hover: hover) and (pointer: fine) {
+    .cookies { width: clamp(220px, calc((100vw - 880px) / 2 - 24px), 380px); }
+}
+.cookies__head { display: flex; align-items: center; gap: 8px; font-size: 1rem; }
+.cookies__head .ico { font-size: 1.375rem; color: rgb(var(--p-ink)); }
+.cookies__text { font-size: .875rem; line-height: 1.45; color: rgb(var(--muted)); }
+.cookies .btn { justify-self: start; }
+
 /* QR-code onder de lettergrootte, om de kaart op de telefoon te openen. Alleen op een computer met muis.
    Eerst onzichtbaar (de ruimte is er al, dus er verspringt niets); zie Handoff in het script. */
 .handoff { position: relative; z-index: 6; justify-content: center; height: 52px; margin-top: 12px; }
@@ -1797,6 +1903,19 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
 .zoom__close { position: fixed; top: max(16px, env(safe-area-inset-top)); right: 16px; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: rgb(255 255 255 / .14); color: #fff; font-size: 1.25rem; }
 @media (hover: hover) { .zoom__close:hover { background: rgb(255 255 255 / .26); } }
 @keyframes zoom-in { from { opacity: 0; transform: scale(.55); } }
+/* Omslag groot: breed, met afgeronde hoeken */
+.zoom__img--cover { width: auto; max-width: min(100%, 1100px); aspect-ratio: auto; border-radius: 20px; }
+.zoom__img--cover img { display: block; width: auto; max-width: 100%; max-height: calc(100dvh - 260px); object-fit: contain; }
+/* Knop onder de vergrote foto: naar de website of een social, in de merkkleur */
+.zoom__link { display: inline-flex; align-items: center; gap: 12px; padding: 8px 18px 8px 8px; border-radius: 999px; background: rgb(255 255 255 / .96); color: #16122e; text-decoration: none; box-shadow: 0 20px 40px -18px rgb(0 0 0 / .8); transition: transform .3s var(--spring); }
+@media (hover: hover) { .zoom__link:hover { transform: translateY(-2px) scale(1.02); } }
+.zoom__badge { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--brand-fill, rgb(var(--p))); color: rgb(var(--on-brand, var(--on-p))); font-size: 1.375rem; }
+.zoom__badge--facebook .ico { font-size: 1.2em; }
+.zoom__badge--site { background: rgb(var(--p)); color: rgb(var(--on-p)); }
+.zoom__link-text { display: grid; text-align: left; }
+.zoom__link-text strong { font-size: 1rem; }
+.zoom__link-text small { font-size: .8125rem; color: #5b5675; }
+.zoom__link-go { font-size: 1rem; color: #8a85a3; }
 
 /* Ons werk groot: foto, bijschrift en teller; pijlen links en rechts */
 .zoom--gallery .zoom__figure { cursor: default; max-width: 100%; }
@@ -1913,12 +2032,13 @@ html[data-bg="color"] .backdrop__mesh { display: none; }
 /* Op een drukke foto iets dichter glas, zodat alle tekst goed leesbaar blijft */
 html[data-bg="photo"][data-theme="dark"] { --card: rgb(24 19 62 / .72); }
 html[data-bg="photo"][data-theme="light"] { --card: rgb(255 255 255 / .8); }
+html[data-bg="photo"][data-theme="warm"] { --card: rgb(255 249 240 / .82); }
 
 /* ---------- 11. BEWEGING, VOORKEUREN EN KLEINE SCHERMEN ---------- */
 
 /* Eén ingestudeerd moment bij het laden: de kaart komt op, de blokken volgen */
 .card.is-entering { animation: card-in .8s var(--ease) both; }
-.card.is-entering .card__col > *,
+.card.is-entering .card__col > :not(.hero),
 .card.is-entering .hero > :not(.cover) { animation: rise .75s var(--ease) both; animation-delay: calc(var(--i, 0) * 60ms + 120ms); }
 .card.is-entering .ink { animation: ink-in 1s var(--spring) both; animation-delay: calc(var(--i, 0) * 110ms + 80ms); }
 @keyframes card-in { from { opacity: 0; transform: translateY(22px) scale(.975); } }
@@ -2081,11 +2201,17 @@ const DEFAULT_CONFIG = {
             "base64": "data:image/png;base64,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",
             "fit": "contain",           // "cover" = vullend (portretfoto) | "contain" = passend met marge (logo)
             "shape": "circle",          // "circle" | "rounded"
-            "background": "#1e293b"     // kleur achter een transparant logo
+            "background": "#1e293b",    // kleur achter een transparant logo
+            // Klik op de foto zet hem groot in beeld, met eronder een knop naar: "" (geen knop) | "website" |
+            // een social uit "socials" ("instagram", "linkedin", …) | "custom" (dan "linkUrl" invullen)
+            "link": "instagram",
+            "linkUrl": ""
         },
         "cover": {
             "url": "",                  // omslagfoto bovenaan de kaart; op desktop (liggend) over de hele breedte. Leeg = inktvlakken in de merkkleuren.
-            "base64": ""
+            "base64": "",
+            "link": "website",          // knop onder de vergrote omslag, net als bij de foto
+            "linkUrl": ""
         }
     },
 
@@ -2094,7 +2220,7 @@ const DEFAULT_CONFIG = {
         "primary": "#FFC42E",           // accentkleur: hoofdknop, uitgelichte link, iconen
         "secondary": "#F0409A",         // tweede inkt: verloop, omslag, achtergrond
         "font": "bricolage",            // "bricolage" | "jakarta" | "sora" | "outfit" | "space" | "manrope" | "fraunces" | "playfair" | "system"
-        "mode": "dark",                 // "dark" | "light" | "auto" (volgt het toestel). Bezoekers kunnen zelf wisselen.
+        "mode": "dark",                 // "dark" | "light" | "warm" | "auto" (volgt het toestel). Bezoekers kunnen zelf kiezen.
         "cardStyle": "glass",           // "glass" | "bento" | "minimal"
         "desktopLayout": "landscape",   // groot scherm: "landscape" = liggend, twee kolommen met omslag bovenaan | "wide" = één brede kolom
         "background": {                 // achtergrond achter de kaart; vooral zichtbaar op desktop
@@ -2126,7 +2252,9 @@ const DEFAULT_CONFIG = {
             "country": "Nederland",
             "googleMapsUrl": "",        // leeg = automatisch een routelink op basis van het adres
             "appleMapsUrl": ""
-        }
+        },
+        // De vier contactknoppen; false = tijdelijk verborgen (de gegevens blijven bewaard)
+        "buttons": { "call": true, "whatsapp": true, "mail": true, "route": true }
     },
 
     // ── 4. OPENINGSTIJDEN ──────────────────────────────────────────────────
@@ -2272,10 +2400,23 @@ const DEFAULT_CONFIG = {
         "moreLinks": "Handige links",           // titel van de uitklapbare knop met extra websites
         "gallery": "Ons werk"                   // titel boven de foto's
     },
+    // ── 9b. ZICHTBAAR ──────────────────────────────────────────────────────
+    // Onderdelen tijdelijk verbergen zonder ze te wissen (in de editor: het oogje). Losse links,
+    // social media en foto's hebben daarvoor elk "active": false.
+    "visible": {
+        "tagline": true,                // de slogan onder de naam
+        "bio": true,                    // de korte bio onder de slogan
+        "saveHint": true,               // de uitleg onder de opslaan-knop
+        "cover": true,                  // de omslagfoto
+        "gallery": true,                // Ons werk
+        "moreLinks": true,              // de knop Handige links
+        "handoff": true                 // computer: de QR-code onder de kaart om hem op de telefoon te openen
+    },
     "options": {
         "shareUrl": "",                 // leeg = het adres van deze pagina. Vul in als de kaart via een eigen domein gedeeld wordt.
         "showTextSize": true,           // knoppen A / A+ / A++ onderaan de kaart
-        "showEditButton": true          // tandwiel onderaan de kaart. Uit = de editor opent alleen nog via ?edit=true
+        "showEditButton": true,         // tandwiel onderaan de kaart. Uit = de editor opent alleen nog via ?edit=true
+        "cookieNotice": true            // korte cookiemelding na 14 seconden (één keer per bezoeker)
     }
 };
 
@@ -2550,6 +2691,8 @@ const ICONS = {
     "images": "M216,40H72A16,16,0,0,0,56,56V72H40A16,16,0,0,0,24,88V200a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V184h16a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM72,56H216v62.75l-10.07-10.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L72,109.37ZM184,200H40V88H56v80a16,16,0,0,0,16,16H184Zm32-32H72V132l36-36,49.66,49.66a8,8,0,0,0,11.31,0L194.63,120,216,141.38V168ZM160,84a12,12,0,1,1,12,12A12,12,0,0,1,160,84Z",
     "file-pdf": "M224,152a8,8,0,0,1-8,8H192v16h16a8,8,0,0,1,0,16H192v16a8,8,0,0,1-16,0V152a8,8,0,0,1,8-8h32A8,8,0,0,1,224,152ZM92,172a28,28,0,0,1-28,28H56v8a8,8,0,0,1-16,0V152a8,8,0,0,1,8-8H64A28,28,0,0,1,92,172Zm-16,0a12,12,0,0,0-12-12H56v24h8A12,12,0,0,0,76,172Zm88,8a36,36,0,0,1-36,36H112a8,8,0,0,1-8-8V152a8,8,0,0,1,8-8h16A36,36,0,0,1,164,180Zm-16,0a20,20,0,0,0-20-20h-8v40h8A20,20,0,0,0,148,180ZM40,112V40A16,16,0,0,1,56,24h96a8,8,0,0,1,5.66,2.34l56,56A8,8,0,0,1,216,88v24a8,8,0,0,1-16,0V96H152a8,8,0,0,1-8-8V40H56v72a8,8,0,0,1-16,0ZM160,80h28.69L160,51.31Z",
     "device-mobile": "M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM72,64H184V192H72Zm8-32h96a8,8,0,0,1,8,8v8H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8v-8H184v8A8,8,0,0,1,176,224Z",
+    "sun-horizon": "M240,152H199.55a73.54,73.54,0,0,0,.45-8,72,72,0,0,0-144,0,73.54,73.54,0,0,0,.45,8H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16ZM72,144a56,56,0,1,1,111.41,8H72.59A56.13,56.13,0,0,1,72,144Zm144,56a8,8,0,0,1-8,8H48a8,8,0,0,1,0-16H208A8,8,0,0,1,216,200ZM72.84,43.58a8,8,0,0,1,14.32-7.16l8,16a8,8,0,0,1-14.32,7.16Zm-56,48.84a8,8,0,0,1,10.74-3.57l16,8a8,8,0,0,1-7.16,14.31l-16-8A8,8,0,0,1,16.84,92.42Zm192,15.16a8,8,0,0,1,3.58-10.73l16-8a8,8,0,1,1,7.16,14.31l-16,8a8,8,0,0,1-10.74-3.58Zm-48-55.16,8-16a8,8,0,0,1,14.32,7.16l-8,16a8,8,0,1,1-14.32-7.16Z",
+    "cookie": "M164.49,163.51a12,12,0,1,1-17,0A12,12,0,0,1,164.49,163.51Zm-81-8a12,12,0,1,0,17,0A12,12,0,0,0,83.51,155.51Zm9-39a12,12,0,1,0-17,0A12,12,0,0,0,92.49,116.49Zm48-1a12,12,0,1,0,0,17A12,12,0,0,0,140.49,115.51ZM232,128A104,104,0,1,1,128,24a8,8,0,0,1,8,8,40,40,0,0,0,40,40,8,8,0,0,1,8,8,40,40,0,0,0,40,40A8,8,0,0,1,232,128Zm-16.31,7.39A56.13,56.13,0,0,1,168.5,87.5a56.13,56.13,0,0,1-47.89-47.19,88,88,0,1,0,95.08,95.08Z",
     "x": "M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z",
     "check": "M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z",
     "caret-down": "M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z",
@@ -2690,7 +2833,7 @@ const Prefs = {
             stored = JSON.parse(localStorage.getItem(this.key) || "null") || {};
             legacy = localStorage.getItem("bigText");   // instelling van de vorige versie van deze kaart
         } catch (error) { /* opslag geblokkeerd: standaardwaarden */ }
-        state.ui.mode = stored.mode === "dark" || stored.mode === "light" ? stored.mode : null;
+        state.ui.mode = ["dark", "light", "warm"].includes(stored.mode) ? stored.mode : null;
         let scale = stored.textScale;
         if (scale == null && legacy != null) scale = Number(legacy) || 0;
         if (scale == null) scale = this.defaultScale();
@@ -2761,7 +2904,13 @@ const Holidays = {
 };
 
 const CARD_STYLES = ["glass", "bento", "minimal"];
-const THEME_MODES = ["dark", "light", "auto"];
+const THEME_MODES = ["dark", "light", "warm", "auto"];
+/* Wat een bezoeker kan kiezen: [waarde, naam, icoon, uitleg] */
+const THEME_CHOICES = [
+    ["light", "Licht", "sun", "Helder en fris, fijn overdag"],
+    ["warm", "Warm", "sun-horizon", "Zachte, warme tinten, rustig voor je ogen"],
+    ["dark", "Donker", "moon", "Prettig in het donker en 's avonds"]
+];
 
 function normalizeConfig(raw) {
     const src = isObj(raw) ? raw : {};
@@ -2797,9 +2946,16 @@ function normalizeConfig(raw) {
                 base64: image(photo.base64),
                 fit: pick(photo.fit, ["cover", "contain"], "cover"),
                 shape: pick(photo.shape, ["circle", "rounded"], "circle"),
-                background: hex(photo.background, "#1e293b")
+                background: hex(photo.background, "#1e293b"),
+                link: pick(photo.link, ["", "website", "custom", ...Object.keys(SOCIALS)], ""),
+                linkUrl: str(photo.linkUrl, 2000)
             },
-            cover: { url: str(cover.url, 2000), base64: image(cover.base64) }
+            cover: {
+                url: str(cover.url, 2000),
+                base64: image(cover.base64),
+                link: pick(cover.link, ["", "website", "custom", ...Object.keys(SOCIALS)], ""),
+                linkUrl: str(cover.linkUrl, 2000)
+            }
         },
         theme: {
             primary: hex(theme.primary, "#FFC42E"),
@@ -2829,7 +2985,8 @@ function normalizeConfig(raw) {
                 country: str(address.country, 60),
                 googleMapsUrl: str(address.googleMapsUrl, 2000),
                 appleMapsUrl: str(address.appleMapsUrl, 2000)
-            }
+            },
+            buttons: Object.fromEntries(["call", "whatsapp", "mail", "route"].map((key) => [key, bool(obj(contact.buttons)[key], true)]))
         },
         hours: {
             show: bool(hours.show, false),
@@ -2852,7 +3009,8 @@ function normalizeConfig(raw) {
             url: str(link.url, 2000),
             featured: bool(link.featured, false),
             popover: bool(link.popover, false),
-            quote: bool(link.quote, false)
+            quote: bool(link.quote, false),
+            active: bool(link.active, true)
         })),
         quote: {
             products: list(quote.products).map((item) => str(item, 60).trim()).filter(Boolean).slice(0, 12)
@@ -2867,13 +3025,15 @@ function normalizeConfig(raw) {
         })),
         socials: list(src.socials).filter(isObj).slice(0, 16).map((social) => ({
             platform: pick(social.platform, Object.keys(SOCIALS), "website"),
-            url: str(social.url, 2000)
+            url: str(social.url, 2000),
+            active: bool(social.active, true)
         })),
         gallery: list(src.gallery).filter(isObj).slice(0, 12).map((item) => ({
             id: str(item.id, 40) || uid(),
             url: str(item.url, 2000),
             base64: image(item.base64),
-            caption: str(item.caption, 120)
+            caption: str(item.caption, 120),
+            active: bool(item.active, true)
         })),
         reviews: {
             show: bool(reviews.show, true),
@@ -2897,10 +3057,12 @@ function normalizeConfig(raw) {
             moreLinks: str(labels.moreLinks, 40).trim() || "Handige links",
             gallery: str(labels.gallery, 40).trim() || "Ons werk"
         },
+        visible: Object.fromEntries(["tagline", "bio", "saveHint", "cover", "gallery", "moreLinks", "handoff"].map((key) => [key, bool(obj(src.visible)[key], true)])),
         options: {
             shareUrl: str(options.shareUrl, 2000),
             showTextSize: bool(options.showTextSize, true),
-            showEditButton: bool(options.showEditButton, true)
+            showEditButton: bool(options.showEditButton, true),
+            cookieNotice: bool(options.cookieNotice, true)
         }
     };
 }
@@ -3042,7 +3204,7 @@ const Theme = {
         const theme = state.config.theme;
         const mode = this.mode();
         const font = FONTS[theme.font] || FONTS.bricolage;
-        const surface = mode === "dark" ? [26, 21, 66] : [250, 249, 253];
+        const surface = mode === "dark" ? [26, 21, 66] : mode === "warm" ? [255, 249, 240] : [250, 249, 253];
         const p = Color.parse(theme.primary), s = Color.parse(theme.secondary), p2 = Color.mix(p, s, .28);
         const bg = theme.background, bgColor = Color.parse(bg.color);
         const photo = bg.mode === "photo" ? safeImg(bg.base64) || safeImg(bg.url) : "";
@@ -3075,7 +3237,7 @@ const Theme = {
         if (!href) fontLink.removeAttribute("href");
 
         const themeColor = $('meta[name="theme-color"]');
-        if (themeColor) themeColor.setAttribute("content", mode === "dark" ? "#0f0b29" : "#f4f2fa");
+        if (themeColor) themeColor.setAttribute("content", mode === "dark" ? "#0f0b29" : mode === "warm" ? "#f6ecdc" : "#f4f2fa");
 
         /* Kleine cache voor het script in de <head>, zodat een volgend bezoek meteen goed opent. */
         try {
@@ -3094,14 +3256,15 @@ const Theme = {
         node.style.backgroundImage = src ? `url("${src.replace(/["\\\n]/g, encodeURIComponent)}")` : "";
     },
 
-    toggle(origin) {
-        const next = this.mode() === "dark" ? "light" : "dark";
+    /* Licht, warm of donker; de nieuwe weergave loopt als een cirkel uit vanaf de gekozen knop */
+    set(next, origin) {
+        if (!THEME_CHOICES.some(([key]) => key === next) || next === this.mode()) return;
         const commit = () => {
             state.ui.mode = next;
             Prefs.save();
             this.apply();
             Card.render();
-            const button = visible('[data-action="toggle-theme"]');
+            const button = visible('[data-menu="theme"]');
             if (button) { button.classList.add("is-swapped"); button.focus({ preventScroll: true }); }
         };
         const root = document.documentElement;
@@ -3111,7 +3274,7 @@ const Theme = {
             setTimeout(() => root.classList.remove("theme-fade"), 500);
             return;
         }
-        const rect = origin.getBoundingClientRect();
+        const rect = origin && origin.isConnected ? origin.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
         const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
         const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
         document.startViewTransition(commit).ready.then(() => {
@@ -3128,7 +3291,7 @@ const Theme = {
         document.documentElement.dataset.text = String(level);
         Card.render();
         /* op de telefoon is het lijstje na de keuze dicht: dan terug naar de knop die het opende */
-        const button = visible(`[data-action="text-scale"][data-level="${level}"]`) || visible('[data-action="size-menu"]');
+        const button = visible(`[data-action="text-scale"][data-level="${level}"]`) || visible('[data-menu="size"]');
         if (button) button.focus({ preventScroll: true });
     }
 };
@@ -3312,7 +3475,7 @@ const VCard = {
         if (!compact) {
             config.socials.forEach((social) => {
                 const url = safeUrl(social.url);
-                if (!url) return;
+                if (!url || social.active === false) return;
                 group++;
                 lines.push(`item${group}.URL:${url}`, `item${group}.X-ABLabel:${t(SOCIALS[social.platform].label)}`);
             });
@@ -3485,10 +3648,11 @@ function quickItems(config) {
     const contact = config.contact, list = [];
     const phone = digits(contact.phone), whatsapp = whatsappUrl(contact.whatsapp), mail = contact.email.address.trim();
     const mailHref = mail ? safeUrl(`mailto:${mail}${contact.email.subject ? `?subject=${encodeURIComponent(contact.email.subject)}` : ""}`) : "";
-    if (phone) list.push({ key: "call" });
-    if (whatsapp) list.push({ key: "whatsapp" });
-    if (mailHref) list.push({ key: "mail" });
-    if (contact.address.street || contact.address.city) list.push({ key: "route" });
+    const on = contact.buttons || {};   // tijdelijk verborgen knoppen (oogje in de editor)
+    if (phone && on.call !== false) list.push({ key: "call" });
+    if (whatsapp && on.whatsapp !== false) list.push({ key: "whatsapp" });
+    if (mailHref && on.mail !== false) list.push({ key: "mail" });
+    if ((contact.address.street || contact.address.city) && on.route !== false) list.push({ key: "route" });
     return list.map((item) => {
         const meta = QUICK[item.key], rgb = Color.parse(meta.color);
         return { ...item, ...meta, rgb: Color.css(rgb), on: Color.css(Color.on(rgb)) };
@@ -3648,9 +3812,17 @@ const QuickPop = {
 
 /* Knoppen die op twee plekken staan: in de kaart (telefoon) en in de regel onder de kaart (computer) */
 const Controls = {
-    theme() {
-        const dark = Theme.mode() === "dark";
-        return `<button type="button" class="icon-btn" data-action="toggle-theme" aria-label="${dark ? "Schakel naar het lichte thema" : "Schakel naar het donkere thema"}">${icon(dark ? "sun" : "moon")}</button>`;
+    /* Weergave: één knop met het icoon van nu; het menu toont licht, warm en donker met uitleg */
+    theme(where = "bar") {
+        const mode = Theme.mode(), current = THEME_CHOICES.find(([key]) => key === mode) || THEME_CHOICES[2], id = `theme-menu-${where}`;
+        return `
+            <div class="thememenu menu">
+                <button type="button" class="icon-btn" data-action="menu" data-menu="theme" aria-expanded="false" aria-controls="${id}" aria-label="Weergave: ${current[1].toLowerCase()}. Kies licht, warm of donker">${icon(current[2])}</button>
+                <div class="thememenu__list" id="${id}" role="group" aria-label="Weergave" hidden>
+                    <p class="thememenu__title">Weergave</p>
+                    ${THEME_CHOICES.map(([key, label, name, hint]) => `<button type="button" class="thememenu__item" data-action="set-theme" data-mode="${key}" aria-pressed="${mode === key}">${icon(name)}<span class="thememenu__text"><strong>${label}</strong><small>${hint}</small></span></button>`).join("")}
+                </div>
+            </div>`;
     },
     textSize(config, ui) {
         if (!config.options.showTextSize) return "";
@@ -3663,8 +3835,8 @@ const Controls = {
         if (!config.options.showTextSize) return "";
         const names = ["A", "A+", "A++"], labels = ["Normaal", "Groter", "Nog groter"];
         return `
-            <div class="sizemenu">
-                <button type="button" class="sizemenu__btn" data-action="size-menu" aria-expanded="false" aria-controls="size-menu">
+            <div class="sizemenu menu">
+                <button type="button" class="sizemenu__btn" data-action="menu" data-menu="size" aria-expanded="false" aria-controls="size-menu">
                     ${icon("text-aa")}<span class="sr-only">Lettergrootte: </span><span class="sizemenu__now">${names[ui.textScale]}</span>${icon("caret-down", "sizemenu__caret")}
                 </button>
                 <div class="sizemenu__list" id="size-menu" role="group" aria-label="Lettergrootte" hidden>
@@ -3701,28 +3873,59 @@ const Fold = {
     }
 };
 
-/* Het uitklapmenu met de lettergrootte (telefoon en tablet) */
-const SizeMenu = {
-    current() { return $$(".sizemenu__btn").find((button) => button.getAttribute("aria-expanded") === "true") || null; },
+/* Kleine uitklapmenu's (weergave, lettergrootte). Tik of klik opent; met de muis opent het weergavemenu
+   al bij hover en sluit het als de muis weggaat, tenzij je erop hebt geklikt. */
+const Menu = {
+    hover: null,
+    timer: 0,
+    current() { return $$("[data-menu]").find((button) => button.getAttribute("aria-expanded") === "true") || null; },
     get isOpen() { return !!this.current(); },
-    toggle(button, event) {
-        if (button.getAttribute("aria-expanded") === "true") { this.close(); return; }
-        const list = document.getElementById(button.getAttribute("aria-controls"));
+    list(button) { return document.getElementById(button.getAttribute("aria-controls")); },
+    open(button, { focus = false, hover = false } = {}) {
+        const other = this.current();
+        if (other && other !== button) this.close();
+        const list = this.list(button);
         if (!list) return;
         button.setAttribute("aria-expanded", "true");
         list.hidden = false;
-        if (event && event.detail === 0) {   // met het toetsenbord geopend: focus op de huidige keuze
+        this.hover = hover ? button : null;
+        if (focus) {   // met het toetsenbord geopend: focus op de huidige keuze
             const pressed = $('[aria-pressed="true"]', list) || $("button", list);
             if (pressed) pressed.focus({ preventScroll: true });
         }
     },
+    toggle(button, event) {
+        clearTimeout(this.timer);
+        if (button.getAttribute("aria-expanded") === "true") {
+            if (this.hover === button) { this.hover = null; return; }   // open door de muis: een klik zet hem vast
+            this.close();
+            return;
+        }
+        this.open(button, { focus: !!event && event.detail === 0 });
+    },
     close({ restoreFocus = false } = {}) {
+        clearTimeout(this.timer);
         const button = this.current();
+        this.hover = null;
         if (!button) return;
         button.setAttribute("aria-expanded", "false");
-        const list = document.getElementById(button.getAttribute("aria-controls"));
+        const list = this.list(button);
         if (list) list.hidden = true;
         if (restoreFocus) button.focus({ preventScroll: true });
+    },
+    bindHover(root) {
+        root.addEventListener("pointerenter", (event) => {
+            if (event.pointerType !== "mouse" || !Platform.finePointer.matches) return;
+            clearTimeout(this.timer);
+            const button = $("[data-menu]", root);
+            if (button && button.getAttribute("aria-expanded") !== "true") this.timer = setTimeout(() => this.open(button, { hover: true }), 120);
+        });
+        root.addEventListener("pointerleave", (event) => {
+            if (event.pointerType !== "mouse") return;
+            clearTimeout(this.timer);
+            const button = $("[data-menu]", root);
+            if (button && this.hover === button) this.timer = setTimeout(() => { if (this.hover === button) this.close(); }, 300);
+        });
     }
 };
 
@@ -3784,25 +3987,50 @@ const Handoff = {
     }
 };
 
-/* Klik op het logo of de profielfoto: groot in beeld. Klik ergens, het kruisje of Escape sluit. */
+/* Merkkleur van een social: vulling (of verloop), voorgrond en merkkleur */
+function brandStyle(platform) {
+    const meta = SOCIALS[platform], brand = Color.parse(meta.color);
+    const onBrand = Color.luminance(brand) > .55 ? [22, 18, 46] : [255, 255, 255];
+    return { style: `--brand:${Color.css(brand)};--on-brand:${Color.css(onBrand)};--brand-fill:${meta.gradient || `rgb(${Color.css(brand)})`}`, dark: Color.luminance(brand) < .03 };
+}
+
+/* De knop onder een vergrote foto: naar een social uit de lijst, de website of een eigen link */
+function photoLink(config, node) {
+    const key = node.link;
+    if (!key) return null;
+    if (key === "website" || key === "custom") {
+        const href = safeUrl(key === "website" ? config.contact.website : node.linkUrl);
+        return href ? { href, label: key === "website" ? "Bekijk de website" : "Open de link", sub: prettyUrl(href), badge: `<span class="zoom__badge zoom__badge--site">${icon("globe")}</span>` } : null;
+    }
+    const social = config.socials.find((item) => item.platform === key && item.active !== false && safeUrl(item.url));
+    if (!social) return null;
+    return { href: safeUrl(social.url), label: `Bekijk op ${SOCIALS[key].label}`, sub: "", badge: `<span class="zoom__badge zoom__badge--${key}" style="${brandStyle(key).style}">${icon(SOCIALS[key].icon)}</span>` };
+}
+
+/* Klik op het logo, de profielfoto of de omslagfoto: groot in beeld, met eronder (als ingesteld) een knop
+   naar de website of een social, in de eigen merkkleur. Klik ernaast, het kruisje of Escape sluit. */
 const Zoom = {
-    open(trigger) {
-        const image = $(".avatar__img", trigger);
+    open(kind = "avatar") {
+        const config = state.config, cover = kind === "cover", node = cover ? config.profile.cover : config.profile.photo;
+        const image = cover ? $("#slot-cover img") : $("#slot-avatar .avatar__img");
         if (!image || typeof HTMLDialogElement === "undefined") return;
         let dialog = $("#zoom");
         if (!dialog) {
             dialog = document.createElement("dialog");
             dialog.id = "zoom";
             dialog.className = "zoom";
-            dialog.addEventListener("click", () => dialog.close());
+            dialog.addEventListener("click", () => dialog.close());   // ook na een klik op de link: die opent in een nieuw tabblad
             document.body.append(dialog);
         }
-        const config = state.config, photo = config.profile.photo, name = displayName(config), company = config.profile.company;
-        dialog.setAttribute("aria-label", `Logo van ${name}`);
+        const name = displayName(config), company = config.profile.company, link = photoLink(config, node), src = esc(image.currentSrc || image.src);
+        dialog.setAttribute("aria-label", cover ? `Omslagfoto van ${name}` : `Logo van ${name}`);
         dialog.innerHTML = `
             <figure class="zoom__figure">
-                <span class="zoom__img avatar--${photo.shape} avatar--${photo.fit}" style="--avatar-bg:${esc(photo.background)}"><img class="avatar__img" src="${esc(image.currentSrc || image.src)}" alt="${esc(image.alt)}"></span>
+                ${cover
+                    ? `<span class="zoom__img zoom__img--cover"><img src="${src}" alt="Omslagfoto van ${esc(name)}"></span>`
+                    : `<span class="zoom__img avatar--${node.shape} avatar--${node.fit}" style="--avatar-bg:${esc(node.background)}"><img class="avatar__img" src="${src}" alt="${esc(image.alt)}"></span>`}
                 <figcaption class="zoom__caption"><strong>${esc(name)}</strong>${company && company !== name ? `<span>${esc(company)}</span>` : ""}</figcaption>
+                ${link ? `<a class="zoom__link" href="${esc(link.href)}" target="_blank" rel="noopener noreferrer">${link.badge}<span class="zoom__link-text"><strong>${esc(link.label)}</strong>${link.sub ? `<small>${esc(link.sub)}</small>` : ""}</span>${icon("arrow-up-right", "zoom__link-go")}</a>` : ""}
             </figure>
             <button type="button" class="zoom__close" autofocus>${icon("x")}<span class="sr-only">Sluiten</span></button>`;
         dialog.showModal();
@@ -3816,7 +4044,7 @@ const Gallery = {
     dialog: null,
     swiped: false,
     list() {
-        return state.config.gallery.map((item) => ({ src: safeImg(item.base64) || safeImg(item.url), caption: item.caption })).filter((item) => item.src);
+        return state.config.gallery.filter((item) => item.active !== false).map((item) => ({ src: safeImg(item.base64) || safeImg(item.url), caption: item.caption })).filter((item) => item.src);
     },
     build() {
         const dialog = document.createElement("dialog");
@@ -3873,7 +4101,7 @@ const Gallery = {
     }
 };
 
-/* Liggend: de bovenste regel rechts (meestal "Nu open") op dezelfde hoogte als de naam links.
+/* Liggend: de bovenste regel rechts (de eerste link) op dezelfde hoogte als de naam links.
    Gemeten in de opmaak (offsetTop), zodat kantelen en de opkomst-animatie niet meetellen. */
 const Align = {
     frame: 0,
@@ -3913,10 +4141,9 @@ const Align = {
         this.sizes(card);
         const columns = colA.getClientRects().length > 0;   // op een telefoon en in de brede indeling zijn de kolommen onzichtbaar
         if (!columns || !name || document.documentElement.dataset.cardStyle === "bento") { card.style.removeProperty("--b-top"); return; }
-        /* de openingstijden (staat er een reviewknop boven, dan blijft "Nu open" toch naast de naam); anders de bovenste regel */
-        const hours = $("#slot-hours");
-        const first = hours && !hours.hidden && hours.getClientRects().length ? hours : Array.from(colB.children)
-            .filter((node) => node.getClientRects().length)
+        /* de bovenste regel rechts, onder de reviewknop (die staat erboven, in de ruimte onder de omslag) */
+        const first = Array.from(colB.children)
+            .filter((node) => node.getClientRects().length && !node.classList.contains("reviews"))
             .sort((a, b) => this.top(a, card) - this.top(b, card))[0];
         const head = first && (first.firstElementChild || first);   // de kop, niet het hele (misschien opengeklapte) vak
         const nameTop = this.top(name, card), headTop = head ? this.top(head, card) : null;
@@ -3935,9 +4162,9 @@ const Card = {
     slots: {
         cover(config) {
             const cover = config.profile.cover;
-            const src = safeImg(cover.base64) || safeImg(cover.url);
+            const src = config.visible.cover ? safeImg(cover.base64) || safeImg(cover.url) : "";
             const upgrade = cover.base64 && cover.url ? safeImg(cover.url) : "";
-            if (src) return `<img src="${esc(src)}"${upgrade ? ` data-upgrade="${esc(upgrade)}"` : ""} alt="" decoding="async">`;
+            if (src) return `<img src="${esc(src)}"${upgrade ? ` data-upgrade="${esc(upgrade)}"` : ""} alt="" decoding="async"><button type="button" class="cover__zoom" data-action="zoom-cover"><span class="sr-only">Omslagfoto vergroten</span></button>`;
             return `<span class="ink ink--p" style="--i:0"></span><span class="ink ink--s" style="--i:1"></span><span class="ink ink--t" style="--i:2"></span><span class="cover__raster"></span>`;
         },
 
@@ -3961,8 +4188,8 @@ const Card = {
                 <h1 class="hero__name">${esc(name)}</h1>
                 ${profile.jobTitle ? `<p class="hero__role">${esc(profile.jobTitle)}</p>` : ""}
                 ${profile.company && profile.company !== name ? `<p class="hero__company">${esc(profile.company)}</p>` : ""}
-                ${profile.tagline ? `<p class="hero__tagline">${icon("sparkle")}<span>${esc(profile.tagline)}</span></p>` : ""}
-                ${profile.bio ? `<p class="hero__bio">${esc(profile.bio)}</p>` : ""}`;
+                ${profile.tagline && config.visible.tagline ? `<p class="hero__tagline">${icon("sparkle")}<span>${esc(profile.tagline)}</span></p>` : ""}
+                ${profile.bio && config.visible.bio ? `<p class="hero__bio">${esc(profile.bio)}</p>` : ""}`;
         },
 
         cta(config) {
@@ -3974,7 +4201,7 @@ const Card = {
                         <span class="btn-save__done" aria-hidden="true">${icon("check")}Bestand gedownload</span>
                     </span>
                 </button>
-                ${config.labels.saveHint ? `<p class="cta__hint">${esc(config.labels.saveHint)}</p>` : ""}`;
+                ${config.labels.saveHint && config.visible.saveHint ? `<p class="cta__hint">${esc(config.labels.saveHint)}</p>` : ""}`;
         },
 
         quick(config) {
@@ -4006,7 +4233,7 @@ const Card = {
         },
 
         links(config) {
-            const items = config.links.filter((link) => link.title.trim() || link.url.trim());
+            const items = config.links.filter((link) => link.active !== false && (link.title.trim() || link.url.trim()));
             const plain = items.filter((link) => !link.featured);
             return items.map((link) => {
                 const href = safeUrl(link.url);
@@ -4044,7 +4271,8 @@ const Card = {
 
         /* Ons werk: maximaal vier foto's; staan er meer, dan staat op de laatste "+3". Een tik opent ze groot. */
         gallery(config) {
-            const items = config.gallery.map((item) => ({ src: safeImg(item.base64) || safeImg(item.url), caption: item.caption })).filter((item) => item.src);
+            if (!config.visible.gallery) return "";
+            const items = config.gallery.filter((item) => item.active !== false).map((item) => ({ src: safeImg(item.base64) || safeImg(item.url), caption: item.caption })).filter((item) => item.src);
             if (!items.length) return "";
             const max = 4, rest = items.length - max;
             return `
@@ -4076,6 +4304,7 @@ const Card = {
 
         /* Eén knop die openklapt met extra websites (tips, partners). Leeg = niets tonen. */
         more(config, ui) {
+            if (!config.visible.moreLinks) return "";
             const items = config.moreLinks.filter((link) => link.active !== false && safeUrl(link.url));
             if (!items.length) return "";
             const rows = items.map((link) => {
@@ -4122,17 +4351,15 @@ const Card = {
             /* Altijd in de eigen merkkleur, zoals de app-iconen van Facebook, Instagram enzovoort */
             return config.socials.map((social) => {
                 const href = safeUrl(social.url), meta = SOCIALS[social.platform];
-                if (!href) return "";
-                const brand = Color.parse(meta.color);
-                const onBrand = Color.luminance(brand) > .55 ? [22, 18, 46] : [255, 255, 255];
-                const fill = meta.gradient || `rgb(${Color.css(brand)})`;
-                const dark = Color.luminance(brand) < .03 ? " social--dark" : "";
-                return `<a class="social social--${social.platform}${dark}" href="${esc(href)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(meta.label)}" title="${esc(meta.label)}" style="--brand:${Color.css(brand)};--on-brand:${Color.css(onBrand)};--brand-fill:${fill}">${icon(meta.icon)}</a>`;
+                if (!href || social.active === false) return "";
+                const brand = brandStyle(social.platform);
+                return `<a class="social social--${social.platform}${brand.dark ? " social--dark" : ""}" href="${esc(href)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(meta.label)}" title="${esc(meta.label)}" style="${brand.style}">${icon(meta.icon)}</a>`;
             }).join("");
         },
 
         /* Groot scherm: QR-code om de kaart op de telefoon te openen. Een klik opent het deelvenster. */
-        handoff() {
+        handoff(config) {
+            if (!config.visible.handoff) return "";
             const url = shareUrl();
             if (!/^https?:/i.test(url)) return "";
             let svg;
@@ -4150,7 +4377,7 @@ const Card = {
         /* Telefoon en tablet: licht/donker (en het tandwiel) links, lettergrootte in het midden, delen rechts */
         foot(config, ui) {
             return `
-                <div class="foot__group">${Controls.theme()}${Controls.edit(config)}</div>
+                <div class="foot__group">${Controls.theme("foot")}${Controls.edit(config)}</div>
                 <div class="foot__group foot__group--mid">${Controls.textSizeMenu(config, ui)}</div>
                 <div class="foot__group foot__group--end">${Controls.share()}</div>`;
         },
@@ -4158,7 +4385,7 @@ const Card = {
         /* Groot scherm: regel onder de kaart. Links licht/donker (en het tandwiel), in het midden de lettergrootte, rechts delen. */
         toolbar(config, ui) {
             return `
-                <div class="toolbar__group">${Controls.theme()}${Controls.edit(config)}</div>
+                <div class="toolbar__group">${Controls.theme("bar")}${Controls.edit(config)}</div>
                 <div class="toolbar__group toolbar__group--mid">${Controls.textSize(config, ui)}</div>
                 <div class="toolbar__group toolbar__group--end">${Controls.share()}</div>`;
         }
@@ -4169,6 +4396,7 @@ const Card = {
         cover(node) {
             const image = $("img", node);
             node.className = image ? "cover cover--image" : "cover";
+            node.toggleAttribute("aria-hidden", !image);   // met een foto staat er een knop in (vergroten)
             $("#sec-hero").classList.toggle("hero--cover", !!image);
             $("#card").classList.toggle("has-cover", !!image);
             upgradeImage(image);
@@ -4190,6 +4418,8 @@ const Card = {
         hours(node) { node.classList.toggle("is-open", state.ui.hoursOpen); },
         links() { if (QuickPop.isOpen && QuickPop.kind.startsWith("link:")) QuickPop.close(); },
         more(node) { node.classList.toggle("is-open", state.ui.moreOpen); },
+        foot(node) { $$(".thememenu", node).forEach((menu) => Menu.bindHover(menu)); },
+        toolbar(node) { $$(".thememenu", node).forEach((menu) => Menu.bindHover(menu)); },
         handoff(node) {
             const mini = $(".handoff__mini", node);
             if (mini) mini.setAttribute("aria-expanded", String(node.classList.contains("is-open")));
@@ -4222,8 +4452,8 @@ const Card = {
                     <nav class="quick" id="slot-quick" aria-label="Direct contact"></nav>
                     <div class="qa-pop" id="qa-pop" role="group" hidden></div>
                 </div>
-                <section class="hours" id="slot-hours" aria-label="Openingstijden" style="--i:5"></section>
-                <section class="links" id="slot-links" aria-label="Links" style="--i:6"></section>
+                <section class="links" id="slot-links" aria-label="Links" style="--i:5"></section>
+                <section class="hours" id="slot-hours" aria-label="Openingstijden" style="--i:6"></section>
                 <section class="more" id="slot-more" aria-label="Handige links" style="--i:7"></section>
                 <section class="group" id="slot-business" aria-label="Bedrijfsgegevens" style="--i:8"></section>
                 <footer class="foot" id="slot-foot" style="--i:10"></footer>
@@ -4594,6 +4824,71 @@ const QrPdf = {
     }
 };
 
+/* Cookiemelding: na 14 seconden, één keer per bezoeker, en niet als er net een venster openstaat.
+   Deze kaart plaatst geen tracking- of advertentiecookies; dat staat er eerlijk in. */
+const Cookies = {
+    get key() { return `${APP.storagePrefix}:cookies`; },
+    start() {
+        if (!state.config.options.cookieNotice) return;
+        try { if (localStorage.getItem(this.key)) return; } catch (error) { /* geen opslag: toch één keer tonen */ }
+        setTimeout(() => this.show(), 14000);
+    },
+    show() {
+        if ($("#cookies") || !state.config.options.cookieNotice) return;
+        if (Sheets.isOpen || $("dialog[open]") || document.body.classList.contains("is-editing")) { setTimeout(() => this.show(), 4000); return; }
+        const node = document.createElement("section");
+        node.id = "cookies";
+        node.className = "cookies";
+        node.setAttribute("aria-label", "Cookies");
+        node.innerHTML = `
+            <p class="cookies__head">${icon("cookie")}<strong>Cookies</strong></p>
+            <p class="cookies__text">Geen tracking- of advertentiecookies. Alleen je eigen keuzes (weergave en lettergrootte) worden in je browser bewaard. Het lettertype komt van Google Fonts.</p>
+            <button type="button" class="btn btn--primary btn--sm" data-action="cookies-ok">Oké, prima</button>`;
+        document.body.append(node);
+        requestAnimationFrame(() => requestAnimationFrame(() => node.classList.add("is-in")));
+    },
+    accept() {
+        try { localStorage.setItem(this.key, new Date().toISOString().slice(0, 10)); } catch (error) { /* geen opslag */ }
+        const node = $("#cookies");
+        if (!node) return;
+        node.classList.remove("is-in");
+        setTimeout(() => node.remove(), 400);
+    }
+};
+
+/* Computer: met de muis even op Deel blijven = het deelvenster gaat al open */
+/* Alleen bij echt bewegen met de muis. Staat de muis toevallig al op die plek (na het sluiten van een venster
+   of van de editor), dan gebeurt er niets. Na een keer openen (of zelf klikken) pas weer als de muis eerst
+   van de knop af is geweest: anders gaat het venster na Escape meteen weer open. */
+const ShareHover = {
+    timer: 0,
+    armed: true,
+    bind() {
+        document.addEventListener("pointermove", (event) => {
+            if (event.pointerType !== "mouse" || !Platform.finePointer.matches) return;
+            if (Sheets.isOpen) { this.disarm(); return; }
+            const button = event.target.closest && event.target.closest('[data-action="share"]');
+            if (!button) { this.cancel(); this.armed = true; return; }
+            if (!this.armed || this.timer) return;
+            this.timer = setTimeout(() => {
+                this.timer = 0;
+                if (!this.armed || Sheets.isOpen || !button.matches(":hover")) return;
+                this.disarm();
+                ShareSheet.open();
+            }, 350);
+        }, { passive: true });
+        document.addEventListener("pointerout", (event) => {
+            const button = event.target.closest && event.target.closest('[data-action="share"]');
+            if (button && !button.contains(event.relatedTarget)) this.cancel();
+        });
+        document.addEventListener("click", (event) => {
+            if (event.target.closest && event.target.closest('[data-action="share"]')) this.disarm();
+        }, true);
+    },
+    cancel() { clearTimeout(this.timer); this.timer = 0; },
+    disarm() { this.cancel(); this.armed = false; }
+};
+
 /* Zet op je beginscherm. Chrome en Edge (Android en computer) hebben een eigen installatievenster;
    op een iPhone of iPad gaat het via het deelmenu van Safari, dat leggen we uit. */
 const Install = {
@@ -4911,6 +5206,24 @@ const Field = {
                 </div>
             </div>`;
     },
+    /* Oogje: staat het op de kaart of tijdelijk niet (de inhoud blijft bewaard) */
+    eye(path, label) {
+        const on = getPath(state.config, path) !== false;
+        return `<button type="button" class="eye-chip" data-action="toggle-flag" data-path="${path}" aria-pressed="${on}" title="${on ? "Staat op de kaart; klik om te verbergen" : "Verborgen; klik om te tonen"}">${icon(on ? "eye" : "eye-slash")}<span>${label}</span></button>`;
+    },
+    /* Waar de knop onder een vergrote foto of omslag heen gaat */
+    linkTarget(kind) {
+        const node = state.config.profile[kind], what = kind === "cover" ? "omslag" : "foto";
+        const keys = [...new Set([...state.config.socials.filter((item) => safeUrl(item.url)).map((item) => item.platform), ...(SOCIALS[node.link] ? [node.link] : [])])].filter((key) => key !== "website");
+        const options = [["", "Geen knop"], ["website", "De website"], ...keys.map((key) => [key, SOCIALS[key].label]), ["custom", "Een eigen link"]];
+        return `
+            <label class="field">
+                <span class="field__label">Knop onder de vergrote ${what}</span>
+                <select class="select" data-path="profile.${kind}.link">${options.map(([value, text]) => `<option value="${value}"${value === node.link ? " selected" : ""}>${text}</option>`).join("")}</select>
+                <span class="field__hint">Een klik op de ${what} zet hem groot in beeld, met deze knop eronder.</span>
+            </label>
+            ${node.link === "custom" ? Field.text(`profile.${kind}.linkUrl`, "Eigen link", { type: "url", max: 2000, placeholder: "https://…" }) : ""}`;
+    },
     image(target, label, shape) {
         const node = imageNode(target);
         const src = safeImg(node.base64) || safeImg(node.url);
@@ -5111,7 +5424,9 @@ const Editor = {
                 ${Field.text("profile.company", "Bedrijfsnaam", { max: 80 })}
                 ${Field.text("profile.jobTitle", "Functietitel", { max: 80 })}
                 ${Field.text("profile.tagline", "Slogan", { max: 120 })}
+                <div class="eyes">${Field.eye("visible.tagline", "Slogan op de kaart")}</div>
                 ${Field.area("profile.bio", "Korte bio", { rows: 3, max: 400, hint: "Optioneel. Komt onder de slogan te staan." })}
+                <div class="eyes">${Field.eye("visible.bio", "Bio op de kaart")}</div>
                 <fieldset class="fieldset">
                     <legend>Profielfoto of logo</legend>
                     ${Field.image("photo", "Kies afbeelding", "avatar")}
@@ -5121,18 +5436,21 @@ const Editor = {
                         ${Field.seg("profile.photo.fit", "Uitsnede", [["cover", "Vullend"], ["contain", "Passend"]])}
                     </div>
                     ${state.config.profile.photo.fit === "contain" ? Field.color("profile.photo.background", "Kleur achter het logo") : ""}
+                    ${Field.linkTarget("photo")}
                 </fieldset>
                 <fieldset class="fieldset">
                     <legend>Omslagafbeelding</legend>
                     ${Field.image("cover", "Kies omslag", "cover")}
                     ${Field.text("profile.cover.url", "Of een afbeeldings-URL", { type: "url", placeholder: "https://…", max: 2000, hint: "Op een computer loopt de omslag over de hele breedte; kies dus een brede foto. Geen omslag? Dan tekent de kaart inktvlakken in je merkkleuren." })}
+                    <div class="eyes">${Field.eye("visible.cover", "Omslagfoto op de kaart")}</div>
+                    ${Field.linkTarget("cover")}
                 </fieldset>`;
         },
 
         style() {
             const theme = state.config.theme, bg = theme.background;
             return `
-                ${Field.seg("theme.mode", "Standaardthema", [["dark", "Donker", "moon"], ["light", "Licht", "sun"], ["auto", "Systeem", "circle-half"]])}
+                ${Field.seg("theme.mode", "Standaardweergave", [["dark", "Donker", "moon"], ["light", "Licht", "sun"], ["warm", "Warm", "sun-horizon"], ["auto", "Systeem", "circle-half"]])}
                 <div class="field">
                     <span class="field__label">Kaartstijl</span>
                     <div class="options">
@@ -5188,6 +5506,11 @@ const Editor = {
 
         contact() {
             return `
+                <fieldset class="fieldset">
+                    <legend>Knoppen op de kaart</legend>
+                    <p class="field__hint">Met het oogje zet je een knop tijdelijk uit. De gegevens blijven bewaard.</p>
+                    <div class="eyes">${[["call", "Bellen"], ["whatsapp", "WhatsApp"], ["mail", "Mail"], ["route", "Route"]].map(([key, label]) => Field.eye(`contact.buttons.${key}`, label)).join("")}</div>
+                </fieldset>
                 ${Field.text("contact.phone", "Telefoon", { type: "tel", placeholder: "+31612345678", max: 40, validate: "phone", hint: "Internationaal formaat: begin met + en de landcode." })}
                 <fieldset class="fieldset">
                     <legend>WhatsApp</legend>
@@ -5212,7 +5535,7 @@ const Editor = {
 
         hours() {
             return `
-                ${Field.toggle("hours.show", "Toon openingstijden", "Met het label “Nu open” of “Nu gesloten”.")}
+                <div class="eyes">${Field.eye("hours.show", "Openingstijden op de kaart")}</div>
                 <div class="stack">
                     ${state.config.hours.days.map((day, i) => `
                         <div class="dayrow${day.closed ? " is-closed" : ""}">
@@ -5269,6 +5592,7 @@ const Editor = {
                     <legend>Uitklapbare links</legend>
                     <p class="field__hint">Eén knop die openklapt met extra websites, zoals tips of partners. Met het oogje kies je welke websites op de kaart staan; de rest staat klaar. Geen websites = de knop verdwijnt van de kaart.</p>
                     ${Field.text("labels.moreLinks", "Titel van de knop", { max: 40 })}
+                    <div class="eyes">${Field.eye("visible.moreLinks", "Knop Handige links op de kaart")}</div>
                     ${more.length ? `<ol class="list" data-list="moreLinks">${more.map((link, i) => this.linkItem(link, i, "moreLinks")).join("")}</ol>` : '<p class="empty">Nog geen websites. De knop staat niet op de kaart.</p>'}
                     <button type="button" class="btn btn--soft btn--block" data-action="list-add" data-list="moreLinks">${icon("plus")}Website toevoegen</button>
                 </fieldset>`;
@@ -5279,12 +5603,13 @@ const Editor = {
             return `
                 <p class="panel__lead">Iconen onderaan je kaart. Plak de volledige link naar je profiel.</p>
                 ${socials.length ? `<ol class="list" data-list="socials">${socials.map((social, i) => `
-                    <li class="item item--social">
+                    <li class="item item--social${social.active === false ? " is-off" : ""}">
                         <div class="item__bar">
                             <button type="button" class="item__grip" data-grip aria-label="Verplaats ${esc(SOCIALS[social.platform].label)}: sleep of gebruik de pijltjestoetsen">${icon("dots-six-vertical")}</button>
                             <select class="select" data-path="socials.${i}.platform" aria-label="Platform">
                                 ${Object.entries(SOCIALS).map(([key, meta]) => `<option value="${key}"${key === social.platform ? " selected" : ""}>${meta.label}</option>`).join("")}
                             </select>
+                            <button type="button" class="item__star item__eye" data-action="item-active" data-list="socials" data-index="${i}" aria-pressed="${social.active !== false}" aria-label="${esc(SOCIALS[social.platform].label)} tonen op de kaart" title="${social.active !== false ? "Staat op de kaart" : "Staat niet op de kaart"}">${icon(social.active !== false ? "eye" : "eye-slash")}</button>
                             <button type="button" class="item__del" data-action="item-remove" data-list="socials" data-index="${i}" aria-label="Verwijder ${esc(SOCIALS[social.platform].label)}">${icon("trash")}</button>
                             <input class="input" type="url" data-path="socials.${i}.url" value="${esc(social.url)}" placeholder="https://…" maxlength="2000" aria-label="Link naar je profiel" autocomplete="off" spellcheck="false">
                         </div>
@@ -5292,7 +5617,7 @@ const Editor = {
                 <button type="button" class="btn btn--soft btn--block" data-action="list-add" data-list="socials">${icon("plus")}Social toevoegen</button>
                 <fieldset class="fieldset">
                     <legend>Reviews</legend>
-                    ${Field.toggle("reviews.show", "Toon de reviewknop", "Vijf sterren met een knop om een review te schrijven, boven je social media.")}
+                    <div class="eyes">${Field.eye("reviews.show", "Reviewknop op de kaart")}</div>
                     ${Field.text("reviews.label", "Tekst op de knop", { max: 60 })}
                     ${Field.text("reviews.url", "Link naar je reviews", { type: "url", max: 2000, placeholder: "Leeg = je bedrijf op Google Maps", hint: "Het beste: in Google Bedrijfsprofiel op <strong>Vraag om reviews</strong> tikken en die link hier plakken (bijv. https://g.page/r/…/review). Dan opent meteen het venster om een review te schrijven." })}
                 </fieldset>`;
@@ -5304,6 +5629,7 @@ const Editor = {
             return `
                 <p class="panel__lead">Foto's van werk dat je hebt gemaakt. Ze staan als rij op je kaart; een tik zet ze groot in beeld. Maximaal 12, sleep aan de greep om de volgorde te wijzigen.</p>
                 ${Field.text("labels.gallery", "Titel", { max: 40 })}
+                <div class="eyes">${Field.eye("visible.gallery", "Ons werk op de kaart")}</div>
                 ${photos.length ? `<ol class="list" data-list="gallery">${photos.map((item, i) => this.photoItem(item, i)).join("")}</ol>` : `<p class="empty">Nog geen foto's. Zolang de lijst leeg is, staat er niets op de kaart.</p>`}
                 <label class="btn btn--primary btn--block">${icon("upload-simple")}Foto's uploaden<input type="file" accept="image/*" multiple data-upload="gallery" hidden></label>
                 <button type="button" class="btn btn--soft btn--block" data-action="list-add" data-list="gallery">${icon("link-simple")}Foto via een adres</button>
@@ -5313,7 +5639,7 @@ const Editor = {
         business() {
             return `
                 <p class="panel__lead">Handig voor facturen en zakelijke klanten. Lege velden blijven weg van de kaart.</p>
-                ${Field.toggle("business.show", "Toon bedrijfsgegevens op de kaart")}
+                <div class="eyes">${Field.eye("business.show", "Bedrijfsgegevens op de kaart")}</div>
                 ${Field.text("business.kvk", "KvK-nummer", { max: 40, mode: "numeric" })}
                 ${Field.text("business.vat", "Btw-nummer", { max: 40, placeholder: "NL000000000B00" })}
                 ${Field.text("business.iban", "IBAN", { max: 50, placeholder: "NL00 BANK 0000 0000 00" })}`;
@@ -5323,11 +5649,14 @@ const Editor = {
             return `
                 ${Field.text("labels.saveContact", "Tekst op de hoofdknop", { max: 40 })}
                 ${Field.text("labels.saveHint", "Uitleg onder de hoofdknop", { max: 120 })}
+                <div class="eyes">${Field.eye("visible.saveHint", "Uitleg op de kaart")}</div>
                 ${Field.area("vcard.note", "Notitie in het contactbestand", { rows: 2, hint: "De openingstijden worden er automatisch achter gezet." })}
                 ${Field.text("vcard.categories", "Categorieën in het contactbestand", { parse: "list", max: 300, hint: "Gescheiden door komma's." })}
                 ${Field.text("options.shareUrl", "Adres om te delen", { type: "url", max: 2000, placeholder: "Leeg = het adres van deze pagina", hint: "Vul dit in als je kaart via een eigen domein bereikbaar is." })}
                 ${Field.toggle("options.showTextSize", "Toon de lettergrootte-knoppen", "A, A+ en A++ onderaan de kaart.")}
                 ${Field.toggle("options.showEditButton", "Toon het tandwiel op de kaart", "Uit? Dan open je de editor met ?edit=true achter het adres.")}
+                ${Field.toggle("options.cookieNotice", "Toon de cookiemelding", "Na 14 seconden, één keer per bezoeker. De kaart plaatst geen tracking-cookies.")}
+                <div class="eyes">${Field.eye("visible.handoff", "QR-code onder de kaart (computer)")}</div>
                 <fieldset class="fieldset">
                     <legend>Configuratie</legend>
                     <p class="field__hint">${StorageAdapter.isLocal ? LOCAL_NOTE : "Maak een reservekopie of zet deze kaart over naar een ander profiel."}</p>
@@ -5343,11 +5672,12 @@ const Editor = {
     photoItem(item, i) {
         const src = safeImg(item.base64) || safeImg(item.url);
         return `
-            <li class="item item--photo">
+            <li class="item item--photo${item.active === false ? " is-off" : ""}">
                 <div class="item__bar">
                     <button type="button" class="item__grip" data-grip aria-label="Verplaats foto ${i + 1}: sleep of gebruik de pijltjestoetsen">${icon("dots-six-vertical")}</button>
                     <span class="photo-thumb">${src ? `<img src="${esc(src)}" alt="">` : icon("image")}</span>
                     <input class="input" type="text" data-path="gallery.${i}.caption" value="${esc(item.caption)}" placeholder="Bijschrift (optioneel)" maxlength="120" aria-label="Bijschrift bij foto ${i + 1}" autocomplete="off">
+                    <button type="button" class="item__star item__eye" data-action="item-active" data-list="gallery" data-index="${i}" aria-pressed="${item.active !== false}" aria-label="Foto ${i + 1} tonen op de kaart" title="${item.active !== false ? "Staat op de kaart" : "Staat niet op de kaart"}">${icon(item.active !== false ? "eye" : "eye-slash")}</button>
                     <button type="button" class="item__del" data-action="item-remove" data-list="gallery" data-index="${i}" aria-label="Verwijder foto ${i + 1}">${icon("trash")}</button>
                     ${item.base64 ? "" : `<input class="input photo-url" type="url" data-path="gallery.${i}.url" value="${esc(item.url)}" placeholder="werk-1.jpg of https://…" maxlength="2000" aria-label="Adres van foto ${i + 1}" autocomplete="off" spellcheck="false">`}
                 </div>
@@ -5359,7 +5689,7 @@ const Editor = {
         const name = link.title || "link";
         const main = list === "links";   // de gewone knoppen hebben ook uitlichten en een popover
         return `
-            <li class="item${open ? " is-open" : ""}${list === "moreLinks" && link.active === false ? " is-off" : ""}">
+            <li class="item${open ? " is-open" : ""}${link.active === false ? " is-off" : ""}">
                 <div class="item__bar">
                     <button type="button" class="item__grip" data-grip aria-label="Verplaats ${esc(name)}: sleep of gebruik de pijltjestoetsen">${icon("dots-six-vertical")}</button>
                     <button type="button" class="item__main" data-action="item-toggle" data-id="${esc(link.id)}" aria-expanded="${open}">
@@ -5371,7 +5701,7 @@ const Editor = {
                         ${icon("caret-down", "item__caret")}
                     </button>
                     ${main ? `<button type="button" class="item__star" data-action="link-featured" data-index="${i}" aria-pressed="${link.featured}" aria-label="Uitlichten" title="Uitlichten">${icon(link.featured ? "star-fill" : "star")}</button>` : ""}
-                    ${list === "moreLinks" ? `<button type="button" class="item__star item__eye" data-action="more-active" data-index="${i}" aria-pressed="${link.active !== false}" aria-label="Tonen op de kaart" title="${link.active !== false ? "Staat op de kaart" : "Staat niet op de kaart"}">${icon(link.active !== false ? "eye" : "eye-slash")}</button>` : ""}
+                    <button type="button" class="item__star item__eye" data-action="item-active" data-list="${list}" data-index="${i}" aria-pressed="${link.active !== false}" aria-label="Tonen op de kaart" title="${link.active !== false ? "Staat op de kaart" : "Staat niet op de kaart"}">${icon(link.active !== false ? "eye" : "eye-slash")}</button>
                 </div>
                 ${open ? `
                     <div class="item__body">
@@ -5437,6 +5767,7 @@ const Editor = {
         const exRow = input.closest(".exrow");
         if (exRow && input.type === "checkbox") exRow.classList.toggle("is-closed", value);
         if (/^socials\.\d+\.platform$/.test(path)) this.renderPanel();   // labels van de knoppen in deze rij
+        if (/^profile\.(photo|cover)\.link$/.test(path)) this.renderPanel();   // veld voor een eigen link erbij of weg
         if (/^gallery\.\d+\.url$/.test(path)) {   // voorbeeldje bij een foto via een adres
             const thumb = $(".photo-thumb", input.closest(".item")), src = safeImg(value);
             if (thumb) thumb.innerHTML = src ? `<img src="${esc(src)}" alt="">` : icon("image");
@@ -5697,7 +6028,7 @@ const actions = {
     /* kaart */
     "save-contact": (el) => SaveFlow.start(el),
     "share": () => ShareSheet.open(),
-    "toggle-theme": (el) => Theme.toggle(el),
+    "set-theme": (el) => { Menu.close(); Theme.set(el.dataset.mode, el); },
     "text-scale": (el) => Theme.setTextScale(Number(el.dataset.level)),
     "open-editor": () => Editor.open(),
     "toggle-more": () => Fold.toggle("more"),
@@ -5706,12 +6037,14 @@ const actions = {
         QuickPop.open(el, { pinned: true, focus: event.detail === 0 });
     },
     "toggle-hours": () => Fold.toggle("hours"),
-    "size-menu": (el, event) => SizeMenu.toggle(el, event),
+    "menu": (el, event) => Menu.toggle(el, event),
     "handoff": () => Handoff.click(),
-    "zoom-avatar": (el) => Zoom.open(el),
+    "zoom-avatar": () => Zoom.open("avatar"),
+    "zoom-cover": () => Zoom.open("cover"),
     "gallery": (el) => Gallery.open(Number(el.dataset.index) || 0),
     "quote": (el) => QuoteForm.open(el.dataset.id),
     "install": () => Install.run(),
+    "cookies-ok": () => Cookies.accept(),
     "copy": async (el) => {
         if (!(await copyText(el.dataset.copy))) { toast("Kopiëren lukt niet in deze browser.", { tone: "error" }); return; }
         toast(`${el.dataset.label} gekopieerd`);
@@ -5789,12 +6122,22 @@ const actions = {
         Editor.renderPanel();
         Editor.changed("links");
     },
-    "more-active": (el) => {
-        const index = el.dataset.index, link = state.config.moreLinks[Number(index)];
-        link.active = link.active === false;
+    /* Oogje bij een link, social of foto: tijdelijk wel of niet op de kaart */
+    "item-active": (el) => {
+        const list = el.dataset.list || "moreLinks", index = el.dataset.index, item = state.config[list][Number(index)];
+        item.active = item.active === false;
         Editor.renderPanel();
-        Editor.changed("moreLinks");
-        const again = $(`[data-action="more-active"][data-index="${index}"]`, Editor.el);
+        Editor.changed(list);
+        const again = $(`[data-action="item-active"][data-list="${list}"][data-index="${index}"]`, Editor.el);
+        if (again) again.focus({ preventScroll: true });
+    },
+    /* Oogje bij een onderdeel (slogan, omslag, contactknop, …) */
+    "toggle-flag": (el) => {
+        const path = el.dataset.path;
+        setPath(state.config, path, getPath(state.config, path) === false);
+        Editor.renderPanel();
+        Editor.changed(path);
+        const again = $(`[data-action="toggle-flag"][data-path="${path}"]`, Editor.el);
         if (again) again.focus({ preventScroll: true });
     },
     "icon-pick": (el) => {
@@ -5825,7 +6168,7 @@ const actions = {
 };
 
 document.addEventListener("click", (event) => {
-    if (SizeMenu.isOpen && !event.target.closest(".sizemenu")) SizeMenu.close();
+    if (Menu.isOpen && !event.target.closest(".menu")) Menu.close();
     if (Handoff.isOpen && !event.target.closest(".handoff")) Handoff.set(false);
     const target = event.target.closest("[data-action]");
     if (target && !target.disabled) {
@@ -5842,7 +6185,7 @@ document.addEventListener("keydown", (event) => {
         if ($("dialog[open]")) return;   // de vergrote foto (een <dialog>) sluit zichzelf
         if (Sheets.isOpen) Sheets.close();
         else if (QuickPop.isOpen) QuickPop.close({ restoreFocus: true });
-        else if (SizeMenu.isOpen) SizeMenu.close({ restoreFocus: true });
+        else if (Menu.isOpen) Menu.close({ restoreFocus: true });
         else if (Handoff.isOpen) Handoff.set(false);
         else if (Editor.isOpen) Editor.requestClose();
     } else if (event.key === "Tab" && Sheets.isOpen) {
@@ -5863,7 +6206,9 @@ async function init() {
     Card.mount();
     Card.bindTilt();
     QuickPop.bind();
+    ShareHover.bind();
     Handoff.start();
+    Cookies.start();
     VCard.preparePhoto();
     if (loaded.error) toast("De opgeslagen versie kon niet worden geladen. Je ziet de standaardkaart.", { tone: "error", duration: 5200 });
 
