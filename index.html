@@ -680,7 +680,74 @@ img, svg { display: block; max-width: 100%; }
 }
 
 /* Links / diensten */
-.links { display: grid; gap: 8px; }
+.links { position: relative; z-index: 5; display: grid; gap: 8px; }
+.link--pop { width: 100%; text-align: left; }
+.link--pop[aria-expanded="true"] { border-color: rgb(var(--p) / .8); }
+.link--pop[aria-expanded="true"] .link__go { transform: rotate(180deg); }
+.links > .qa-pop { top: 0; }   /* de echte positie zet het script, onder de aangetikte link */
+
+/* Uitklapbare links: één knop, klapt open met extra websites */
+.more { overflow: hidden; border-radius: var(--r-tile); background: var(--tile); border: 1px solid var(--line); }
+.more__head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 66px;
+    padding: 11px 14px 11px 11px;
+    text-align: left;
+}
+.more__badge {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 14px;
+    font-size: 1.375rem;
+    background: rgb(var(--fg) / .08);
+    transition: background .3s, color .3s, transform .45s var(--spring);
+}
+.more__text { display: grid; flex: 1; min-width: 0; }
+.more__label { font-size: 1rem; font-weight: 700; line-height: 1.3; }
+.more__count { font-size: .875rem; line-height: 1.35; color: rgb(var(--muted)); }
+.more__caret { flex: none; font-size: 1rem; color: rgb(var(--faint)); transition: transform .4s var(--ease); }
+.more.is-open .more__caret { transform: rotate(180deg); }
+.more.is-open .more__badge { background: rgb(var(--p)); color: rgb(var(--on-p)); transform: rotate(-8deg); }
+.more__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows .45s var(--ease), visibility 0s .45s;
+}
+.more.is-open .more__panel { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .45s var(--ease), visibility 0s; }
+.more__inner { min-height: 0; overflow: hidden; }
+.more__list { display: grid; gap: 2px; padding: 0 6px 8px; border-top: 1px solid var(--line); padding-top: 6px; }
+.more__list li { opacity: 0; transform: translateY(-6px); transition: opacity .3s, transform .4s var(--ease); }
+.more.is-open .more__list li { opacity: 1; transform: none; }
+.more.is-open .more__list li:nth-child(2) { transition-delay: .04s; }
+.more.is-open .more__list li:nth-child(3) { transition-delay: .08s; }
+.more.is-open .more__list li:nth-child(n + 4) { transition-delay: .12s; }
+.more__link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 8px 10px 8px 6px;
+    border-radius: 14px;
+    text-decoration: none;
+    transition: background .2s;
+}
+.more__ico { display: grid; place-items: center; flex: none; width: 2.375rem; height: 2.375rem; border-radius: 12px; font-size: 1.1875rem; background: rgb(var(--fg) / .07); color: rgb(var(--p-ink)); }
+.more__title { font-size: 1rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.more__sub { font-size: .875rem; line-height: 1.35; color: rgb(var(--muted)); overflow-wrap: anywhere; }
+.more__go { flex: none; font-size: 1rem; color: rgb(var(--faint)); transition: transform .3s var(--ease), color .2s; }
+.more__link:active { background: var(--tile-hover); }
+@media (hover: hover) {
+    .more__head:hover .more__badge { transform: rotate(-8deg) scale(1.05); }
+    .more__link:hover { background: var(--tile-hover); }
+    .more__link:hover .more__go { transform: translate(3px, -3px); color: rgb(var(--fg)); }
+}
 .link {
     position: relative;
     display: flex;
@@ -715,13 +782,14 @@ img, svg { display: block; max-width: 100%; }
 }
 .link--featured .link__ico { background: rgb(var(--p)); color: rgb(var(--on-p)); }
 .link--featured .link__sub { color: rgb(var(--fg) / .82); }
-.link:not([href]) { opacity: .6; }
-.link[href]:active { transform: scale(.985); transition-duration: .08s; }
+.link:not([href]):not(.link--pop) { opacity: .6; }
+:is(.link[href], .link--pop):active { transform: scale(.985); transition-duration: .08s; }
 @media (hover: hover) {
-    .link[href]:hover { transform: translateY(-2px); background: var(--tile-hover); border-color: var(--line-strong); }
+    :is(.link[href], .link--pop):hover { transform: translateY(-2px); background: var(--tile-hover); border-color: var(--line-strong); }
     .link--featured[href]:hover { background: linear-gradient(118deg, rgb(var(--p) / .32), rgb(var(--s) / .22)); border-color: rgb(var(--p) / .8); }
-    .link[href]:hover .link__ico { transform: scale(1.06) rotate(-5deg); }
+    :is(.link[href], .link--pop):hover .link__ico { transform: scale(1.06) rotate(-5deg); }
     .link[href]:hover .link__go { transform: translate(3px, -3px); color: rgb(var(--fg)); }
+    .link--pop:hover .link__go { transform: translateY(2px); color: rgb(var(--fg)); }
 }
 
 /* Contactgegevens en bedrijfsgegevens: rijen in één tegel */
@@ -927,7 +995,7 @@ html[data-card-style="bento"] .card {
 }
 html[data-card-style="bento"] .card::after { display: none; }
 html[data-card-style="bento"] .card > :not(.hero) { margin-inline: 0; }
-html[data-card-style="bento"] :is(.hero, .hours, .group, .socials, .foot, .qa, .link) {
+html[data-card-style="bento"] :is(.hero, .hours, .group, .more, .socials, .foot, .qa, .link) {
     background: var(--card);
     -webkit-backdrop-filter: blur(22px) saturate(165%);
     backdrop-filter: blur(22px) saturate(165%);
@@ -936,7 +1004,7 @@ html[data-card-style="bento"] :is(.hero, .hours, .group, .socials, .foot, .qa, .
 }
 html[data-card-style="bento"] .hero { padding-bottom: 22px; overflow: hidden; border-radius: 30px; }
 html[data-card-style="bento"] .cta { margin-top: 0; }
-html[data-card-style="bento"] :is(.hours, .group, .qa, .link) { border-radius: 24px; }
+html[data-card-style="bento"] :is(.hours, .group, .more, .qa, .link) { border-radius: 24px; }
 html[data-card-style="bento"] :is(.socials, .foot) { padding: 12px 14px; border-radius: 24px; }
 html[data-card-style="bento"] .qa { background: linear-gradient(170deg, rgb(var(--c) / .24), rgb(var(--c) / .08)), var(--card); border-color: rgb(var(--c) / .5); }
 html[data-card-style="bento"] .links { grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -961,7 +1029,7 @@ html[data-card-style="minimal"] .disc { display: none; }
 html[data-card-style="minimal"] .backdrop__mesh { opacity: .4; animation: none; }
 html[data-card-style="minimal"] .hero:not(.hero--cover) .avatar { margin-top: 36px; }
 html[data-card-style="minimal"] .avatar { box-shadow: 0 0 0 1px var(--line-strong); }
-html[data-card-style="minimal"] :is(.hours, .link, .group, .hero__tagline, .textsize) { background: transparent; }
+html[data-card-style="minimal"] :is(.hours, .link, .group, .more, .hero__tagline, .textsize) { background: transparent; }
 html[data-card-style="minimal"] .qa { background: rgb(var(--c) / .1); }
 html[data-card-style="minimal"] .link--featured { background: rgb(var(--p) / .14); }
 html[data-card-style="minimal"] .btn-save { background: rgb(var(--p)); box-shadow: none; }
@@ -1571,10 +1639,10 @@ html[data-text="2"] .qa { flex-direction: row; justify-content: flex-start; gap:
 
 /* Geen glas mogelijk of minder transparantie gevraagd: dichte vlakken */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .card, .sheet, .editor, .handoff, html[data-card-style="bento"] :is(.hero, .hours, .group, .socials, .foot, .qa, .link) { background: var(--panel-solid); }
+    .card, .sheet, .editor, .handoff, html[data-card-style="bento"] :is(.hero, .hours, .group, .more, .socials, .foot, .qa, .link) { background: var(--panel-solid); }
 }
 @media (prefers-reduced-transparency: reduce) {
-    .card, .sheet, .editor, .handoff, html[data-card-style="bento"] :is(.hero, .hours, .group, .socials, .foot, .qa, .link) {
+    .card, .sheet, .editor, .handoff, html[data-card-style="bento"] :is(.hero, .hours, .group, .more, .socials, .foot, .qa, .link) {
         background: var(--panel-solid);
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
@@ -1745,7 +1813,8 @@ const DEFAULT_CONFIG = {
 
     // ── 5. DYNAMISCHE BLOKKEN / LINKS ──────────────────────────────────────
     // Vrij aan te vullen, te verwijderen en te herordenen. "icon" is een naam uit LINK_ICONS;
-    // "featured": true geeft de knop de accentkleur.
+    // "featured": true geeft de knop de accentkleur; "popover": true toont bij een tik eerst
+    // een venster met het adres, "Open" en "Kopieer" (zoals bij e-mail).
     "links": [
         {
             "id": "offerte",
@@ -1761,7 +1830,42 @@ const DEFAULT_CONFIG = {
             "subtitle": "funbedrukkingen.nl",
             "icon": "globe",
             "url": "https://www.funbedrukkingen.nl",
-            "featured": false
+            "featured": false,
+            "popover": true
+        }
+    ],
+
+    // ── 5b. UITKLAPBARE LINKS ──────────────────────────────────────────────
+    // Eén knop ("labels.moreLinks") die openklapt met extra websites: tips, partners,
+    // eigen pagina's. Leeg laten ([]) = de knop verdwijnt van de kaart.
+    "moreLinks": [
+        {
+            "id": "wetransfer",
+            "title": "Ontwerp aanleveren",
+            "subtitle": "Grote bestanden sturen via WeTransfer",
+            "icon": "paper-plane-tilt",
+            "url": "https://wetransfer.com"
+        },
+        {
+            "id": "canva",
+            "title": "Zelf een ontwerp maken",
+            "subtitle": "Gratis aan de slag met Canva",
+            "icon": "palette",
+            "url": "https://www.canva.com"
+        },
+        {
+            "id": "pantone",
+            "title": "Kleuren kiezen",
+            "subtitle": "Pantone-kleuren opzoeken",
+            "icon": "swatches",
+            "url": "https://www.pantone.com"
+        },
+        {
+            "id": "kvk",
+            "title": "Bedrijfsgegevens",
+            "subtitle": "Inschrijving controleren bij de KvK",
+            "icon": "buildings",
+            "url": "https://www.kvk.nl"
         }
     ],
 
@@ -1790,7 +1894,8 @@ const DEFAULT_CONFIG = {
     // ── 9. TEKSTEN & OPTIES ────────────────────────────────────────────────
     "labels": {
         "saveContact": "Opslaan in contacten",
-        "saveHint": "Tik, open het bestand en bevestig = klaar!"
+        "saveHint": "Tik, open het bestand en bevestig = klaar!",
+        "moreLinks": "Handige links"            // titel van de uitklapbare knop met extra websites
     },
     "options": {
         "shareUrl": "",                 // leeg = het adres van deze pagina. Vul in als de kaart via een eigen domein gedeeld wordt.
@@ -2051,6 +2156,8 @@ const ICONS = {
     "sparkle": "M197.58,129.06,146,110l-19-51.62a15.92,15.92,0,0,0-29.88,0L78,110l-51.62,19a15.92,15.92,0,0,0,0,29.88L78,178l19,51.62a15.92,15.92,0,0,0,29.88,0L146,178l51.62-19a15.92,15.92,0,0,0,0-29.88ZM137,164.22a8,8,0,0,0-4.74,4.74L112,223.85,91.78,169A8,8,0,0,0,87,164.22L32.15,144,87,123.78A8,8,0,0,0,91.78,119L112,64.15,132.22,119a8,8,0,0,0,4.74,4.74L191.85,144ZM144,40a8,8,0,0,1,8-8h16V16a8,8,0,0,1,16,0V32h16a8,8,0,0,1,0,16H184V64a8,8,0,0,1-16,0V48H152A8,8,0,0,1,144,40ZM248,88a8,8,0,0,1-8,8h-8v8a8,8,0,0,1-16,0V96h-8a8,8,0,0,1,0-16h8V72a8,8,0,0,1,16,0v8h8A8,8,0,0,1,248,88Z",
     "user": "M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z",
     "sliders-horizontal": "M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z",
+    "squares-four": "M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48Z",
+    "arrow-square-out": "M224,104a8,8,0,0,1-16,0V59.32l-66.33,66.34a8,8,0,0,1-11.32-11.32L196.68,48H152a8,8,0,0,1,0-16h64a8,8,0,0,1,8,8Zm-40,24a8,8,0,0,0-8,8v72H48V80h72a8,8,0,0,0,0-16H48A16,16,0,0,0,32,80V208a16,16,0,0,0,16,16H176a16,16,0,0,0,16-16V136A8,8,0,0,0,184,128Z",
     "x": "M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z",
     "check": "M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z",
     "caret-down": "M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z",
@@ -2099,6 +2206,11 @@ const ICONS = {
     "ticket": "M232,104a8,8,0,0,0,8-8V64a16,16,0,0,0-16-16H32A16,16,0,0,0,16,64V96a8,8,0,0,0,8,8,24,24,0,0,1,0,48,8,8,0,0,0-8,8v32a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V160a8,8,0,0,0-8-8,24,24,0,0,1,0-48ZM32,167.2a40,40,0,0,0,0-78.4V64H88V192H32Zm192,0V192H104V64H224V88.8a40,40,0,0,0,0,78.4Z",
     "megaphone": "M248,120a48.05,48.05,0,0,0-48-48H160.2c-2.91-.17-53.62-3.74-101.91-44.24A16,16,0,0,0,32,40V200a16,16,0,0,0,26.29,12.25c37.77-31.68,77-40.76,93.71-43.3v31.72A16,16,0,0,0,159.12,214l11,7.33A16,16,0,0,0,194.5,212l11.77-44.36A48.07,48.07,0,0,0,248,120ZM48,199.93V40h0c42.81,35.91,86.63,45,104,47.24v65.48C134.65,155,90.84,164.07,48,199.93Zm131,8,0,.11-11-7.33V168h21.6ZM200,152H168V88h32a32,32,0,1,1,0,64Z",
     "question": "M140,180a12,12,0,1,1-12-12A12,12,0,0,1,140,180ZM128,72c-22.06,0-40,16.15-40,36v4a8,8,0,0,0,16,0v-4c0-11,10.77-20,24-20s24,9,24,20-10.77,20-24,20a8,8,0,0,0-8,8v8a8,8,0,0,0,16,0v-.72c18.24-3.35,32-17.9,32-35.28C168,88.15,150.06,72,128,72Zm104,56A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z",
+    "paper-plane-tilt": "M227.32,28.68a16,16,0,0,0-15.66-4.08l-.15,0L19.57,82.84a16,16,0,0,0-2.49,29.8L102,154l41.3,84.87A15.86,15.86,0,0,0,157.74,248q.69,0,1.38-.06a15.88,15.88,0,0,0,14-11.51l58.2-191.94c0-.05,0-.1,0-.15A16,16,0,0,0,227.32,28.68ZM157.83,231.85l-.05.14,0-.07-40.06-82.3,48-48a8,8,0,0,0-11.31-11.31l-48,48L24.08,98.25l-.07,0,.14,0L216,40Z",
+    "swatches": "M88,180a12,12,0,1,1-12-12A12,12,0,0,1,88,180Zm152-23.81V208a16,16,0,0,1-16,16H76a46.36,46.36,0,0,1-7.94-.68,44,44,0,0,1-35.43-50.95l25-143.13a15.94,15.94,0,0,1,18.47-13L130.84,26a16,16,0,0,1,12.92,18.52l-12.08,69L199.49,89a16,16,0,0,1,20.45,9.52L239,150.69A18.35,18.35,0,0,1,240,156.19ZM103,184.87,128,41.74,73.46,32l-25,143.1A28,28,0,0,0,70.9,207.57,27.29,27.29,0,0,0,91.46,203,27.84,27.84,0,0,0,103,184.87ZM116.78,195,224,156.11,204.92,104,128.5,131.7l-9.78,55.92A44.63,44.63,0,0,1,116.78,195ZM224,173.12,127.74,208H224Z",
+    "lightbulb": "M176,232a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,232Zm40-128a87.55,87.55,0,0,1-33.64,69.21A16.24,16.24,0,0,0,176,186v6a16,16,0,0,1-16,16H96a16,16,0,0,1-16-16v-6a16,16,0,0,0-6.23-12.66A87.59,87.59,0,0,1,40,104.49C39.74,56.83,78.26,17.14,125.88,16A88,88,0,0,1,216,104Zm-16,0a72,72,0,0,0-73.74-72c-39,.92-70.47,33.39-70.26,72.39a71.65,71.65,0,0,0,27.64,56.3A32,32,0,0,1,96,186v6h64v-6a32.15,32.15,0,0,1,12.47-25.35A71.65,71.65,0,0,0,200,104Zm-16.11-9.34a57.6,57.6,0,0,0-46.56-46.55,8,8,0,0,0-2.66,15.78c16.57,2.79,30.63,16.85,33.44,33.45A8,8,0,0,0,176,104a9,9,0,0,0,1.35-.11A8,8,0,0,0,183.89,94.66Z",
+    "bank": "M24,104H48v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16H208V104h24a8,8,0,0,0,4.19-14.81l-104-64a8,8,0,0,0-8.38,0l-104,64A8,8,0,0,0,24,104Zm40,0H96v64H64Zm80,0v64H112V104Zm48,64H160V104h32ZM128,41.39,203.74,88H52.26ZM248,208a8,8,0,0,1-8,8H16a8,8,0,0,1,0-16H240A8,8,0,0,1,248,208Z",
+    "newspaper-clipping": "M216,40H40A16,16,0,0,0,24,56V216a8,8,0,0,0,11.58,7.15L64,208.94l28.42,14.21a8,8,0,0,0,7.16,0L128,208.94l28.42,14.21a8,8,0,0,0,7.16,0L192,208.94l28.42,14.21A8,8,0,0,0,232,216V56A16,16,0,0,0,216,40Zm0,163.06-20.42-10.22a8,8,0,0,0-7.16,0L160,207.06l-28.42-14.22a8,8,0,0,0-7.16,0L96,207.06,67.58,192.84a8,8,0,0,0-7.16,0L40,203.06V56H216ZM136,112a8,8,0,0,1,8-8h48a8,8,0,0,1,0,16H144A8,8,0,0,1,136,112Zm0,32a8,8,0,0,1,8-8h48a8,8,0,0,1,0,16H144A8,8,0,0,1,136,144ZM64,168h48a8,8,0,0,0,8-8V96a8,8,0,0,0-8-8H64a8,8,0,0,0-8,8v64A8,8,0,0,0,64,168Zm8-64h32v48H72Z",
     "linkedin-logo": "M216,24H40A16,16,0,0,0,24,40V216a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V40A16,16,0,0,0,216,24Zm0,192H40V40H216V216ZM96,112v64a8,8,0,0,1-16,0V112a8,8,0,0,1,16,0Zm88,28v36a8,8,0,0,1-16,0V140a20,20,0,0,0-40,0v36a8,8,0,0,1-16,0V112a8,8,0,0,1,15.79-1.78A36,36,0,0,1,184,140ZM100,84A12,12,0,1,1,88,72,12,12,0,0,1,100,84Z",
     "instagram-logo": "M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160ZM176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24Zm40,152a40,40,0,0,1-40,40H80a40,40,0,0,1-40-40V80A40,40,0,0,1,80,40h96a40,40,0,0,1,40,40ZM192,76a12,12,0,1,1-12-12A12,12,0,0,1,192,76Z",
     "facebook-f": "M104 228V142H78V108H104V86C104 56 122 38 154 38C164 38 172 39 178 40V72H160C150 72 146 77 146 88V108H176L171 142H146V228Z",
@@ -2133,7 +2245,8 @@ const LINK_ICONS = [
     "map-pin", "clock", "camera", "image", "play-circle", "music-notes", "book-open", "newspaper",
     "graduation-cap", "briefcase", "handshake", "users", "t-shirt", "printer", "palette", "package",
     "truck", "wrench", "house", "car", "coffee", "fork-knife", "first-aid", "scissors",
-    "leaf", "lightning", "rocket", "trophy", "ticket", "megaphone", "question", "download-simple"
+    "leaf", "lightning", "rocket", "trophy", "ticket", "megaphone", "question", "download-simple",
+    "paper-plane-tilt", "swatches", "buildings", "lightbulb", "bank", "newspaper-clipping"
 ];
 
 /* Social media: label, icoon en merkkleur (voor de hover) */
@@ -2173,7 +2286,7 @@ const state = {
     config: null,        // de config waarmee de kaart nu getekend wordt (in de editor: de werkversie)
     savedJson: "",       // laatst opgeslagen versie, om "niet opgeslagen" te kunnen tonen
     photo: null,         // { dataUrl, base64 }: vierkante JPEG voor het .vcf-bestand, de QR-code en het favicon
-    ui: { mode: null, textScale: 0, hoursOpen: false }   // voorkeuren van de bezoeker, los van de config
+    ui: { mode: null, textScale: 0, hoursOpen: false, moreOpen: false }   // voorkeuren van de bezoeker, los van de config
 };
 
 const Prefs = {
@@ -2278,7 +2391,15 @@ function normalizeConfig(raw) {
             subtitle: str(link.subtitle, 120),
             icon: pick(link.icon, Object.keys(ICONS), "link"),
             url: str(link.url, 2000),
-            featured: bool(link.featured, false)
+            featured: bool(link.featured, false),
+            popover: bool(link.popover, false)
+        })),
+        moreLinks: list(src.moreLinks).filter(isObj).slice(0, 8).map((link) => ({
+            id: str(link.id, 40) || uid(),
+            title: str(link.title, 80),
+            subtitle: str(link.subtitle, 120),
+            icon: pick(link.icon, Object.keys(ICONS), "link"),
+            url: str(link.url, 2000)
         })),
         socials: list(src.socials).filter(isObj).slice(0, 16).map((social) => ({
             platform: pick(social.platform, Object.keys(SOCIALS), "website"),
@@ -2296,7 +2417,8 @@ function normalizeConfig(raw) {
         },
         labels: {
             saveContact: str(labels.saveContact, 40).trim() || "Opslaan in contacten",
-            saveHint: str(labels.saveHint, 120)
+            saveHint: str(labels.saveHint, 120),
+            moreLinks: str(labels.moreLinks, 40).trim() || "Handige links"
         },
         options: {
             shareUrl: str(options.shareUrl, 2000),
@@ -2814,16 +2936,6 @@ function upgradeImage(image) {
     probe.src = url;
 }
 
-const row = ({ icon: name, href, external, html, lead, copy, copyLabel, extra = "", nowrap = false }) => `
-    <div class="row">
-        <a class="row__main" href="${esc(href)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ""}>
-            <span class="row__ico">${icon(name)}</span>
-            <span class="row__text${nowrap ? " row__text--nowrap" : ""}"><span class="sr-only">${esc(lead)} </span>${html}</span>
-        </a>
-        <button type="button" class="row__copy" data-action="copy" data-copy="${esc(copy)}" data-label="${esc(copyLabel)}" aria-label="Kopieer ${esc(copyLabel.toLowerCase())}">${icon("copy")}</button>
-        ${extra ? `<div class="row__extra">${extra}</div>` : ""}
-    </div>`;
-
 /* Directe acties: label, icoon en kleur. De kleur is herkenbaar per kanaal (WhatsApp in zijn eigen groen). */
 const QUICK = {
     call: { label: "Bellen", icon: "phone", color: "#2563EB" },
@@ -2883,6 +2995,20 @@ const QuickPop = {
             value = esc(mail).replace("@", "@<wbr>");
             actions = go(safeUrl(`mailto:${mail}${contact.email.subject ? `?subject=${encodeURIComponent(contact.email.subject)}` : ""}`), "envelope-simple", "Stuur e-mail")
                 + copy(mail, "E-mailadres", "e-mailadres");
+        } else if (kind.startsWith("link:")) {
+            const link = config.links.find((entry) => entry.id === kind.slice(5));
+            const href = safeUrl(link.url);
+            label = esc(link.title.trim() || "Website");
+            value = esc(prettyUrl(href));
+            actions = go(href, "arrow-square-out", "Open website", isExternal(href)) + copy(href, "Link", "link");
+            return `
+            <span class="qa-pop__arrow" aria-hidden="true"></span>
+            <div class="qa-pop__head">
+                <span class="qa-pop__ico" aria-hidden="true">${icon(link.icon)}</span>
+                <p class="qa-pop__text"><span class="qa-pop__label">${label}</span><span class="qa-pop__value qa-pop__value--long">${value}</span></p>
+            </div>
+            <button type="button" class="icon-btn icon-btn--quiet qa-pop__close" data-action="quick-close" aria-label="Sluiten">${icon("x")}</button>
+            <div class="qa-pop__actions">${actions}</div>`;
         } else if (kind === "route") {
             const lines = addressLines(contact.address);
             const maps = [["apple", "Apple Maps"], ["google", "Google Maps"]];
@@ -2904,25 +3030,35 @@ const QuickPop = {
             <div class="qa-pop__actions">${actions}</div>`;
     },
 
+    /* Werkt voor de vier directe acties (data-kind) en voor links met een popover (data-id). */
     open(button, { pinned = false, focus = false } = {}) {
-        const kind = button.dataset.kind;
-        const item = quickItems(state.config).find((entry) => entry.key === kind);
+        const isLink = button.dataset.action === "link-pop";
+        const kind = isLink ? `link:${button.dataset.id}` : button.dataset.kind;
+        const item = isLink ? state.config.links.find((link) => `link:${link.id}` === kind) : quickItems(state.config).find((entry) => entry.key === kind);
         if (!item) return;
         clearTimeout(this.openTimer);
         clearTimeout(this.closeTimer);
-        this.el = $("#qa-pop");
+        const target = $(isLink ? "#link-pop" : "#qa-pop");
+        if (this.el && this.el !== target) this.close();
+        this.el = target;
         if (this.kind !== kind || this.el.hidden) {
             this.el.innerHTML = this.content(kind, state.config);
-            this.el.style.setProperty("--c", item.rgb);
-            this.el.style.setProperty("--on-c", item.on);
-            this.el.setAttribute("aria-label", item.label);
+            this.el.style.setProperty("--c", isLink ? "var(--p)" : item.rgb);
+            this.el.style.setProperty("--on-c", isLink ? "var(--on-p)" : item.on);
+            this.el.setAttribute("aria-label", isLink ? item.title || "Website" : item.label);
         }
         this.kind = kind;
         this.pinned = pinned;
-        $$(".qa").forEach((node) => node.setAttribute("aria-expanded", String(node === button)));
+        $$(".qa, .link--pop").forEach((node) => node.setAttribute("aria-expanded", String(node === button)));
         this.el.hidden = false;
-        const box = this.el.parentElement.getBoundingClientRect(), rect = button.getBoundingClientRect();
-        this.el.style.setProperty("--ax", `${Math.round(rect.left + rect.width / 2 - box.left)}px`);
+        if (isLink) {
+            /* onder de link, met het pijltje bij het icoon */
+            this.el.style.top = `${button.offsetTop + button.offsetHeight + 12}px`;
+            this.el.style.setProperty("--ax", `${button.offsetLeft + 33}px`);
+        } else {
+            const box = this.el.parentElement.getBoundingClientRect(), rect = button.getBoundingClientRect();
+            this.el.style.setProperty("--ax", `${Math.round(rect.left + rect.width / 2 - box.left)}px`);
+        }
         if (focus) $(".qa-pop__go", this.el).focus();
     },
 
@@ -2932,8 +3068,8 @@ const QuickPop = {
         if (!this.isOpen) return;
         this.el.hidden = true;
         this.pinned = false;
-        $$(".qa").forEach((node) => node.setAttribute("aria-expanded", "false"));
-        const button = $(`.qa[data-kind="${this.kind}"]`);
+        $$(".qa, .link--pop").forEach((node) => node.setAttribute("aria-expanded", "false"));
+        const button = this.kind.startsWith("link:") ? $(`.link--pop[data-id="${this.kind.slice(5)}"]`) : $(`.qa[data-kind="${this.kind}"]`);
         if (restoreFocus && button) button.focus();
     },
 
@@ -2943,22 +3079,22 @@ const QuickPop = {
         const mouse = (event) => event.pointerType === "mouse" && Platform.finePointer.matches;
         card.addEventListener("pointerover", (event) => {
             if (!mouse(event)) return;
-            const button = event.target.closest(".qa");
-            if (event.target.closest("#qa-pop")) { clearTimeout(this.closeTimer); return; }
+            const button = event.target.closest(".qa, .link--pop");
+            if (event.target.closest(".qa-pop")) { clearTimeout(this.closeTimer); return; }
             if (!button || (this.pinned && this.isOpen)) return;
             clearTimeout(this.closeTimer);
             clearTimeout(this.openTimer);
             this.openTimer = setTimeout(() => this.open(button), this.isOpen ? 60 : 160);
         });
         card.addEventListener("pointerout", (event) => {
-            if (!mouse(event) || !event.target.closest(".qa, #qa-pop")) return;
+            if (!mouse(event) || !event.target.closest(".qa, .link--pop, .qa-pop")) return;
             const next = event.relatedTarget;
-            if (next && next.closest && next.closest(".qa, #qa-pop")) return;
+            if (next && next.closest && next.closest(".qa, .link--pop, .qa-pop")) return;
             clearTimeout(this.openTimer);
             if (!this.pinned) this.closeTimer = setTimeout(() => this.close(), 300);
         });
         document.addEventListener("pointerdown", (event) => {
-            if (this.isOpen && !event.target.closest("#qa-pop, .qa")) this.close();
+            if (this.isOpen && !event.target.closest(".qa-pop, .qa, .link--pop")) this.close();
         });
     }
 };
@@ -3048,6 +3184,15 @@ const Card = {
                 const href = safeUrl(link.url);
                 const external = isExternal(href);
                 const wide = link.featured || (plain.length % 2 === 1 && link === plain[plain.length - 1]);   // bento: een losse laatste tegel vult de rij
+                if (link.popover && href) return `
+                    <button type="button" class="link link--pop${link.featured ? " link--featured" : ""}${wide ? " link--wide" : ""}" data-action="link-pop" data-id="${esc(link.id)}" aria-expanded="false" aria-controls="link-pop">
+                        <span class="link__ico">${icon(link.icon)}</span>
+                        <span class="link__text">
+                            <span class="link__title">${esc(link.title.trim() || prettyUrl(link.url))}</span>
+                            ${link.subtitle ? `<span class="link__sub">${esc(link.subtitle)}</span>` : ""}
+                        </span>
+                        ${icon("caret-down", "link__go")}
+                    </button>`;
                 return `
                     <a class="link${link.featured ? " link--featured" : ""}${wide ? " link--wide" : ""}"${href ? ` href="${esc(href)}"` : ' aria-disabled="true"'}${external ? ' target="_blank" rel="noopener noreferrer"' : ""}>
                         <span class="link__ico">${icon(link.icon)}</span>
@@ -3057,36 +3202,39 @@ const Card = {
                         </span>
                         ${href ? icon(external ? "arrow-up-right" : "caret-right", "link__go") : ""}
                     </a>`;
-            }).join("");
+            }).join("") + (items.some((link) => link.popover) ? '<div class="qa-pop" id="link-pop" role="group" hidden></div>' : "");
         },
 
-        details(config) {
-            const contact = config.contact, rows = [];
-            const phone = digits(contact.phone), mail = contact.email.address.trim(), site = safeUrl(contact.website);
-            if (phone) {
-                const shown = formatPhone(contact.phone);
-                rows.push(row({ icon: "phone", href: `tel:${phone}`, html: esc(shown), lead: "Bel", copy: shown, copyLabel: "Telefoonnummer", nowrap: true }));
-            }
-            if (mail) {
-                const href = safeUrl(`mailto:${mail}${contact.email.subject ? `?subject=${encodeURIComponent(contact.email.subject)}` : ""}`);
-                if (href) rows.push(row({ icon: "envelope-simple", href, html: esc(mail).replace("@", "@<wbr>"), lead: "Mail naar", copy: mail, copyLabel: "E-mailadres" }));
-            }
-            if (site) rows.push(row({ icon: "globe", href: site, external: true, html: esc(prettyUrl(site)), lead: "Open", copy: site, copyLabel: "Website" }));
-            if (contact.address.street || contact.address.city) {
-                const lines = addressLines(contact.address);
-                const chip = (kind, label) => `<a class="chip" href="${esc(mapsUrl(contact.address, kind))}" target="_blank" rel="noopener noreferrer">${label}</a>`;
-                rows.push(row({
-                    icon: "map-pin",
-                    href: mapsUrl(contact.address, Platform.ios ? "apple" : "google"),
-                    external: true,
-                    html: `${esc(lines[0])}${lines.length > 1 ? `<span class="sr-only">, </span><small>${esc(lines.slice(1).join(", "))}</small>` : ""}`,
-                    lead: "Route naar",
-                    copy: lines.join(", "),
-                    copyLabel: "Adres",
-                    extra: chip("google", "Google Maps") + chip("apple", "Apple Maps")
-                }));
-            }
-            return rows.join("");
+        /* Eén knop die openklapt met extra websites (tips, partners). Leeg = niets tonen. */
+        more(config, ui) {
+            const items = config.moreLinks.filter((link) => safeUrl(link.url));
+            if (!items.length) return "";
+            const rows = items.map((link) => {
+                const href = safeUrl(link.url);
+                return `
+                    <li>
+                        <a class="more__link" href="${esc(href)}" target="_blank" rel="noopener noreferrer">
+                            <span class="more__ico">${icon(link.icon)}</span>
+                            <span class="more__text">
+                                <span class="more__title">${esc(link.title.trim() || prettyUrl(href))}</span>
+                                <span class="more__sub">${esc(link.subtitle || prettyUrl(href))}</span>
+                            </span>
+                            ${icon("arrow-up-right", "more__go")}
+                        </a>
+                    </li>`;
+            }).join("");
+            return `
+                <button type="button" class="more__head" data-action="toggle-more" aria-expanded="${ui.moreOpen}" aria-controls="more-panel">
+                    <span class="more__badge" aria-hidden="true">${icon("squares-four")}</span>
+                    <span class="more__text">
+                        <span class="more__label">${esc(config.labels.moreLinks)}</span>
+                        <span class="more__count">${items.length === 1 ? "1 website" : `${items.length} websites`}</span>
+                    </span>
+                    ${icon("caret-down", "more__caret")}
+                </button>
+                <div class="more__panel" id="more-panel">
+                    <div class="more__inner"><ul class="more__list">${rows}</ul></div>
+                </div>`;
         },
 
         business(config) {
@@ -3147,9 +3295,11 @@ const Card = {
         quick(node) {
             node.style.setProperty("--n", String($$(".qa", node).length || 1));
             node.parentElement.hidden = node.hidden;   // de wrapper met de popover verdwijnt mee
-            QuickPop.close();
+            if (QuickPop.isOpen && !QuickPop.kind.startsWith("link:")) QuickPop.close();
         },
-        hours(node) { node.classList.toggle("is-open", state.ui.hoursOpen); }
+        hours(node) { node.classList.toggle("is-open", state.ui.hoursOpen); },
+        links() { if (QuickPop.isOpen && QuickPop.kind.startsWith("link:")) QuickPop.close(); },
+        more(node) { node.classList.toggle("is-open", state.ui.moreOpen); }
     },
 
     mount() {
@@ -3168,7 +3318,7 @@ const Card = {
             </div>
             <section class="hours" id="slot-hours" aria-label="Openingstijden" style="--i:5"></section>
             <section class="links" id="slot-links" aria-label="Links" style="--i:6"></section>
-            <section class="group" id="slot-details" aria-label="Contactgegevens" style="--i:7"></section>
+            <section class="more" id="slot-more" aria-label="Handige links" style="--i:7"></section>
             <section class="group" id="slot-business" aria-label="Bedrijfsgegevens" style="--i:8"></section>
             <nav class="socials" id="slot-socials" aria-label="Social media" style="--i:9"></nav>
             <footer class="foot" id="slot-foot" style="--i:10"></footer>`;
@@ -3894,11 +4044,18 @@ const Editor = {
         },
 
         links() {
-            const links = state.config.links;
+            const links = state.config.links, more = state.config.moreLinks;
             return `
                 <p class="panel__lead">Knoppen op je kaart. Sleep aan de greep om de volgorde te wijzigen; de ster geeft een knop je accentkleur.</p>
-                ${links.length ? `<ol class="list" data-list="links">${links.map((link, i) => this.linkItem(link, i)).join("")}</ol>` : '<p class="empty">Nog geen links. Voeg je eerste knop toe.</p>'}
-                <button type="button" class="btn btn--soft btn--block" data-action="list-add" data-list="links">${icon("plus")}Link toevoegen</button>`;
+                ${links.length ? `<ol class="list" data-list="links">${links.map((link, i) => this.linkItem(link, i, "links")).join("")}</ol>` : '<p class="empty">Nog geen links. Voeg je eerste knop toe.</p>'}
+                <button type="button" class="btn btn--soft btn--block" data-action="list-add" data-list="links">${icon("plus")}Link toevoegen</button>
+                <fieldset class="fieldset">
+                    <legend>Uitklapbare links</legend>
+                    <p class="field__hint">Eén knop die openklapt met extra websites, zoals tips of partners. Geen websites = de knop verdwijnt van de kaart.</p>
+                    ${Field.text("labels.moreLinks", "Titel van de knop", { max: 40 })}
+                    ${more.length ? `<ol class="list" data-list="moreLinks">${more.map((link, i) => this.linkItem(link, i, "moreLinks")).join("")}</ol>` : '<p class="empty">Nog geen websites. De knop staat niet op de kaart.</p>'}
+                    <button type="button" class="btn btn--soft btn--block" data-action="list-add" data-list="moreLinks">${icon("plus")}Website toevoegen</button>
+                </fieldset>`;
         },
 
         socials() {
@@ -3949,9 +4106,10 @@ const Editor = {
         }
     },
 
-    linkItem(link, i) {
+    linkItem(link, i, list) {
         const open = this.openItem === link.id;
         const name = link.title || "link";
+        const main = list === "links";   // de gewone knoppen hebben ook uitlichten en een popover
         return `
             <li class="item${open ? " is-open" : ""}">
                 <div class="item__bar">
@@ -3959,28 +4117,29 @@ const Editor = {
                     <button type="button" class="item__main" data-action="item-toggle" data-id="${esc(link.id)}" aria-expanded="${open}">
                         <span class="item__ico">${icon(link.icon)}</span>
                         <span class="item__text">
-                            <span class="item__title" data-echo="links.${i}.title" data-empty="Naamloze link">${esc(link.title) || "Naamloze link"}</span>
-                            <span class="item__sub" data-echo="links.${i}.url" data-empty="Nog geen adres">${esc(link.url) || "Nog geen adres"}</span>
+                            <span class="item__title" data-echo="${list}.${i}.title" data-empty="Naamloze link">${esc(link.title) || "Naamloze link"}</span>
+                            <span class="item__sub" data-echo="${list}.${i}.url" data-empty="Nog geen adres">${esc(link.url) || "Nog geen adres"}</span>
                         </span>
                         ${icon("caret-down", "item__caret")}
                     </button>
-                    <button type="button" class="item__star" data-action="link-featured" data-index="${i}" aria-pressed="${link.featured}" aria-label="Uitlichten" title="Uitlichten">${icon(link.featured ? "star-fill" : "star")}</button>
+                    ${main ? `<button type="button" class="item__star" data-action="link-featured" data-index="${i}" aria-pressed="${link.featured}" aria-label="Uitlichten" title="Uitlichten">${icon(link.featured ? "star-fill" : "star")}</button>` : ""}
                 </div>
                 ${open ? `
                     <div class="item__body">
-                        ${Field.text(`links.${i}.title`, "Titel", { max: 80 })}
-                        ${Field.text(`links.${i}.subtitle`, "Ondertitel", { max: 120, placeholder: "Optioneel" })}
-                        ${Field.text(`links.${i}.url`, "Adres (URL)", { type: "url", max: 2000, placeholder: "https://…" })}
+                        ${Field.text(`${list}.${i}.title`, "Titel", { max: 80 })}
+                        ${Field.text(`${list}.${i}.subtitle`, "Ondertitel", { max: 120, placeholder: "Optioneel" })}
+                        ${Field.text(`${list}.${i}.url`, "Adres (URL)", { type: "url", max: 2000, placeholder: "https://…" })}
+                        ${main ? Field.toggle(`links.${i}.popover`, "Eerst een venster met de link", "Met “Open website” en “Kopieer”, zoals bij e-mail.") : ""}
                         <div class="field">
                             <span class="field__label">Icoon</span>
                             <div class="iconpick" role="group" aria-label="Icoon">
-                                ${LINK_ICONS.map((key) => `<button type="button" class="iconpick__btn" data-action="icon-pick" data-index="${i}" data-icon="${key}" aria-pressed="${link.icon === key}" aria-label="${key}" title="${key}">${icon(key)}</button>`).join("")}
+                                ${LINK_ICONS.map((key) => `<button type="button" class="iconpick__btn" data-action="icon-pick" data-list="${list}" data-index="${i}" data-icon="${key}" aria-pressed="${link.icon === key}" aria-label="${key}" title="${key}">${icon(key)}</button>`).join("")}
                             </div>
                         </div>
                         <div class="item__row">
-                            <button type="button" class="btn btn--soft btn--sm" data-action="item-move" data-list="links" data-index="${i}" data-dir="-1"${i === 0 ? " disabled" : ""}>${icon("arrow-up")}Omhoog</button>
-                            <button type="button" class="btn btn--soft btn--sm" data-action="item-move" data-list="links" data-index="${i}" data-dir="1"${i === state.config.links.length - 1 ? " disabled" : ""}>${icon("arrow-down")}Omlaag</button>
-                            <button type="button" class="btn btn--soft btn--sm btn--danger" data-action="item-remove" data-list="links" data-index="${i}">${icon("trash")}Verwijder</button>
+                            <button type="button" class="btn btn--soft btn--sm" data-action="item-move" data-list="${list}" data-index="${i}" data-dir="-1"${i === 0 ? " disabled" : ""}>${icon("arrow-up")}Omhoog</button>
+                            <button type="button" class="btn btn--soft btn--sm" data-action="item-move" data-list="${list}" data-index="${i}" data-dir="1"${i === state.config[list].length - 1 ? " disabled" : ""}>${icon("arrow-down")}Omlaag</button>
+                            <button type="button" class="btn btn--soft btn--sm btn--danger" data-action="item-remove" data-list="${list}" data-index="${i}">${icon("trash")}Verwijder</button>
                         </div>
                     </div>` : ""}
             </li>`;
@@ -4117,8 +4276,12 @@ const Editor = {
 
     add(listName) {
         if (listName === "links") {
-            const link = { id: uid(), title: "Nieuwe link", subtitle: "", icon: "link", url: "", featured: false };
+            const link = { id: uid(), title: "Nieuwe link", subtitle: "", icon: "link", url: "", featured: false, popover: false };
             state.config.links.push(link);
+            this.openItem = link.id;
+        } else if (listName === "moreLinks") {
+            const link = { id: uid(), title: "Nieuwe website", subtitle: "", icon: "globe", url: "" };
+            state.config.moreLinks.push(link);
             this.openItem = link.id;
         } else {
             const used = state.config.socials.map((social) => social.platform);
@@ -4127,7 +4290,7 @@ const Editor = {
         this.renderPanel();
         this.changed(listName);
         const index = state.config[listName].length - 1;
-        const field = $(listName === "links" ? `[data-path="links.${index}.title"]` : `[data-path="socials.${index}.url"]`, this.el);
+        const field = $(listName === "socials" ? `[data-path="socials.${index}.url"]` : `[data-path="${listName}.${index}.title"]`, this.el);
         if (field) { field.focus(); field.select(); }
     },
 
@@ -4251,6 +4414,16 @@ const actions = {
     "toggle-theme": (el) => Theme.toggle(el),
     "text-scale": (el) => Theme.setTextScale(Number(el.dataset.level)),
     "open-editor": () => Editor.open(),
+    "toggle-more": (el) => {
+        state.ui.moreOpen = !state.ui.moreOpen;
+        $("#slot-more").classList.toggle("is-open", state.ui.moreOpen);
+        el.setAttribute("aria-expanded", String(state.ui.moreOpen));
+        Card.cache.more = Card.slots.more(state.config, state.ui);   // zelfde truc als bij de openingstijden
+    },
+    "link-pop": (el, event) => {
+        if (QuickPop.isOpen && QuickPop.kind === `link:${el.dataset.id}` && QuickPop.pinned) { QuickPop.close(); return; }
+        QuickPop.open(el, { pinned: true, focus: event.detail === 0 });
+    },
     "toggle-hours": (el) => {
         state.ui.hoursOpen = !state.ui.hoursOpen;
         $("#slot-hours").classList.toggle("is-open", state.ui.hoursOpen);
@@ -4322,9 +4495,9 @@ const actions = {
         Editor.changed("links");
     },
     "icon-pick": (el) => {
-        state.config.links[Number(el.dataset.index)].icon = el.dataset.icon;
+        state.config[el.dataset.list][Number(el.dataset.index)].icon = el.dataset.icon;
         Editor.renderPanel();
-        Editor.changed("links");
+        Editor.changed(el.dataset.list);
     },
     "remove-image": (el) => {
         const node = state.config.profile[el.dataset.target];
@@ -4356,7 +4529,7 @@ document.addEventListener("click", (event) => {
         return;
     }
     if (event.target.closest(".qa-pop__go")) setTimeout(() => QuickPop.close(), 400);
-    if (event.target.closest(".link[href], .social, .row__main, .chip, .qa-pop a")) haptic();
+    if (event.target.closest(".link[href], .social, .more__link, .qa-pop a")) haptic();
 });
 
 document.addEventListener("keydown", (event) => {
