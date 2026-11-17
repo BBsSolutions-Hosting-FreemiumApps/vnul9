@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl" data-theme="dark" data-card-style="glass" data-text="0">
+<html lang="nl" data-theme="dark" data-card-style="glass" data-desktop="landscape" data-bg="ink" data-text="0">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -48,6 +48,8 @@
         var prefs = JSON.parse(localStorage.getItem("vcard:prefs") || "null") || {};
         if (cache) {
             root.dataset.cardStyle = cache.cardStyle;
+            if (cache.desktop) root.dataset.desktop = cache.desktop;
+            if (cache.bg) root.dataset.bg = cache.bg;
             for (var name in cache.vars) root.style.setProperty(name, cache.vars[name]);
         }
         var mode = prefs.mode || (cache && cache.mode) || root.dataset.theme;
@@ -322,6 +324,7 @@ img, svg { display: block; max-width: 100%; }
 
 /* ---------- 4. KAART EN KOP ---------- */
 .tilt {
+    position: relative;   /* de snijtekens meten vanaf de kaart */
     transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
     transition: transform .7s var(--ease);
 }
@@ -354,8 +357,7 @@ img, svg { display: block; max-width: 100%; }
     opacity: var(--glare, 0);
     transition: opacity .5s;
 }
-.card > :not(.hero) { margin-inline: var(--pad); }
-.card > [hidden] + * { margin-top: 0; }
+.card__col > :not(.hero) { margin-inline: var(--pad); }
 
 .hero {
     position: relative;
@@ -547,22 +549,25 @@ img, svg { display: block; max-width: 100%; }
 }
 
 /* Directe acties: bellen, WhatsApp, mail, route */
+/* Elke knop heeft een eigen kleur (--c): blauw bellen, WhatsApp-groen, paars mail, rood route */
+.quick-wrap { position: relative; z-index: 6; }
 .quick { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 8px; }
 .qa {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 7px;
+    width: 100%;
     min-width: 0;
     padding: 12px 4px 10px;
     border-radius: var(--r-tile);
-    background: var(--tile);
-    border: 1px solid var(--line);
+    background: linear-gradient(170deg, rgb(var(--c) / .2), rgb(var(--c) / .07));
+    border: 1px solid rgb(var(--c) / .45);
     font-size: .875rem;
     font-weight: 600;
     line-height: 1.2;
-    text-decoration: none;
-    transition: transform .3s var(--ease), background .25s, border-color .25s;
+    text-align: center;
+    transition: transform .3s var(--ease), background .25s, border-color .25s, box-shadow .25s;
 }
 .qa__ico {
     display: grid;
@@ -571,18 +576,65 @@ img, svg { display: block; max-width: 100%; }
     height: 2.625rem;
     border-radius: 50%;
     font-size: 1.3125rem;
-    background: rgb(var(--fg) / .08);
-    transition: transform .45s var(--spring), background .25s, color .25s;
+    background: rgb(var(--c));
+    color: #fff;
+    box-shadow: 0 8px 18px -8px rgb(var(--c) / .9), inset 0 1px 0 rgb(255 255 255 / .35);
+    transition: transform .45s var(--spring);
 }
-.qa--go { background: rgb(var(--ok) / .13); border-color: rgb(var(--ok) / .38); }
-.qa--go .qa__ico { background: rgb(var(--ok) / .2); color: rgb(var(--ok-ink)); }
 .qa:active { transform: scale(.96); transition-duration: .08s; }
+.qa[aria-expanded="true"] { background: linear-gradient(170deg, rgb(var(--c) / .32), rgb(var(--c) / .14)); border-color: rgb(var(--c)); box-shadow: 0 0 0 1px rgb(var(--c)); }
+.qa[aria-expanded="true"] .qa__ico { transform: scale(1.08); }
 @media (hover: hover) {
-    .qa:hover { transform: translateY(-3px); background: var(--tile-hover); border-color: var(--line-strong); }
-    .qa:hover .qa__ico { background: rgb(var(--p)); color: rgb(var(--on-p)); transform: scale(1.07) rotate(-7deg); }
-    .qa--go:hover { background: rgb(var(--ok) / .2); border-color: rgb(var(--ok) / .6); }
-    .qa--go:hover .qa__ico { background: rgb(var(--ok)); color: rgb(var(--ok-on)); }
+    .qa:hover { transform: translateY(-3px); border-color: rgb(var(--c) / .8); }
+    .qa:hover .qa__ico { transform: scale(1.08) rotate(-7deg); }
 }
+
+/* Popover met de details en de hoofdactie, direct onder de knoppen */
+.qa-pop {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 0;
+    right: 0;
+    padding: 14px;
+    border-radius: 22px;
+    background: linear-gradient(rgb(var(--c) / .14), rgb(var(--c) / 0) 70%), var(--panel-solid);
+    border: 1px solid rgb(var(--c) / .5);
+    box-shadow: 0 26px 50px -18px rgb(2 1 16 / .7);
+    text-align: left;
+    transform-origin: var(--ax, 50%) -12px;
+    animation: qa-pop-in .32s var(--spring) both;
+}
+.qa-pop--up { transform-origin: var(--ax, 50%) calc(100% + 12px); }
+.qa-pop--up .qa-pop__arrow { top: auto; bottom: -8px; transform: rotate(225deg); }
+.qa-pop__arrow {
+    position: absolute;
+    top: -8px;
+    left: var(--ax, 50%);
+    width: 15px;
+    height: 15px;
+    margin-left: -7.5px;
+    background: linear-gradient(rgb(var(--c) / .14), rgb(var(--c) / .14)), var(--panel-solid);
+    border-left: 1px solid rgb(var(--c) / .5);
+    border-top: 1px solid rgb(var(--c) / .5);
+    border-radius: 4px 0 0;
+    transform: rotate(45deg);
+    transition: left .3s var(--ease);
+}
+.qa-pop__head { display: flex; align-items: center; gap: 10px; padding-right: 36px; }
+.qa-pop__ico { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; font-size: 1.375rem; background: rgb(var(--c)); color: #fff; }
+.qa-pop__text { display: grid; min-width: 0; }
+.qa-pop__label { font-size: .8125rem; font-weight: 600; color: rgb(var(--muted)); }
+.qa-pop__value { font: 700 1.125rem/1.25 var(--font-display); letter-spacing: -.01em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.qa-pop__value--long { font-size: 1rem; }
+.qa-pop__value small { display: block; font: 500 .9375rem/1.35 var(--font-body); letter-spacing: 0; color: rgb(var(--muted)); }
+.qa-pop__close { position: absolute; top: 8px; right: 8px; }
+.qa-pop__note { margin-top: 12px; padding: 9px 12px; border-radius: 12px; border-left: 3px solid rgb(var(--c)); background: var(--field); font-size: .875rem; line-height: 1.4; color: rgb(var(--muted)); }
+.qa-pop__actions { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 8px; margin-top: 14px; }
+.qa-pop__actions > :first-child:nth-last-child(3) { grid-column: 1 / -1; }
+.qa-pop__actions .btn { min-height: 50px; padding: 0 12px; white-space: normal; text-align: center; }
+.qa-pop__go { background: rgb(var(--c)); color: rgb(var(--on-c)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 12px 22px -12px rgb(var(--c) / .9); }
+@media (hover: hover) { .qa-pop__go:hover { transform: translateY(-1px); filter: brightness(1.07); } }
+@keyframes qa-pop-in { from { opacity: 0; transform: translateY(-6px) scale(.94); } }
 
 /* Openingstijden */
 .hours { overflow: hidden; border-radius: var(--r-tile); background: var(--tile); border: 1px solid var(--line); }
@@ -632,7 +684,74 @@ img, svg { display: block; max-width: 100%; }
 }
 
 /* Links / diensten */
-.links { display: grid; gap: 8px; }
+.links { position: relative; z-index: 5; display: grid; gap: 8px; }
+.link--pop { width: 100%; text-align: left; }
+.link--pop[aria-expanded="true"] { border-color: rgb(var(--p) / .8); }
+.link--pop[aria-expanded="true"] .link__go { transform: rotate(180deg); }
+.links > .qa-pop { top: 0; }   /* de echte positie zet het script, onder de aangetikte link */
+
+/* Uitklapbare links: één knop, klapt open met extra websites */
+.more { overflow: hidden; border-radius: var(--r-tile); background: var(--tile); border: 1px solid var(--line); }
+.more__head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 66px;
+    padding: 11px 14px 11px 11px;
+    text-align: left;
+}
+.more__badge {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 14px;
+    font-size: 1.375rem;
+    background: rgb(var(--fg) / .08);
+    transition: background .3s, color .3s, transform .45s var(--spring);
+}
+.more__text { display: grid; flex: 1; min-width: 0; }
+.more__label { font-size: 1rem; font-weight: 700; line-height: 1.3; }
+.more__count { font-size: .875rem; line-height: 1.35; color: rgb(var(--muted)); }
+.more__caret { flex: none; font-size: 1rem; color: rgb(var(--faint)); transition: transform .4s var(--ease); }
+.more.is-open .more__caret { transform: rotate(180deg); }
+.more.is-open .more__badge { background: rgb(var(--p)); color: rgb(var(--on-p)); transform: rotate(-8deg); }
+.more__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows .45s var(--ease), visibility 0s .45s;
+}
+.more.is-open .more__panel { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .45s var(--ease), visibility 0s; }
+.more__inner { min-height: 0; overflow: hidden; }
+.more__list { display: grid; gap: 2px; padding: 0 6px 8px; border-top: 1px solid var(--line); padding-top: 6px; }
+.more__list li { opacity: 0; transform: translateY(-6px); transition: opacity .3s, transform .4s var(--ease); }
+.more.is-open .more__list li { opacity: 1; transform: none; }
+.more.is-open .more__list li:nth-child(2) { transition-delay: .04s; }
+.more.is-open .more__list li:nth-child(3) { transition-delay: .08s; }
+.more.is-open .more__list li:nth-child(n + 4) { transition-delay: .12s; }
+.more__link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 8px 10px 8px 6px;
+    border-radius: 14px;
+    text-decoration: none;
+    transition: background .2s;
+}
+.more__ico { display: grid; place-items: center; flex: none; width: 2.375rem; height: 2.375rem; border-radius: 12px; font-size: 1.1875rem; background: rgb(var(--fg) / .07); color: rgb(var(--p-ink)); }
+.more__title { font-size: 1rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.more__sub { font-size: .875rem; line-height: 1.35; color: rgb(var(--muted)); overflow-wrap: anywhere; }
+.more__go { flex: none; font-size: 1rem; color: rgb(var(--faint)); transition: transform .3s var(--ease), color .2s; }
+.more__link:active { background: var(--tile-hover); }
+@media (hover: hover) {
+    .more__head:hover .more__badge { transform: rotate(-8deg) scale(1.05); }
+    .more__link:hover { background: var(--tile-hover); }
+    .more__link:hover .more__go { transform: translate(3px, -3px); color: rgb(var(--fg)); }
+}
 .link {
     position: relative;
     display: flex;
@@ -667,13 +786,14 @@ img, svg { display: block; max-width: 100%; }
 }
 .link--featured .link__ico { background: rgb(var(--p)); color: rgb(var(--on-p)); }
 .link--featured .link__sub { color: rgb(var(--fg) / .82); }
-.link:not([href]) { opacity: .6; }
-.link[href]:active { transform: scale(.985); transition-duration: .08s; }
+.link:not([href]):not(.link--pop) { opacity: .6; }
+:is(.link[href], .link--pop):active { transform: scale(.985); transition-duration: .08s; }
 @media (hover: hover) {
-    .link[href]:hover { transform: translateY(-2px); background: var(--tile-hover); border-color: var(--line-strong); }
+    :is(.link[href], .link--pop):hover { transform: translateY(-2px); background: var(--tile-hover); border-color: var(--line-strong); }
     .link--featured[href]:hover { background: linear-gradient(118deg, rgb(var(--p) / .32), rgb(var(--s) / .22)); border-color: rgb(var(--p) / .8); }
-    .link[href]:hover .link__ico { transform: scale(1.06) rotate(-5deg); }
+    :is(.link[href], .link--pop):hover .link__ico { transform: scale(1.06) rotate(-5deg); }
     .link[href]:hover .link__go { transform: translate(3px, -3px); color: rgb(var(--fg)); }
+    .link--pop:hover .link__go { transform: translateY(2px); color: rgb(var(--fg)); }
 }
 
 /* Contactgegevens en bedrijfsgegevens: rijen in één tegel */
@@ -739,23 +859,25 @@ a.row__main { transition: background .2s; }
 .row--fact .row__text { font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* Social media */
-.socials { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+/* Social media: in de eigen merkkleur (Instagram met zijn verloop), anderhalf keer zo groot als eerst */
+.socials { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
 .social {
     display: grid;
     place-items: center;
-    width: 2.875rem;
-    height: 2.875rem;
-    min-width: 44px;
-    min-height: 44px;
+    width: 4.3125rem;
+    height: 4.3125rem;
     border-radius: 50%;
-    background: var(--tile);
-    border: 1px solid var(--line);
-    font-size: 1.375rem;
-    transition: transform .4s var(--spring), background .25s, color .25s, border-color .25s;
+    background: var(--brand-fill);
+    color: rgb(var(--on-brand));
+    font-size: 2.0625rem;
+    box-shadow: 0 12px 24px -12px rgb(var(--brand) / .85), inset 0 1px 0 rgb(255 255 255 / .35);
+    transition: transform .4s var(--spring), box-shadow .3s;
 }
+.social--facebook .ico { font-size: 1.2em; }
+.social--dark { box-shadow: 0 12px 24px -12px rgb(0 0 0 / .8), inset 0 0 0 1px rgb(255 255 255 / .22); }
 .social:active { transform: scale(.92); }
 @media (hover: hover) {
-    .social:hover { transform: translateY(-3px) rotate(-6deg); background: rgb(var(--brand)); border-color: rgb(var(--brand)); color: rgb(var(--on-brand)); }
+    .social:hover { transform: translateY(-4px) scale(1.05) rotate(-6deg); box-shadow: 0 18px 30px -12px rgb(var(--brand) / .95), inset 0 1px 0 rgb(255 255 255 / .35); }
 }
 
 /* Voet: lettergrootte, delen, instellingen */
@@ -876,8 +998,8 @@ html[data-card-style="bento"] .card {
     backdrop-filter: none;
 }
 html[data-card-style="bento"] .card::after { display: none; }
-html[data-card-style="bento"] .card > :not(.hero) { margin-inline: 0; }
-html[data-card-style="bento"] :is(.hero, .hours, .group, .socials, .foot, .qa, .link) {
+html[data-card-style="bento"] .card__col > :not(.hero) { margin-inline: 0; }
+html[data-card-style="bento"] :is(.hero, .hours, .group, .more, .socials, .foot, .qa, .link, .scan) {
     background: var(--card);
     -webkit-backdrop-filter: blur(22px) saturate(165%);
     backdrop-filter: blur(22px) saturate(165%);
@@ -886,9 +1008,9 @@ html[data-card-style="bento"] :is(.hero, .hours, .group, .socials, .foot, .qa, .
 }
 html[data-card-style="bento"] .hero { padding-bottom: 22px; overflow: hidden; border-radius: 30px; }
 html[data-card-style="bento"] .cta { margin-top: 0; }
-html[data-card-style="bento"] :is(.hours, .group, .qa, .link) { border-radius: 24px; }
+html[data-card-style="bento"] :is(.hours, .group, .more, .qa, .link) { border-radius: 24px; }
 html[data-card-style="bento"] :is(.socials, .foot) { padding: 12px 14px; border-radius: 24px; }
-html[data-card-style="bento"] .qa--go { background: linear-gradient(rgb(var(--ok) / .16), rgb(var(--ok) / .16)), var(--card); border-color: rgb(var(--ok) / .45); }
+html[data-card-style="bento"] .qa { background: linear-gradient(170deg, rgb(var(--c) / .24), rgb(var(--c) / .08)), var(--card); border-color: rgb(var(--c) / .5); }
 html[data-card-style="bento"] .links { grid-template-columns: 1fr 1fr; gap: 10px; }
 html[data-card-style="bento"] .link { flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: 136px; padding: 14px; }
 html[data-card-style="bento"] .link__go { position: absolute; top: 16px; right: 16px; }
@@ -911,8 +1033,8 @@ html[data-card-style="minimal"] .disc { display: none; }
 html[data-card-style="minimal"] .backdrop__mesh { opacity: .4; animation: none; }
 html[data-card-style="minimal"] .hero:not(.hero--cover) .avatar { margin-top: 36px; }
 html[data-card-style="minimal"] .avatar { box-shadow: 0 0 0 1px var(--line-strong); }
-html[data-card-style="minimal"] :is(.qa, .hours, .link, .group, .hero__tagline, .textsize, .social) { background: transparent; }
-html[data-card-style="minimal"] .qa--go { background: rgb(var(--ok) / .1); }
+html[data-card-style="minimal"] :is(.hours, .link, .group, .more, .hero__tagline, .textsize) { background: transparent; }
+html[data-card-style="minimal"] .qa { background: rgb(var(--c) / .1); }
 html[data-card-style="minimal"] .link--featured { background: rgb(var(--p) / .14); }
 html[data-card-style="minimal"] .btn-save { background: rgb(var(--p)); box-shadow: none; }
 html[data-card-style="minimal"] .btn-save::before { display: none; }
@@ -1262,6 +1384,14 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
 .option__art--bento i:first-child { grid-column: 1 / -1; }
 .option__art--minimal { background: none; }
 .option__art--minimal i { height: 2px; align-self: center; }
+.options--2 { grid-template-columns: 1fr 1fr; }
+.option small { font-size: .75rem; font-weight: 500; line-height: 1.3; color: rgb(var(--faint)); }
+.option__art--landscape { width: 70px; grid-template-columns: 2fr 3fr; grid-template-rows: 9px 1fr; padding: 4px; }
+.option__art--landscape i:first-child { grid-column: 1 / -1; background: linear-gradient(90deg, rgb(var(--p) / .7), rgb(var(--s) / .7)); }
+.option__art--wide { width: 70px; grid-template-rows: 9px repeat(2, 1fr); padding: 4px; }
+.option__art--wide i:first-child { background: linear-gradient(90deg, rgb(var(--p) / .7), rgb(var(--s) / .7)); }
+.range { width: 100%; height: 40px; margin: 0; accent-color: rgb(var(--p-ink)); background: transparent; cursor: pointer; }
+.field__label output { font-weight: 700; font-variant-numeric: tabular-nums; color: rgb(var(--fg)); }
 .fonts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .font-option {
     display: grid;
@@ -1293,7 +1423,7 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
     font-size: 1.5rem;
     color: rgb(var(--faint));
 }
-.media__preview--cover { width: 104px; height: 60px; border-radius: 12px; }
+.media__preview--cover, .media__preview--wide { width: 104px; height: 60px; border-radius: 12px; }
 .media__preview img { width: 100%; height: 100%; object-fit: cover; }
 .media__actions { display: flex; flex: 1; flex-wrap: wrap; gap: 8px; min-width: 0; }
 
@@ -1438,41 +1568,141 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
 @keyframes toast-in { from { opacity: 0; transform: translateY(-16px) scale(.92); } }
 @keyframes toast-out { to { opacity: 0; transform: translateY(-10px) scale(.96); } }
 
-/* Desktop: scan de code en ga verder op je telefoon */
-.handoff {
-    position: fixed;
-    right: 24px;
-    bottom: 24px;
-    z-index: 5;
-    display: none;
+/* ---------- 10b. GROOT SCHERM: TWEE KEER ZO BREED ---------- */
+/* De kolommen zijn alleen voor de liggende indeling. Op een telefoon en in de brede indeling
+   zijn ze onzichtbaar en staat alles onder elkaar, in dezelfde volgorde als altijd. */
+.card__col { display: contents; }
+.socials { order: 1; }
+.scan, .foot { order: 2; }
+.scan { display: none; }
+.proof { container: kaart / inline-size; }
+@media (min-width: 1000px) {
+    .proof { max-width: 880px; }
+    /* Minimale marges; op een hoger scherm centreert de kaart zichzelf. Boven is ruimte voor de snijtekens.
+       Zo past de liggende kaart mét de regel eronder op een laptopscherm van 1440 × 900. */
+    .stage { padding-top: 36px; padding-bottom: 20px; }
+}
+
+/* QR-vak in de kaart: om op de telefoon verder te gaan. Alleen op een groot scherm met muis. */
+.scan {
     align-items: center;
     gap: 14px;
-    padding: 10px 18px 10px 10px;
-    border-radius: 22px;
-    background: var(--card);
-    -webkit-backdrop-filter: blur(22px) saturate(165%);
-    backdrop-filter: blur(22px) saturate(165%);
-    border: 1px solid var(--card-border);
-    box-shadow: 0 24px 50px -24px rgb(2 1 16 / .7), inset 0 1px 0 rgb(255 255 255 / var(--edge));
+    padding: 10px 16px 10px 10px;
+    border-radius: var(--r-tile);
+    background: var(--tile);
+    border: 1px solid var(--line);
     text-align: left;
-    animation: rise .8s var(--ease) 1s both;
-    transition: transform .35s var(--ease), opacity .3s;
+    transition: background .25s, border-color .25s, transform .3s var(--ease);
 }
-.handoff__qr { width: 76px; height: 76px; overflow: hidden; border-radius: 12px; background: #fff; }
-.handoff__qr svg { width: 100%; height: 100%; }
-.handoff__text { display: grid; gap: 2px; font-size: .875rem; color: rgb(var(--muted)); }
-.handoff__text strong { font: 700 1rem/1.2 var(--font-display); color: rgb(var(--fg)); }
-.handoff:hover { transform: translateY(-3px); }
-@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
-    .handoff:not([hidden]) { display: flex; }
-    body.is-editing .handoff { opacity: 0; pointer-events: none; }
+.scan__qr { flex: none; width: 84px; height: 84px; overflow: hidden; border-radius: 10px; background: #fff; }   /* kleiner scant een telefoon minder betrouwbaar */
+.scan__qr svg { width: 100%; height: 100%; }
+.scan__text { display: grid; gap: 2px; font-size: .875rem; line-height: 1.35; color: rgb(var(--muted)); }
+.scan__text strong { font: 700 1rem/1.2 var(--font-display); color: rgb(var(--fg)); }
+@media (hover: hover) { .scan:hover { background: var(--tile-hover); border-color: var(--line-strong); transform: translateY(-2px); } }
+
+/* Regel onder de kaart (groot scherm): licht/donker links, delen en lettergrootte rechts */
+.toolbar { display: none; }
+.toolbar__group { display: flex; align-items: center; gap: 8px; }
+.toolbar :is(.icon-btn, .btn--ghost, .textsize) {
+    background: var(--card);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid var(--card-border);
+    box-shadow: 0 12px 26px -16px rgb(2 1 16 / .75), inset 0 1px 0 rgb(255 255 255 / var(--edge));
+    color: rgb(var(--fg));
 }
+.toolbar .icon-btn { width: 44px; height: 44px; }
+.toolbar .icon-btn--quiet { color: rgb(var(--muted)); }
+.toolbar .btn--ghost { min-height: 44px; padding: 0 18px; border-radius: var(--r-pill); }
+@media (hover: hover) {
+    .toolbar .btn--ghost:hover { background: rgb(var(--fg)); color: rgb(var(--bg)); }
+}
+
+@container kaart (min-width: 720px) {
+    @media (hover: hover) and (pointer: fine) {
+        .scan { display: flex; }
+    }
+
+    /* Op een groot scherm staan licht/donker, delen en lettergrootte onder de kaart, niet erin */
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 32px; }   /* onder de snijtekens */
+    .card .hero__tools, .card .foot { display: none; }
+
+    /* A. Liggend: omslag over de hele breedte; links wie je bent, rechts hoe je contact opneemt */
+    html[data-desktop="landscape"] .card {
+        --cover-h: 184px;
+        flex-direction: row;
+        align-items: stretch;
+        gap: 0;
+        padding-bottom: 0;
+    }
+    html[data-desktop="landscape"] .card__col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    html[data-desktop="landscape"] .card__col--a { flex: 0 0 44%; padding-bottom: 24px; }
+    html[data-desktop="landscape"] .card__col--b {
+        flex: 1;
+        padding: calc(var(--cover-h) + 24px) 0 24px;
+        /* scheidingslijn tussen de kolommen, pas onder de omslag */
+        background: linear-gradient(var(--line), var(--line)) 0 calc(var(--cover-h) + 24px) / 1px calc(100% - var(--cover-h) - 48px) no-repeat;
+    }
+    html[data-desktop="landscape"] .card__col > :not(.hero) { margin-inline: 28px; }
+    html[data-desktop="landscape"] .hero { position: static; }   /* omslag en knoppen meten vanaf de hele kaart */
+    html[data-desktop="landscape"] .cover { height: var(--cover-h); }
+    html[data-desktop="landscape"] .cover--image img { -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
+    html[data-desktop="landscape"] .avatar { width: 120px; height: 120px; margin-top: calc(var(--cover-h) - 64px); }
+    html[data-desktop="landscape"]:not([data-card-style="bento"]) .ink--p { width: 280px; height: 280px; left: -50px; top: -130px; }
+    html[data-desktop="landscape"]:not([data-card-style="bento"]) .ink--s { width: 160px; height: 160px; left: 26%; top: 18px; }
+    html[data-desktop="landscape"]:not([data-card-style="bento"]) .ink--t { width: 250px; height: 250px; right: 80px; top: -120px; }
+    html[data-desktop="landscape"]:not([data-card-style="bento"]) .cover__raster { right: 260px; top: 110px; width: 170px; height: 64px; }
+    /* Links: QR-vak onder de opslaan-knop, social media onderaan.
+       Rechts: contactknoppen onderaan, op één lijn met de social media. */
+    html[data-desktop="landscape"] .scan { order: 1; }
+    html[data-desktop="landscape"] .socials { order: 2; margin-top: auto; min-height: 5.625rem; align-items: center; }
+    html[data-desktop="landscape"] .quick-wrap { order: 3; margin-top: auto; }
+    /* Die contactknoppen staan nu onderaan: hun popover opent omhoog */
+    html[data-desktop="landscape"] #qa-pop { top: auto; bottom: calc(100% + 12px); transform-origin: var(--ax, 50%) calc(100% + 12px); }
+    html[data-desktop="landscape"] #qa-pop .qa-pop__arrow { top: auto; bottom: -8px; transform: rotate(225deg); }
+
+    /* Minimaal zonder omslagfoto: geen omslag, dus ook geen ruimte ervoor */
+    html[data-card-style="minimal"][data-desktop="landscape"] .card:not(.has-cover) { --cover-h: 0px; }
+    html[data-card-style="minimal"][data-desktop="landscape"] .card:not(.has-cover) .hero { position: relative; }   /* thema- en deelknop links houden */
+
+    /* Bento: elke kolom bestaat uit losse tegels; de omslag blijft in de bovenste tegel links */
+    html[data-card-style="bento"][data-desktop="landscape"] .card { gap: 10px; --cover-h: 0px; }
+    html[data-card-style="bento"][data-desktop="landscape"] .card__col { gap: 10px; }
+    html[data-card-style="bento"][data-desktop="landscape"] .card__col--a { padding-bottom: 0; }
+    html[data-card-style="bento"][data-desktop="landscape"] .card__col--b { padding: 0; background: none; }
+    html[data-card-style="bento"][data-desktop="landscape"] .card__col > :not(.hero) { margin-inline: 0; }
+    html[data-card-style="bento"][data-desktop="landscape"] .hero { position: relative; }
+    html[data-card-style="bento"][data-desktop="landscape"] .avatar { margin-top: 78px; }
+
+    /* C. Breed: alles onder elkaar in één brede kolom; de omslag loopt vanzelf mee over de breedte */
+    html[data-desktop="wide"] .cover--image { height: 190px; }
+}
+
+/* ---------- 10c. EIGEN ACHTERGROND ---------- */
+.backdrop__photo {
+    position: absolute;
+    inset: -48px;                      /* ruimte voor de vervaging, zodat de randen niet oplichten */
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    filter: blur(var(--bg-blur, 0px));
+    opacity: 0;
+    transition: opacity .6s ease;
+}
+html[data-bg="photo"] .backdrop__photo { opacity: 1; }
+html[data-bg="photo"] .backdrop::after { content: ""; position: absolute; inset: 0; background: rgb(var(--bg) / var(--bg-dim, .35)); }
+html[data-bg="photo"] :is(.backdrop__mesh, .backdrop__raster, .disc) { display: none; }
+html[data-bg="color"] .backdrop { background: radial-gradient(120% 90% at 50% 0%, rgb(var(--bg-color)), rgb(var(--bg-color2))); }
+html[data-bg="color"] .backdrop__mesh { display: none; }
+/* Op een drukke foto iets dichter glas, zodat alle tekst goed leesbaar blijft */
+html[data-bg="photo"][data-theme="dark"] { --card: rgb(24 19 62 / .72); }
+html[data-bg="photo"][data-theme="light"] { --card: rgb(255 255 255 / .8); }
 
 /* ---------- 11. BEWEGING, VOORKEUREN EN KLEINE SCHERMEN ---------- */
 
 /* Eén ingestudeerd moment bij het laden: de kaart komt op, de blokken volgen */
 .card.is-entering { animation: card-in .8s var(--ease) both; }
-.card.is-entering > *,
+.card.is-entering .card__col > *,
 .card.is-entering .hero > :not(.cover) { animation: rise .75s var(--ease) both; animation-delay: calc(var(--i, 0) * 60ms + 120ms); }
 .card.is-entering .ink { animation: ink-in 1s var(--spring) both; animation-delay: calc(var(--i, 0) * 110ms + 80ms); }
 @keyframes card-in { from { opacity: 0; transform: translateY(22px) scale(.975); } }
@@ -1521,10 +1751,10 @@ html[data-text="2"] .qa { flex-direction: row; justify-content: flex-start; gap:
 
 /* Geen glas mogelijk of minder transparantie gevraagd: dichte vlakken */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .card, .sheet, .editor, .handoff, html[data-card-style="bento"] :is(.hero, .hours, .group, .socials, .foot, .qa, .link) { background: var(--panel-solid); }
+    .card, .sheet, .editor, html[data-card-style="bento"] :is(.hero, .hours, .group, .more, .socials, .foot, .qa, .link, .scan) { background: var(--panel-solid); }
 }
 @media (prefers-reduced-transparency: reduce) {
-    .card, .sheet, .editor, .handoff, html[data-card-style="bento"] :is(.hero, .hours, .group, .socials, .foot, .qa, .link) {
+    .card, .sheet, .editor, html[data-card-style="bento"] :is(.hero, .hours, .group, .more, .socials, .foot, .qa, .link, .scan) {
         background: var(--panel-solid);
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
@@ -1536,7 +1766,7 @@ html[data-text="2"] .qa { flex-direction: row; justify-content: flex-start; gap:
 
 /* Afdrukken: alleen de kaart, zonder glas en achtergrond */
 @media print {
-    .backdrop, .disc, .crop, .editor, .handoff, .toasts, .sheet-layer, .hero__tools, .foot { display: none !important; }
+    .backdrop, .disc, .crop, .editor, .scan, .toasts, .sheet-layer, .hero__tools, .foot { display: none !important; }
     body { background: #fff; color: #000; }
     .stage { display: block; padding: 0; }
     .card { border: 1px solid #999; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; background: #fff; }
@@ -1547,6 +1777,7 @@ html[data-text="2"] .qa { flex-direction: row; justify-content: flex-start; gap:
 
 <!-- Achtergrond: inktwolken en raster. Puur decoratief. -->
 <div class="backdrop" aria-hidden="true">
+    <div class="backdrop__photo"></div>
     <div class="backdrop__mesh"></div>
     <div class="backdrop__raster"></div>
 </div>
@@ -1558,12 +1789,12 @@ html[data-text="2"] .qa { flex-direction: row; justify-content: flex-start; gap:
         <span class="disc disc--s" aria-hidden="true"></span>
         <span class="disc disc--t" aria-hidden="true"></span>
         <span class="disc disc--raster" aria-hidden="true"></span>
-        <i class="crop crop--tl" aria-hidden="true"></i>
-        <i class="crop crop--tr" aria-hidden="true"></i>
-        <i class="crop crop--bl" aria-hidden="true"></i>
-        <i class="crop crop--br" aria-hidden="true"></i>
 
         <div class="tilt" id="tilt">
+            <i class="crop crop--tl" aria-hidden="true"></i>
+            <i class="crop crop--tr" aria-hidden="true"></i>
+            <i class="crop crop--bl" aria-hidden="true"></i>
+            <i class="crop crop--br" aria-hidden="true"></i>
             <article class="card" id="card" aria-busy="true" aria-label="Digitale visitekaart">
                 <!-- Laadstaat: zichtbaar tot het profiel is geladen -->
                 <div class="skeleton" aria-hidden="true">
@@ -1583,16 +1814,10 @@ html[data-text="2"] .qa { flex-direction: row; justify-content: flex-start; gap:
                 </div>
             </article>
         </div>
-    </main>
 
-    <!-- Alleen op brede schermen: QR-code om op de telefoon verder te gaan -->
-    <button type="button" class="handoff" id="handoff" data-action="share" hidden>
-        <span class="handoff__qr" id="handoff-qr" aria-hidden="true"></span>
-        <span class="handoff__text">
-            <strong>Open op je telefoon</strong>
-            <span>Scan de code met je camera</span>
-        </span>
-    </button>
+        <!-- Groot scherm: licht/donker links, delen en lettergrootte rechts, onder de kaart -->
+        <div class="toolbar" id="slot-toolbar" role="group" aria-label="Weergave en delen"></div>
+    </main>
 </div>
 
 <!-- Sheet (delen / opslaan) en editor worden pas gevuld als ze nodig zijn -->
@@ -1641,7 +1866,7 @@ const DEFAULT_CONFIG = {
             "background": "#1e293b"     // kleur achter een transparant logo
         },
         "cover": {
-            "url": "",                  // omslagafbeelding bovenaan de kaart. Leeg = inktvlakken in de merkkleuren.
+            "url": "",                  // omslagfoto bovenaan de kaart; op desktop (liggend) over de hele breedte. Leeg = inktvlakken in de merkkleuren.
             "base64": ""
         }
     },
@@ -1652,7 +1877,16 @@ const DEFAULT_CONFIG = {
         "secondary": "#F0409A",         // tweede inkt: verloop, omslag, achtergrond
         "font": "bricolage",            // "bricolage" | "jakarta" | "sora" | "outfit" | "space" | "manrope" | "fraunces" | "playfair" | "system"
         "mode": "dark",                 // "dark" | "light" | "auto" (volgt het toestel). Bezoekers kunnen zelf wisselen.
-        "cardStyle": "glass"            // "glass" | "bento" | "minimal"
+        "cardStyle": "glass",           // "glass" | "bento" | "minimal"
+        "desktopLayout": "landscape",   // groot scherm: "landscape" = liggend, twee kolommen met omslag bovenaan | "wide" = één brede kolom
+        "background": {                 // achtergrond achter de kaart; vooral zichtbaar op desktop
+            "mode": "ink",              // "ink" = inktwolken in de merkkleuren | "color" = eigen kleur | "photo" = eigen foto
+            "color": "#1B1640",         // bij "color"
+            "url": "",                  // bij "photo": bestand naast index.html (bijv. "achtergrond.jpg") of een https-URL
+            "base64": "",               // bij "photo": ingebouwde foto; zo zet de editor een upload neer
+            "dim": 35,                  // 0–80: hoeveel procent de foto wordt gedimd, zodat de kaart leesbaar blijft
+            "blur": 0                   // 0–24: vervaging van de foto in pixels
+        }
     },
 
     // ── 3. DIRECTE CONTACTACTIES ───────────────────────────────────────────
@@ -1695,7 +1929,8 @@ const DEFAULT_CONFIG = {
 
     // ── 5. DYNAMISCHE BLOKKEN / LINKS ──────────────────────────────────────
     // Vrij aan te vullen, te verwijderen en te herordenen. "icon" is een naam uit LINK_ICONS;
-    // "featured": true geeft de knop de accentkleur.
+    // "featured": true geeft de knop de accentkleur; "popover": true toont bij een tik eerst
+    // een venster met het adres, "Open" en "Kopieer" (zoals bij e-mail).
     "links": [
         {
             "id": "offerte",
@@ -1711,7 +1946,42 @@ const DEFAULT_CONFIG = {
             "subtitle": "funbedrukkingen.nl",
             "icon": "globe",
             "url": "https://www.funbedrukkingen.nl",
-            "featured": false
+            "featured": false,
+            "popover": true
+        }
+    ],
+
+    // ── 5b. UITKLAPBARE LINKS ──────────────────────────────────────────────
+    // Eén knop ("labels.moreLinks") die openklapt met extra websites: tips, partners,
+    // eigen pagina's. Leeg laten ([]) = de knop verdwijnt van de kaart.
+    "moreLinks": [
+        {
+            "id": "wetransfer",
+            "title": "Ontwerp aanleveren",
+            "subtitle": "Grote bestanden sturen via WeTransfer",
+            "icon": "paper-plane-tilt",
+            "url": "https://wetransfer.com"
+        },
+        {
+            "id": "canva",
+            "title": "Zelf een ontwerp maken",
+            "subtitle": "Gratis aan de slag met Canva",
+            "icon": "palette",
+            "url": "https://www.canva.com"
+        },
+        {
+            "id": "pantone",
+            "title": "Kleuren kiezen",
+            "subtitle": "Pantone-kleuren opzoeken",
+            "icon": "swatches",
+            "url": "https://www.pantone.com"
+        },
+        {
+            "id": "kvk",
+            "title": "Bedrijfsgegevens",
+            "subtitle": "Inschrijving controleren bij de KvK",
+            "icon": "buildings",
+            "url": "https://www.kvk.nl"
         }
     ],
 
@@ -1740,7 +2010,8 @@ const DEFAULT_CONFIG = {
     // ── 9. TEKSTEN & OPTIES ────────────────────────────────────────────────
     "labels": {
         "saveContact": "Opslaan in contacten",
-        "saveHint": "Tik, open het bestand en bevestig = klaar!"
+        "saveHint": "Zet naam, nummer, e-mail en adres in één keer in je contacten.",
+        "moreLinks": "Handige links"            // titel van de uitklapbare knop met extra websites
     },
     "options": {
         "shareUrl": "",                 // leeg = het adres van deze pagina. Vul in als de kaart via een eigen domein gedeeld wordt.
@@ -1771,6 +2042,8 @@ const APP = {
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 const isObj = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+/* Sommige knoppen staan twee keer in de pagina (in de kaart en eronder); dit geeft de zichtbare */
+const visible = (selector) => $$(selector).find((node) => node.getClientRects().length > 0) || null;
 const clone = (value) => JSON.parse(JSON.stringify(value));
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 const uid = () => Math.random().toString(36).slice(2, 9);
@@ -2001,6 +2274,8 @@ const ICONS = {
     "sparkle": "M197.58,129.06,146,110l-19-51.62a15.92,15.92,0,0,0-29.88,0L78,110l-51.62,19a15.92,15.92,0,0,0,0,29.88L78,178l19,51.62a15.92,15.92,0,0,0,29.88,0L146,178l51.62-19a15.92,15.92,0,0,0,0-29.88ZM137,164.22a8,8,0,0,0-4.74,4.74L112,223.85,91.78,169A8,8,0,0,0,87,164.22L32.15,144,87,123.78A8,8,0,0,0,91.78,119L112,64.15,132.22,119a8,8,0,0,0,4.74,4.74L191.85,144ZM144,40a8,8,0,0,1,8-8h16V16a8,8,0,0,1,16,0V32h16a8,8,0,0,1,0,16H184V64a8,8,0,0,1-16,0V48H152A8,8,0,0,1,144,40ZM248,88a8,8,0,0,1-8,8h-8v8a8,8,0,0,1-16,0V96h-8a8,8,0,0,1,0-16h8V72a8,8,0,0,1,16,0v8h8A8,8,0,0,1,248,88Z",
     "user": "M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z",
     "sliders-horizontal": "M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z",
+    "squares-four": "M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48Z",
+    "arrow-square-out": "M224,104a8,8,0,0,1-16,0V59.32l-66.33,66.34a8,8,0,0,1-11.32-11.32L196.68,48H152a8,8,0,0,1,0-16h64a8,8,0,0,1,8,8Zm-40,24a8,8,0,0,0-8,8v72H48V80h72a8,8,0,0,0,0-16H48A16,16,0,0,0,32,80V208a16,16,0,0,0,16,16H176a16,16,0,0,0,16-16V136A8,8,0,0,0,184,128Z",
     "x": "M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z",
     "check": "M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z",
     "caret-down": "M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z",
@@ -2049,9 +2324,14 @@ const ICONS = {
     "ticket": "M232,104a8,8,0,0,0,8-8V64a16,16,0,0,0-16-16H32A16,16,0,0,0,16,64V96a8,8,0,0,0,8,8,24,24,0,0,1,0,48,8,8,0,0,0-8,8v32a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V160a8,8,0,0,0-8-8,24,24,0,0,1,0-48ZM32,167.2a40,40,0,0,0,0-78.4V64H88V192H32Zm192,0V192H104V64H224V88.8a40,40,0,0,0,0,78.4Z",
     "megaphone": "M248,120a48.05,48.05,0,0,0-48-48H160.2c-2.91-.17-53.62-3.74-101.91-44.24A16,16,0,0,0,32,40V200a16,16,0,0,0,26.29,12.25c37.77-31.68,77-40.76,93.71-43.3v31.72A16,16,0,0,0,159.12,214l11,7.33A16,16,0,0,0,194.5,212l11.77-44.36A48.07,48.07,0,0,0,248,120ZM48,199.93V40h0c42.81,35.91,86.63,45,104,47.24v65.48C134.65,155,90.84,164.07,48,199.93Zm131,8,0,.11-11-7.33V168h21.6ZM200,152H168V88h32a32,32,0,1,1,0,64Z",
     "question": "M140,180a12,12,0,1,1-12-12A12,12,0,0,1,140,180ZM128,72c-22.06,0-40,16.15-40,36v4a8,8,0,0,0,16,0v-4c0-11,10.77-20,24-20s24,9,24,20-10.77,20-24,20a8,8,0,0,0-8,8v8a8,8,0,0,0,16,0v-.72c18.24-3.35,32-17.9,32-35.28C168,88.15,150.06,72,128,72Zm104,56A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z",
+    "paper-plane-tilt": "M227.32,28.68a16,16,0,0,0-15.66-4.08l-.15,0L19.57,82.84a16,16,0,0,0-2.49,29.8L102,154l41.3,84.87A15.86,15.86,0,0,0,157.74,248q.69,0,1.38-.06a15.88,15.88,0,0,0,14-11.51l58.2-191.94c0-.05,0-.1,0-.15A16,16,0,0,0,227.32,28.68ZM157.83,231.85l-.05.14,0-.07-40.06-82.3,48-48a8,8,0,0,0-11.31-11.31l-48,48L24.08,98.25l-.07,0,.14,0L216,40Z",
+    "swatches": "M88,180a12,12,0,1,1-12-12A12,12,0,0,1,88,180Zm152-23.81V208a16,16,0,0,1-16,16H76a46.36,46.36,0,0,1-7.94-.68,44,44,0,0,1-35.43-50.95l25-143.13a15.94,15.94,0,0,1,18.47-13L130.84,26a16,16,0,0,1,12.92,18.52l-12.08,69L199.49,89a16,16,0,0,1,20.45,9.52L239,150.69A18.35,18.35,0,0,1,240,156.19ZM103,184.87,128,41.74,73.46,32l-25,143.1A28,28,0,0,0,70.9,207.57,27.29,27.29,0,0,0,91.46,203,27.84,27.84,0,0,0,103,184.87ZM116.78,195,224,156.11,204.92,104,128.5,131.7l-9.78,55.92A44.63,44.63,0,0,1,116.78,195ZM224,173.12,127.74,208H224Z",
+    "lightbulb": "M176,232a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,232Zm40-128a87.55,87.55,0,0,1-33.64,69.21A16.24,16.24,0,0,0,176,186v6a16,16,0,0,1-16,16H96a16,16,0,0,1-16-16v-6a16,16,0,0,0-6.23-12.66A87.59,87.59,0,0,1,40,104.49C39.74,56.83,78.26,17.14,125.88,16A88,88,0,0,1,216,104Zm-16,0a72,72,0,0,0-73.74-72c-39,.92-70.47,33.39-70.26,72.39a71.65,71.65,0,0,0,27.64,56.3A32,32,0,0,1,96,186v6h64v-6a32.15,32.15,0,0,1,12.47-25.35A71.65,71.65,0,0,0,200,104Zm-16.11-9.34a57.6,57.6,0,0,0-46.56-46.55,8,8,0,0,0-2.66,15.78c16.57,2.79,30.63,16.85,33.44,33.45A8,8,0,0,0,176,104a9,9,0,0,0,1.35-.11A8,8,0,0,0,183.89,94.66Z",
+    "bank": "M24,104H48v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16H208V104h24a8,8,0,0,0,4.19-14.81l-104-64a8,8,0,0,0-8.38,0l-104,64A8,8,0,0,0,24,104Zm40,0H96v64H64Zm80,0v64H112V104Zm48,64H160V104h32ZM128,41.39,203.74,88H52.26ZM248,208a8,8,0,0,1-8,8H16a8,8,0,0,1,0-16H240A8,8,0,0,1,248,208Z",
+    "newspaper-clipping": "M216,40H40A16,16,0,0,0,24,56V216a8,8,0,0,0,11.58,7.15L64,208.94l28.42,14.21a8,8,0,0,0,7.16,0L128,208.94l28.42,14.21a8,8,0,0,0,7.16,0L192,208.94l28.42,14.21A8,8,0,0,0,232,216V56A16,16,0,0,0,216,40Zm0,163.06-20.42-10.22a8,8,0,0,0-7.16,0L160,207.06l-28.42-14.22a8,8,0,0,0-7.16,0L96,207.06,67.58,192.84a8,8,0,0,0-7.16,0L40,203.06V56H216ZM136,112a8,8,0,0,1,8-8h48a8,8,0,0,1,0,16H144A8,8,0,0,1,136,112Zm0,32a8,8,0,0,1,8-8h48a8,8,0,0,1,0,16H144A8,8,0,0,1,136,144ZM64,168h48a8,8,0,0,0,8-8V96a8,8,0,0,0-8-8H64a8,8,0,0,0-8,8v64A8,8,0,0,0,64,168Zm8-64h32v48H72Z",
     "linkedin-logo": "M216,24H40A16,16,0,0,0,24,40V216a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V40A16,16,0,0,0,216,24Zm0,192H40V40H216V216ZM96,112v64a8,8,0,0,1-16,0V112a8,8,0,0,1,16,0Zm88,28v36a8,8,0,0,1-16,0V140a20,20,0,0,0-40,0v36a8,8,0,0,1-16,0V112a8,8,0,0,1,15.79-1.78A36,36,0,0,1,184,140ZM100,84A12,12,0,1,1,88,72,12,12,0,0,1,100,84Z",
     "instagram-logo": "M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160ZM176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24Zm40,152a40,40,0,0,1-40,40H80a40,40,0,0,1-40-40V80A40,40,0,0,1,80,40h96a40,40,0,0,1,40,40ZM192,76a12,12,0,1,1-12-12A12,12,0,0,1,192,76Z",
-    "facebook-logo": "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,191.63V152h24a8,8,0,0,0,0-16H136V112a16,16,0,0,1,16-16h16a8,8,0,0,0,0-16H152a32,32,0,0,0-32,32v24H96a8,8,0,0,0,0,16h24v63.63a88,88,0,1,1,16,0Z",
+    "facebook-f": "M104 228V142H78V108H104V86C104 56 122 38 154 38C164 38 172 39 178 40V72H160C150 72 146 77 146 88V108H176L171 142H146V228Z",
     "x-logo": "M214.75,211.71l-62.6-98.38,61.77-67.95a8,8,0,0,0-11.84-10.76L143.24,99.34,102.75,35.71A8,8,0,0,0,96,32H48a8,8,0,0,0-6.75,12.3l62.6,98.37-61.77,68a8,8,0,1,0,11.84,10.76l58.84-64.72,40.49,63.63A8,8,0,0,0,160,224h48a8,8,0,0,0,6.75-12.29ZM164.39,208,62.57,48h29L193.43,208Z",
     "tiktok-logo": "M224,72a48.05,48.05,0,0,1-48-48,8,8,0,0,0-8-8H128a8,8,0,0,0-8,8V156a20,20,0,1,1-28.57-18.08A8,8,0,0,0,96,130.69V88a8,8,0,0,0-9.4-7.88C50.91,86.48,24,119.1,24,156a76,76,0,0,0,152,0V116.29A103.25,103.25,0,0,0,224,128a8,8,0,0,0,8-8V80A8,8,0,0,0,224,72Zm-8,39.64a87.19,87.19,0,0,1-43.33-16.15A8,8,0,0,0,160,102v54a60,60,0,0,1-120,0c0-25.9,16.64-49.13,40-57.6v27.67A36,36,0,1,0,136,156V32h24.5A64.14,64.14,0,0,0,216,87.5Z",
     "youtube-logo": "M164.44,121.34l-48-32A8,8,0,0,0,104,96v64a8,8,0,0,0,12.44,6.66l48-32a8,8,0,0,0,0-13.32ZM120,145.05V111l25.58,17ZM234.33,69.52a24,24,0,0,0-14.49-16.4C185.56,39.88,131,40,128,40s-57.56-.12-91.84,13.12a24,24,0,0,0-14.49,16.4C19.08,79.5,16,97.74,16,128s3.08,48.5,5.67,58.48a24,24,0,0,0,14.49,16.41C69,215.56,120.4,216,127.34,216h1.32c6.94,0,58.37-.44,91.18-13.11a24,24,0,0,0,14.49-16.41c2.59-10,5.67-28.22,5.67-58.48S236.92,79.5,234.33,69.52Zm-15.49,113a8,8,0,0,1-4.77,5.49c-31.65,12.22-85.48,12-86,12H128c-.54,0-54.33.2-86-12a8,8,0,0,1-4.77-5.49C34.8,173.39,32,156.57,32,128s2.8-45.39,5.16-54.47A8,8,0,0,1,41.93,68c30.52-11.79,81.66-12,85.85-12h.27c.54,0,54.38-.18,86,12a8,8,0,0,1,4.77,5.49C221.2,82.61,224,99.43,224,128S221.2,173.39,218.84,182.47Z",
@@ -2083,14 +2363,15 @@ const LINK_ICONS = [
     "map-pin", "clock", "camera", "image", "play-circle", "music-notes", "book-open", "newspaper",
     "graduation-cap", "briefcase", "handshake", "users", "t-shirt", "printer", "palette", "package",
     "truck", "wrench", "house", "car", "coffee", "fork-knife", "first-aid", "scissors",
-    "leaf", "lightning", "rocket", "trophy", "ticket", "megaphone", "question", "download-simple"
+    "leaf", "lightning", "rocket", "trophy", "ticket", "megaphone", "question", "download-simple",
+    "paper-plane-tilt", "swatches", "buildings", "lightbulb", "bank", "newspaper-clipping"
 ];
 
 /* Social media: label, icoon en merkkleur (voor de hover) */
 const SOCIALS = {
     linkedin: { label: "LinkedIn", icon: "linkedin-logo", color: "#0A66C2" },
-    instagram: { label: "Instagram", icon: "instagram-logo", color: "#E4405F" },
-    facebook: { label: "Facebook", icon: "facebook-logo", color: "#1877F2" },
+    instagram: { label: "Instagram", icon: "instagram-logo", color: "#E4405F", gradient: "radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%)" },
+    facebook: { label: "Facebook", icon: "facebook-f", color: "#1877F2" },
     x: { label: "X", icon: "x-logo", color: "#000000" },
     tiktok: { label: "TikTok", icon: "tiktok-logo", color: "#000000" },
     youtube: { label: "YouTube", icon: "youtube-logo", color: "#FF0000" },
@@ -2123,7 +2404,7 @@ const state = {
     config: null,        // de config waarmee de kaart nu getekend wordt (in de editor: de werkversie)
     savedJson: "",       // laatst opgeslagen versie, om "niet opgeslagen" te kunnen tonen
     photo: null,         // { dataUrl, base64 }: vierkante JPEG voor het .vcf-bestand, de QR-code en het favicon
-    ui: { mode: null, textScale: 0, hoursOpen: false }   // voorkeuren van de bezoeker, los van de config
+    ui: { mode: null, textScale: 0, hoursOpen: false, moreOpen: false }   // voorkeuren van de bezoeker, los van de config
 };
 
 const Prefs = {
@@ -2165,10 +2446,11 @@ function normalizeConfig(raw) {
     const pick = (value, allowed, fallback) => (allowed.includes(value) ? value : fallback);
     const hex = (value, fallback) => (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(str(value).trim()) ? str(value).trim() : fallback);
     const image = (value) => (typeof value === "string" && /^data:image\//i.test(value) && value.length < 2000000 ? value : "");
+    const num = (value, min, max, fallback) => (typeof value === "number" && Number.isFinite(value) ? clamp(Math.round(value), min, max) : fallback);
     const time = (value, fallback) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(value) ? value : fallback);
 
     const profile = obj(src.profile), photo = obj(profile.photo), cover = obj(profile.cover);
-    const theme = obj(src.theme);
+    const theme = obj(src.theme), background = obj(theme.background);
     const contact = obj(src.contact), address = obj(contact.address);
     const whatsapp = typeof contact.whatsapp === "string" ? { number: contact.whatsapp } : obj(contact.whatsapp);
     const email = typeof contact.email === "string" ? { address: contact.email } : obj(contact.email);
@@ -2198,7 +2480,16 @@ function normalizeConfig(raw) {
             secondary: hex(theme.secondary, "#F0409A"),
             font: pick(theme.font, Object.keys(FONTS), "bricolage"),
             mode: pick(theme.mode, THEME_MODES, "dark"),
-            cardStyle: pick(theme.cardStyle, CARD_STYLES, "glass")
+            cardStyle: pick(theme.cardStyle, CARD_STYLES, "glass"),
+            desktopLayout: pick(theme.desktopLayout, ["landscape", "wide"], "landscape"),
+            background: {
+                mode: pick(background.mode, ["ink", "color", "photo"], "ink"),
+                color: hex(background.color, "#1B1640"),
+                url: str(background.url, 2000),
+                base64: image(background.base64),
+                dim: num(background.dim, 0, 80, 35),
+                blur: num(background.blur, 0, 24, 0)
+            }
         },
         contact: {
             phone: str(contact.phone, 40),
@@ -2228,7 +2519,15 @@ function normalizeConfig(raw) {
             subtitle: str(link.subtitle, 120),
             icon: pick(link.icon, Object.keys(ICONS), "link"),
             url: str(link.url, 2000),
-            featured: bool(link.featured, false)
+            featured: bool(link.featured, false),
+            popover: bool(link.popover, false)
+        })),
+        moreLinks: list(src.moreLinks).filter(isObj).slice(0, 8).map((link) => ({
+            id: str(link.id, 40) || uid(),
+            title: str(link.title, 80),
+            subtitle: str(link.subtitle, 120),
+            icon: pick(link.icon, Object.keys(ICONS), "link"),
+            url: str(link.url, 2000)
         })),
         socials: list(src.socials).filter(isObj).slice(0, 16).map((social) => ({
             platform: pick(social.platform, Object.keys(SOCIALS), "website"),
@@ -2246,7 +2545,8 @@ function normalizeConfig(raw) {
         },
         labels: {
             saveContact: str(labels.saveContact, 40).trim() || "Opslaan in contacten",
-            saveHint: str(labels.saveHint, 120)
+            saveHint: str(labels.saveHint, 120),
+            moreLinks: str(labels.moreLinks, 40).trim() || "Handige links"
         },
         options: {
             shareUrl: str(options.shareUrl, 2000),
@@ -2395,7 +2695,13 @@ const Theme = {
         const font = FONTS[theme.font] || FONTS.bricolage;
         const surface = mode === "dark" ? [26, 21, 66] : [250, 249, 253];
         const p = Color.parse(theme.primary), s = Color.parse(theme.secondary), p2 = Color.mix(p, s, .28);
+        const bg = theme.background, bgColor = Color.parse(bg.color);
+        const photo = bg.mode === "photo" ? safeImg(bg.base64) || safeImg(bg.url) : "";
         const vars = {
+            "--bg-color": Color.css(bgColor),
+            "--bg-color2": Color.css(Color.mix(bgColor, [0, 0, 0], .45)),
+            "--bg-dim": String(bg.dim / 100),
+            "--bg-blur": `${bg.blur}px`,
             "--p": Color.css(p),
             "--p2": Color.css(p2),
             "--s": Color.css(s),
@@ -2408,8 +2714,11 @@ const Theme = {
         };
         root.dataset.theme = mode;
         root.dataset.cardStyle = theme.cardStyle;
+        root.dataset.desktop = theme.desktopLayout;
+        root.dataset.bg = bg.mode === "photo" && !photo ? "ink" : bg.mode;   // foto gekozen maar nog niet ingesteld: standaard
         root.dataset.text = String(state.ui.textScale);
         Object.entries(vars).forEach(([name, value]) => root.style.setProperty(name, value));
+        this.photo(photo);
 
         const fontLink = $("#font-link");
         const href = font.query ? `https://fonts.googleapis.com/css2?${font.query}&display=swap` : "";
@@ -2421,8 +2730,19 @@ const Theme = {
 
         /* Kleine cache voor het script in de <head>, zodat een volgend bezoek meteen goed opent. */
         try {
-            localStorage.setItem(`${APP.storagePrefix}:theme:${state.profileId}`, JSON.stringify({ mode: theme.mode, cardStyle: theme.cardStyle, vars }));
+            localStorage.setItem(`${APP.storagePrefix}:theme:${state.profileId}`, JSON.stringify({ mode: theme.mode, cardStyle: theme.cardStyle, desktop: theme.desktopLayout, bg: root.dataset.bg, vars }));
         } catch (error) { /* geen opslag: niet erg */ }
+    },
+
+    /* De achtergrondfoto staat op één element, niet in een CSS-variabele: zo'n lange data-URL
+       zou anders door elk element op de pagina worden geërfd. Alleen bijwerken als hij verandert. */
+    photoKey: "",
+    photo(src) {
+        const node = $(".backdrop__photo");
+        const key = src ? `${src.length}|${src.slice(0, 80)}|${src.slice(-80)}` : "";
+        if (!node || key === this.photoKey) return;
+        this.photoKey = key;
+        node.style.backgroundImage = src ? `url("${src.replace(/["\\\n]/g, encodeURIComponent)}")` : "";
     },
 
     toggle(origin) {
@@ -2432,7 +2752,7 @@ const Theme = {
             Prefs.save();
             this.apply();
             Card.render();
-            const button = $('[data-action="toggle-theme"]');
+            const button = visible('[data-action="toggle-theme"]');
             if (button) { button.classList.add("is-swapped"); button.focus({ preventScroll: true }); }
         };
         const root = document.documentElement;
@@ -2458,7 +2778,7 @@ const Theme = {
         Prefs.save();
         document.documentElement.dataset.text = String(level);
         Card.render();
-        const button = $(`[data-action="text-scale"][data-level="${level}"]`);
+        const button = visible(`[data-action="text-scale"][data-level="${level}"]`);
         if (button) button.focus({ preventScroll: true });
     }
 };
@@ -2764,15 +3084,195 @@ function upgradeImage(image) {
     probe.src = url;
 }
 
-const row = ({ icon: name, href, external, html, lead, copy, copyLabel, extra = "", nowrap = false }) => `
-    <div class="row">
-        <a class="row__main" href="${esc(href)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ""}>
-            <span class="row__ico">${icon(name)}</span>
-            <span class="row__text${nowrap ? " row__text--nowrap" : ""}"><span class="sr-only">${esc(lead)} </span>${html}</span>
-        </a>
-        <button type="button" class="row__copy" data-action="copy" data-copy="${esc(copy)}" data-label="${esc(copyLabel)}" aria-label="Kopieer ${esc(copyLabel.toLowerCase())}">${icon("copy")}</button>
-        ${extra ? `<div class="row__extra">${extra}</div>` : ""}
-    </div>`;
+/* Directe acties: label, icoon en kleur. De kleur is herkenbaar per kanaal (WhatsApp in zijn eigen groen). */
+const QUICK = {
+    call: { label: "Bellen", icon: "phone", color: "#2563EB" },
+    whatsapp: { label: "WhatsApp", icon: "whatsapp-logo", color: "#25D366" },
+    mail: { label: "Mail", icon: "envelope-simple", color: "#7C3AED" },
+    route: { label: "Route", icon: "navigation-arrow", color: "#E11D48" }
+};
+function quickItems(config) {
+    const contact = config.contact, list = [];
+    const phone = digits(contact.phone), whatsapp = whatsappUrl(contact.whatsapp), mail = contact.email.address.trim();
+    const mailHref = mail ? safeUrl(`mailto:${mail}${contact.email.subject ? `?subject=${encodeURIComponent(contact.email.subject)}` : ""}`) : "";
+    if (phone) list.push({ key: "call" });
+    if (whatsapp) list.push({ key: "whatsapp" });
+    if (mailHref) list.push({ key: "mail" });
+    if (contact.address.street || contact.address.city) list.push({ key: "route" });
+    return list.map((item) => {
+        const meta = QUICK[item.key], rgb = Color.parse(meta.color);
+        return { ...item, ...meta, rgb: Color.css(rgb), on: Color.css(Color.on(rgb)) };
+    });
+}
+
+/*
+   Popover onder de directe acties. Telefoon: tik opent hem, de hoofdactie staat groot bovenaan
+   (een tik extra, maar geen per ongeluk gebelde nummers en meteen kopiëren). Desktop: hover opent
+   hem na een korte pauze, klikken zet hem vast. Sluiten: buiten tikken, Escape of het kruisje.
+*/
+const QuickPop = {
+    el: null,
+    kind: "",
+    pinned: false,
+    openTimer: 0,
+    closeTimer: 0,
+
+    get isOpen() { return !!this.el && !this.el.hidden; },
+
+    content(kind, config) {
+        const contact = config.contact;
+        const copy = (value, label, what) =>
+            `<button type="button" class="btn btn--soft" data-action="copy" data-copy="${esc(value)}" data-label="${esc(label)}">${icon("copy")}<span>Kopieer<span class="sr-only"> ${what}</span></span></button>`;
+        const go = (href, name, text, external) =>
+            `<a class="btn qa-pop__go" href="${esc(href)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ""}>${icon(name)}<span>${text}</span></a>`;
+        let label = "", value = "", note = "", actions = "";
+        if (kind === "call") {
+            const shown = formatPhone(contact.phone);
+            label = "Telefoon";
+            value = esc(shown);
+            actions = go(`tel:${digits(contact.phone)}`, "phone", "Bel nu") + copy(shown, "Telefoonnummer", "nummer");
+        } else if (kind === "whatsapp") {
+            const shown = formatPhone(contact.whatsapp.number);
+            label = "WhatsApp";
+            value = esc(shown);
+            if (contact.whatsapp.message) note = `<p class="qa-pop__note">Je bericht staat al klaar: “${esc(contact.whatsapp.message)}”</p>`;
+            actions = go(whatsappUrl(contact.whatsapp), "whatsapp-logo", "Open WhatsApp", true) + copy(shown, "Nummer", "nummer");
+        } else if (kind === "mail") {
+            const mail = contact.email.address.trim();
+            label = "E-mail";
+            value = esc(mail).replace("@", "@<wbr>");
+            actions = go(safeUrl(`mailto:${mail}${contact.email.subject ? `?subject=${encodeURIComponent(contact.email.subject)}` : ""}`), "envelope-simple", "Stuur e-mail")
+                + copy(mail, "E-mailadres", "e-mailadres");
+        } else if (kind.startsWith("link:")) {
+            const link = config.links.find((entry) => entry.id === kind.slice(5));
+            const href = safeUrl(link.url);
+            label = esc(link.title.trim() || "Website");
+            value = esc(prettyUrl(href));
+            actions = go(href, "arrow-square-out", "Open website", isExternal(href)) + copy(href, "Link", "link");
+            return `
+            <span class="qa-pop__arrow" aria-hidden="true"></span>
+            <div class="qa-pop__head">
+                <span class="qa-pop__ico" aria-hidden="true">${icon(link.icon)}</span>
+                <p class="qa-pop__text"><span class="qa-pop__label">${label}</span><span class="qa-pop__value qa-pop__value--long">${value}</span></p>
+            </div>
+            <button type="button" class="icon-btn icon-btn--quiet qa-pop__close" data-action="quick-close" aria-label="Sluiten">${icon("x")}</button>
+            <div class="qa-pop__actions">${actions}</div>`;
+        } else if (kind === "route") {
+            const lines = addressLines(contact.address);
+            const maps = [["apple", "Apple Maps"], ["google", "Google Maps"]];
+            if (!Platform.ios) maps.reverse();   // de kaarten-app van het toestel eerst
+            label = "Adres";
+            value = `${esc(lines[0] || "")}${lines.length > 1 ? `<span class="sr-only">, </span><small>${esc(lines.slice(1).join(", "))}</small>` : ""}`;
+            actions = go(mapsUrl(contact.address, maps[0][0]), "navigation-arrow", `Route via ${maps[0][1]}`, true)
+                + `<a class="btn btn--soft" href="${esc(mapsUrl(contact.address, maps[1][0]))}" target="_blank" rel="noopener noreferrer">${icon("map-pin")}<span>${maps[1][1]}</span></a>`
+                + copy(lines.join(", "), "Adres", "adres");
+        }
+        return `
+            <span class="qa-pop__arrow" aria-hidden="true"></span>
+            <div class="qa-pop__head">
+                <span class="qa-pop__ico" aria-hidden="true">${icon(QUICK[kind].icon)}</span>
+                <p class="qa-pop__text"><span class="qa-pop__label">${label}</span><span class="qa-pop__value${kind === "mail" ? " qa-pop__value--long" : ""}">${value}</span></p>
+            </div>
+            <button type="button" class="icon-btn icon-btn--quiet qa-pop__close" data-action="quick-close" aria-label="Sluiten">${icon("x")}</button>
+            ${note}
+            <div class="qa-pop__actions">${actions}</div>`;
+    },
+
+    /* Werkt voor de vier directe acties (data-kind) en voor links met een popover (data-id). */
+    open(button, { pinned = false, focus = false } = {}) {
+        const isLink = button.dataset.action === "link-pop";
+        const kind = isLink ? `link:${button.dataset.id}` : button.dataset.kind;
+        const item = isLink ? state.config.links.find((link) => `link:${link.id}` === kind) : quickItems(state.config).find((entry) => entry.key === kind);
+        if (!item) return;
+        clearTimeout(this.openTimer);
+        clearTimeout(this.closeTimer);
+        const target = $(isLink ? "#link-pop" : "#qa-pop");
+        if (this.el && this.el !== target) this.close();
+        this.el = target;
+        if (this.kind !== kind || this.el.hidden) {
+            this.el.innerHTML = this.content(kind, state.config);
+            this.el.style.setProperty("--c", isLink ? "var(--p)" : item.rgb);
+            this.el.style.setProperty("--on-c", isLink ? "var(--on-p)" : item.on);
+            this.el.setAttribute("aria-label", isLink ? item.title || "Website" : item.label);
+        }
+        this.kind = kind;
+        this.pinned = pinned;
+        $$(".qa, .link--pop").forEach((node) => node.setAttribute("aria-expanded", String(node === button)));
+        this.el.hidden = false;
+        if (isLink) {
+            /* onder de link, met het pijltje bij het icoon; past dat niet meer in de kaart, dan erboven */
+            this.el.classList.remove("qa-pop--up");
+            this.el.style.top = `${button.offsetTop + button.offsetHeight + 12}px`;
+            this.el.style.setProperty("--ax", `${button.offsetLeft + 33}px`);
+            const card = $("#card").getBoundingClientRect(), pop = this.el.getBoundingClientRect();
+            if (pop.bottom > card.bottom - 8 && button.offsetTop - pop.height - 12 > 0) {
+                this.el.style.top = `${button.offsetTop - pop.height - 12}px`;
+                this.el.classList.add("qa-pop--up");
+            }
+        } else {
+            const box = this.el.parentElement.getBoundingClientRect(), rect = button.getBoundingClientRect();
+            this.el.style.setProperty("--ax", `${Math.round(rect.left + rect.width / 2 - box.left)}px`);
+        }
+        if (focus) $(".qa-pop__go", this.el).focus();
+    },
+
+    close({ restoreFocus = false } = {}) {
+        clearTimeout(this.openTimer);
+        clearTimeout(this.closeTimer);
+        if (!this.isOpen) return;
+        this.el.hidden = true;
+        this.pinned = false;
+        $$(".qa, .link--pop").forEach((node) => node.setAttribute("aria-expanded", "false"));
+        const button = this.kind.startsWith("link:") ? $(`.link--pop[data-id="${this.kind.slice(5)}"]`) : $(`.qa[data-kind="${this.kind}"]`);
+        if (restoreFocus && button) button.focus();
+    },
+
+    /* Met een muis: openen bij hover, sluiten als de muis zowel de knop als de popover heeft verlaten. */
+    bind() {
+        const card = $("#card");
+        const mouse = (event) => event.pointerType === "mouse" && Platform.finePointer.matches;
+        card.addEventListener("pointerover", (event) => {
+            if (!mouse(event)) return;
+            const button = event.target.closest(".qa, .link--pop");
+            if (event.target.closest(".qa-pop")) { clearTimeout(this.closeTimer); return; }
+            if (!button || (this.pinned && this.isOpen)) return;
+            clearTimeout(this.closeTimer);
+            clearTimeout(this.openTimer);
+            this.openTimer = setTimeout(() => this.open(button), this.isOpen ? 60 : 160);
+        });
+        card.addEventListener("pointerout", (event) => {
+            if (!mouse(event) || !event.target.closest(".qa, .link--pop, .qa-pop")) return;
+            const next = event.relatedTarget;
+            if (next && next.closest && next.closest(".qa, .link--pop, .qa-pop")) return;
+            clearTimeout(this.openTimer);
+            if (!this.pinned) this.closeTimer = setTimeout(() => this.close(), 300);
+        });
+        document.addEventListener("pointerdown", (event) => {
+            if (this.isOpen && !event.target.closest(".qa-pop, .qa, .link--pop")) this.close();
+        });
+    }
+};
+
+/* Knoppen die op twee plekken staan: in de kaart (telefoon) en in de regel onder de kaart (computer) */
+const Controls = {
+    theme() {
+        const dark = Theme.mode() === "dark";
+        return `<button type="button" class="icon-btn" data-action="toggle-theme" aria-label="${dark ? "Schakel naar het lichte thema" : "Schakel naar het donkere thema"}">${icon(dark ? "sun" : "moon")}</button>`;
+    },
+    textSize(config, ui) {
+        if (!config.options.showTextSize) return "";
+        const labels = ["normale letters", "grotere letters", "nog grotere letters"];
+        return `<div class="textsize" role="group" aria-label="Lettergrootte">${["A", "A+", "A++"].map((text, level) =>
+            `<button type="button" class="textsize__btn" data-action="text-scale" data-level="${level}" aria-pressed="${ui.textScale === level}">${text}<span class="sr-only"> ${labels[level]}</span></button>`).join("")}</div>`;
+    },
+    share() {
+        return `<button type="button" class="btn btn--ghost btn--sm" data-action="share">${icon("share-network")}Deel</button>`;
+    },
+    edit(config) {
+        if (!config.options.showEditButton) return "";
+        return `<button type="button" class="icon-btn icon-btn--quiet" data-action="open-editor" aria-label="Kaart bewerken" title="Kaart bewerken">${icon("gear-six")}</button>`;
+    }
+};
 
 const Card = {
     el: null,
@@ -2788,10 +3288,7 @@ const Card = {
         },
 
         tools() {
-            const dark = Theme.mode() === "dark";
-            return `
-                <button type="button" class="icon-btn" data-action="toggle-theme" aria-label="${dark ? "Schakel naar het lichte thema" : "Schakel naar het donkere thema"}">${icon(dark ? "sun" : "moon")}</button>
-                <button type="button" class="icon-btn" data-action="share" aria-label="Deel deze kaart">${icon("share-network")}</button>`;
+            return `${Controls.theme()}<button type="button" class="icon-btn" data-action="share" aria-label="Deel deze kaart">${icon("share-network")}</button>`;
         },
 
         avatar(config) {
@@ -2828,18 +3325,11 @@ const Card = {
         },
 
         quick(config) {
-            const contact = config.contact, items = [];
-            const phone = digits(contact.phone), whatsapp = whatsappUrl(contact.whatsapp);
-            const mail = contact.email.address.trim();
-            if (phone) items.push(["call", `tel:${phone}`, "Bellen", "phone", true, false]);
-            if (whatsapp) items.push(["whatsapp", whatsapp, "WhatsApp", "whatsapp-logo", true, true]);
-            if (mail) items.push(["mail", safeUrl(`mailto:${mail}${contact.email.subject ? `?subject=${encodeURIComponent(contact.email.subject)}` : ""}`), "Mail", "envelope-simple", false, false]);
-            if (contact.address.street || contact.address.city) items.push(["route", mapsUrl(contact.address, Platform.ios ? "apple" : "google"), "Route", "navigation-arrow", false, true]);
-            return items.filter((item) => item[1]).map(([key, href, label, name, go, external]) => `
-                <a class="qa qa--${key}${go ? " qa--go" : ""}" href="${esc(href)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ""}>
-                    <span class="qa__ico">${icon(name)}</span>
-                    <span class="qa__label">${label}</span>
-                </a>`).join("");
+            return quickItems(config).map((item) => `
+                <button type="button" class="qa qa--${item.key}" data-action="quick" data-kind="${item.key}" aria-expanded="false" aria-controls="qa-pop" style="--c:${item.rgb}">
+                    <span class="qa__ico">${icon(item.icon)}</span>
+                    <span class="qa__label">${item.label}</span>
+                </button>`).join("");
         },
 
         hours(config, ui) {
@@ -2866,6 +3356,15 @@ const Card = {
                 const href = safeUrl(link.url);
                 const external = isExternal(href);
                 const wide = link.featured || (plain.length % 2 === 1 && link === plain[plain.length - 1]);   // bento: een losse laatste tegel vult de rij
+                if (link.popover && href) return `
+                    <button type="button" class="link link--pop${link.featured ? " link--featured" : ""}${wide ? " link--wide" : ""}" data-action="link-pop" data-id="${esc(link.id)}" aria-expanded="false" aria-controls="link-pop">
+                        <span class="link__ico">${icon(link.icon)}</span>
+                        <span class="link__text">
+                            <span class="link__title">${esc(link.title.trim() || prettyUrl(link.url))}</span>
+                            ${link.subtitle ? `<span class="link__sub">${esc(link.subtitle)}</span>` : ""}
+                        </span>
+                        ${icon("caret-down", "link__go")}
+                    </button>`;
                 return `
                     <a class="link${link.featured ? " link--featured" : ""}${wide ? " link--wide" : ""}"${href ? ` href="${esc(href)}"` : ' aria-disabled="true"'}${external ? ' target="_blank" rel="noopener noreferrer"' : ""}>
                         <span class="link__ico">${icon(link.icon)}</span>
@@ -2875,36 +3374,39 @@ const Card = {
                         </span>
                         ${href ? icon(external ? "arrow-up-right" : "caret-right", "link__go") : ""}
                     </a>`;
-            }).join("");
+            }).join("") + (items.some((link) => link.popover) ? '<div class="qa-pop" id="link-pop" role="group" hidden></div>' : "");
         },
 
-        details(config) {
-            const contact = config.contact, rows = [];
-            const phone = digits(contact.phone), mail = contact.email.address.trim(), site = safeUrl(contact.website);
-            if (phone) {
-                const shown = formatPhone(contact.phone);
-                rows.push(row({ icon: "phone", href: `tel:${phone}`, html: esc(shown), lead: "Bel", copy: shown, copyLabel: "Telefoonnummer", nowrap: true }));
-            }
-            if (mail) {
-                const href = safeUrl(`mailto:${mail}${contact.email.subject ? `?subject=${encodeURIComponent(contact.email.subject)}` : ""}`);
-                if (href) rows.push(row({ icon: "envelope-simple", href, html: esc(mail).replace("@", "@<wbr>"), lead: "Mail naar", copy: mail, copyLabel: "E-mailadres" }));
-            }
-            if (site) rows.push(row({ icon: "globe", href: site, external: true, html: esc(prettyUrl(site)), lead: "Open", copy: site, copyLabel: "Website" }));
-            if (contact.address.street || contact.address.city) {
-                const lines = addressLines(contact.address);
-                const chip = (kind, label) => `<a class="chip" href="${esc(mapsUrl(contact.address, kind))}" target="_blank" rel="noopener noreferrer">${label}</a>`;
-                rows.push(row({
-                    icon: "map-pin",
-                    href: mapsUrl(contact.address, Platform.ios ? "apple" : "google"),
-                    external: true,
-                    html: `${esc(lines[0])}${lines.length > 1 ? `<span class="sr-only">, </span><small>${esc(lines.slice(1).join(", "))}</small>` : ""}`,
-                    lead: "Route naar",
-                    copy: lines.join(", "),
-                    copyLabel: "Adres",
-                    extra: chip("google", "Google Maps") + chip("apple", "Apple Maps")
-                }));
-            }
-            return rows.join("");
+        /* Eén knop die openklapt met extra websites (tips, partners). Leeg = niets tonen. */
+        more(config, ui) {
+            const items = config.moreLinks.filter((link) => safeUrl(link.url));
+            if (!items.length) return "";
+            const rows = items.map((link) => {
+                const href = safeUrl(link.url);
+                return `
+                    <li>
+                        <a class="more__link" href="${esc(href)}" target="_blank" rel="noopener noreferrer">
+                            <span class="more__ico">${icon(link.icon)}</span>
+                            <span class="more__text">
+                                <span class="more__title">${esc(link.title.trim() || prettyUrl(href))}</span>
+                                <span class="more__sub">${esc(link.subtitle || prettyUrl(href))}</span>
+                            </span>
+                            ${icon("arrow-up-right", "more__go")}
+                        </a>
+                    </li>`;
+            }).join("");
+            return `
+                <button type="button" class="more__head" data-action="toggle-more" aria-expanded="${ui.moreOpen}" aria-controls="more-panel">
+                    <span class="more__badge" aria-hidden="true">${icon("squares-four")}</span>
+                    <span class="more__text">
+                        <span class="more__label">${esc(config.labels.moreLinks)}</span>
+                        <span class="more__count">${items.length === 1 ? "1 website" : `${items.length} websites`}</span>
+                    </span>
+                    ${icon("caret-down", "more__caret")}
+                </button>
+                <div class="more__panel" id="more-panel">
+                    <div class="more__inner"><ul class="more__list">${rows}</ul></div>
+                </div>`;
         },
 
         business(config) {
@@ -2920,27 +3422,40 @@ const Card = {
         },
 
         socials(config) {
-            const dark = Theme.mode() === "dark";
+            /* Altijd in de eigen merkkleur, zoals de app-iconen van Facebook, Instagram enzovoort */
             return config.socials.map((social) => {
                 const href = safeUrl(social.url), meta = SOCIALS[social.platform];
                 if (!href) return "";
-                let brand = Color.parse(meta.color);
-                if (dark && Color.luminance(brand) < .03) brand = [255, 255, 255];   // zwarte merken: wit op een donkere kaart
+                const brand = Color.parse(meta.color);
                 const onBrand = Color.luminance(brand) > .55 ? [22, 18, 46] : [255, 255, 255];
-                return `<a class="social" href="${esc(href)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(meta.label)}" title="${esc(meta.label)}" style="--brand:${Color.css(brand)};--on-brand:${Color.css(onBrand)}">${icon(meta.icon)}</a>`;
+                const fill = meta.gradient || `rgb(${Color.css(brand)})`;
+                const dark = Color.luminance(brand) < .03 ? " social--dark" : "";
+                return `<a class="social social--${social.platform}${dark}" href="${esc(href)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(meta.label)}" title="${esc(meta.label)}" style="--brand:${Color.css(brand)};--on-brand:${Color.css(onBrand)};--brand-fill:${fill}">${icon(meta.icon)}</a>`;
             }).join("");
         },
 
+        /* Groot scherm: QR-code om de kaart op de telefoon te openen. Een klik opent het deelvenster. */
+        scan() {
+            const url = shareUrl();
+            if (!/^https?:/i.test(url)) return "";
+            try {
+                return `
+                    <span class="scan__qr" aria-hidden="true">${QR.svg(url, { level: "M" })}</span>
+                    <span class="scan__text"><strong>Open op je telefoon</strong><span>Scan de code met je camera</span></span>`;
+            } catch (error) {
+                return "";
+            }
+        },
+
         foot(config, ui) {
-            const labels = ["normale letters", "grotere letters", "nog grotere letters"];
-            const size = config.options.showTextSize
-                ? `<div class="textsize" role="group" aria-label="Lettergrootte">${["A", "A+", "A++"].map((text, level) =>
-                    `<button type="button" class="textsize__btn" data-action="text-scale" data-level="${level}" aria-pressed="${ui.textScale === level}">${text}<span class="sr-only"> ${labels[level]}</span></button>`).join("")}</div>`
-                : "";
-            const edit = config.options.showEditButton
-                ? `<button type="button" class="icon-btn icon-btn--quiet" data-action="open-editor" aria-label="Kaart bewerken" title="Kaart bewerken">${icon("gear-six")}</button>`
-                : "";
-            return `${size}<div class="foot__right"><button type="button" class="btn btn--ghost btn--sm" data-action="share">${icon("share-network")}Deel</button>${edit}</div>`;
+            return `${Controls.textSize(config, ui)}<div class="foot__right">${Controls.share()}${Controls.edit(config)}</div>`;
+        },
+
+        /* Groot scherm: regel onder de kaart. Links licht/donker (en het tandwiel), rechts delen en lettergrootte. */
+        toolbar(config, ui) {
+            return `
+                <div class="toolbar__group">${Controls.theme()}${Controls.edit(config)}</div>
+                <div class="toolbar__group">${Controls.share()}${Controls.textSize(config, ui)}</div>`;
         }
     },
 
@@ -2950,6 +3465,7 @@ const Card = {
             const image = $("img", node);
             node.className = image ? "cover cover--image" : "cover";
             $("#sec-hero").classList.toggle("hero--cover", !!image);
+            $("#card").classList.toggle("has-cover", !!image);
             upgradeImage(image);
         },
         avatar(node) {
@@ -2961,27 +3477,43 @@ const Card = {
             else { image.addEventListener("load", shown, { once: true }); image.addEventListener("error", failed, { once: true }); }
             upgradeImage(image);
         },
-        quick(node) { node.style.setProperty("--n", String(node.children.length || 1)); },
-        hours(node) { node.classList.toggle("is-open", state.ui.hoursOpen); }
+        quick(node) {
+            node.style.setProperty("--n", String($$(".qa", node).length || 1));
+            node.parentElement.hidden = node.hidden;   // de wrapper met de popover verdwijnt mee
+            if (QuickPop.isOpen && !QuickPop.kind.startsWith("link:")) QuickPop.close();
+        },
+        hours(node) { node.classList.toggle("is-open", state.ui.hoursOpen); },
+        links() { if (QuickPop.isOpen && QuickPop.kind.startsWith("link:")) QuickPop.close(); },
+        more(node) { node.classList.toggle("is-open", state.ui.moreOpen); }
     },
 
     mount() {
         this.el = $("#card");
+        /* Twee kolommen voor de liggende indeling op een groot scherm. Op een telefoon (en in de brede
+           indeling) zijn de kolommen onzichtbaar (display: contents) en staat alles onder elkaar. */
         this.el.innerHTML = `
-            <header class="hero" id="sec-hero" style="--i:0">
-                <div class="cover" id="slot-cover" aria-hidden="true"></div>
-                <div class="hero__tools" id="slot-tools" style="--i:1"></div>
-                <div id="slot-avatar" style="--i:1"></div>
-                <div class="hero__text" id="slot-identity" style="--i:2"></div>
-            </header>
-            <section class="cta" id="slot-cta" style="--i:3"></section>
-            <nav class="quick" id="slot-quick" aria-label="Direct contact" style="--i:4"></nav>
-            <section class="hours" id="slot-hours" aria-label="Openingstijden" style="--i:5"></section>
-            <section class="links" id="slot-links" aria-label="Links" style="--i:6"></section>
-            <section class="group" id="slot-details" aria-label="Contactgegevens" style="--i:7"></section>
-            <section class="group" id="slot-business" aria-label="Bedrijfsgegevens" style="--i:8"></section>
-            <nav class="socials" id="slot-socials" aria-label="Social media" style="--i:9"></nav>
-            <footer class="foot" id="slot-foot" style="--i:10"></footer>`;
+            <div class="card__col card__col--a">
+                <header class="hero" id="sec-hero" style="--i:0">
+                    <div class="cover" id="slot-cover" aria-hidden="true"></div>
+                    <div class="hero__tools" id="slot-tools" style="--i:1"></div>
+                    <div id="slot-avatar" style="--i:1"></div>
+                    <div class="hero__text" id="slot-identity" style="--i:2"></div>
+                </header>
+                <section class="cta" id="slot-cta" style="--i:3"></section>
+                <button type="button" class="scan" id="slot-scan" data-action="share" style="--i:8"></button>
+                <nav class="socials" id="slot-socials" aria-label="Social media" style="--i:9"></nav>
+            </div>
+            <div class="card__col card__col--b">
+                <div class="quick-wrap" style="--i:4">
+                    <nav class="quick" id="slot-quick" aria-label="Direct contact"></nav>
+                    <div class="qa-pop" id="qa-pop" role="group" hidden></div>
+                </div>
+                <section class="hours" id="slot-hours" aria-label="Openingstijden" style="--i:5"></section>
+                <section class="links" id="slot-links" aria-label="Links" style="--i:6"></section>
+                <section class="more" id="slot-more" aria-label="Handige links" style="--i:7"></section>
+                <section class="group" id="slot-business" aria-label="Bedrijfsgegevens" style="--i:8"></section>
+                <footer class="foot" id="slot-foot" style="--i:10"></footer>
+            </div>`;
         this.el.removeAttribute("aria-busy");
         this.cache = {};
         this.render();
@@ -3029,9 +3561,10 @@ const Card = {
                 const x = clamp((event.clientX - rect.left) / rect.width, 0, 1);
                 const y = clamp((event.clientY - rect.top) / rect.height, 0, 1);
                 const calm = clamp(640 / rect.height, .3, 1);   // een lange kaart kantelt minder ver
+                const calmX = clamp(460 / rect.width, .4, 1);   // een brede kaart ook
                 tilt.classList.add("is-live");
                 proof.style.setProperty("--rx", `${((.5 - y) * 5 * calm).toFixed(2)}deg`);
-                proof.style.setProperty("--ry", `${((x - .5) * 7).toFixed(2)}deg`);
+                proof.style.setProperty("--ry", `${((x - .5) * 7 * calmX).toFixed(2)}deg`);
                 proof.style.setProperty("--mx", (x * 2 - 1).toFixed(3));
                 proof.style.setProperty("--my", (y * 2 - 1).toFixed(3));
                 this.el.style.setProperty("--gx", `${(x * 100).toFixed(1)}%`);
@@ -3042,18 +3575,6 @@ const Card = {
         proof.addEventListener("pointerleave", reset);
     }
 };
-
-/* Desktop: QR-code rechtsonder om op de telefoon verder te gaan */
-function renderHandoff() {
-    const host = $("#handoff"), url = shareUrl();
-    try {
-        if (!/^https?:/i.test(url)) throw new Error("geen webadres");
-        $("#handoff-qr").innerHTML = QR.svg(url, { level: "M" });
-        host.hidden = false;
-    } catch (error) {
-        host.hidden = true;
-    }
-}
 
 /* ==========================================================================
    13. SHEETS — het venster voor delen en voor "opslaan in contacten"
@@ -3321,6 +3842,9 @@ const COMBOS = [
     ["Grafiet", "#CBD5E1", "#64748B"]
 ];
 const sameColor = (a, b) => Color.hex(Color.parse(a)) === Color.hex(Color.parse(b));
+/* Waar een afbeelding in de config staat: profielfoto en omslag bij het profiel, de achtergrond bij het thema */
+const imageNode = (target) => (target === "background" ? state.config.theme.background : state.config.profile[target]);
+const imagePath = (target) => (target === "background" ? "theme.background" : `profile.${target}`);
 const LOCAL_NOTE = "Opslaan bewaart de kaart alleen in deze browser. Exporteer de config om hem voor iedereen te publiceren.";
 
 /* Verkleint een gekozen afbeelding in de browser tot een compacte data-URL (geen server nodig). */
@@ -3383,6 +3907,14 @@ const Field = {
                 ${hint ? `<span class="field__hint">${hint}</span>` : ""}
             </label>`;
     },
+    range(path, label, { min = 0, max = 100, step = 1, unit = "" } = {}) {
+        const value = getPath(state.config, path);
+        return `
+            <label class="field">
+                <span class="field__label">${label}: <output data-echo="${path}">${value}</output>${unit}</span>
+                <input class="range" type="range" data-path="${path}" data-parse="number" min="${min}" max="${max}" step="${step}" value="${value}">
+            </label>`;
+    },
     toggle(path, label, hint = "") {
         return `
             <label class="switch">
@@ -3414,7 +3946,7 @@ const Field = {
             </div>`;
     },
     image(target, label, shape) {
-        const node = state.config.profile[target];
+        const node = imageNode(target);
         const src = safeImg(node.base64) || safeImg(node.url);
         return `
             <div class="media">
@@ -3478,8 +4010,14 @@ const Editor = {
             url.searchParams.delete(APP.editParam);
             try { history.replaceState(null, "", url); } catch (error) { /* bijv. file://: adresbalk blijft zoals hij was */ }
         }
-        const gear = $('[data-action="open-editor"]');
-        if (gear) gear.focus({ preventScroll: true });
+        const focusGear = () => { const gear = visible('[data-action="open-editor"]'); if (gear) gear.focus({ preventScroll: true }); };
+        focusGear();
+        /* Op een smaller computerscherm wordt de kaart weer breed terwijl het paneel wegschuift.
+           Het tandwiel verhuist dan naar de regel onder de kaart: de focus gaat mee. */
+        setTimeout(() => {
+            const active = document.activeElement;
+            if (!this.isOpen && (!active || active === document.body || !active.getClientRects().length)) focusGear();
+        }, 650);
     },
 
     build() {
@@ -3621,12 +4159,12 @@ const Editor = {
                 <fieldset class="fieldset">
                     <legend>Omslagafbeelding</legend>
                     ${Field.image("cover", "Kies omslag", "cover")}
-                    ${Field.text("profile.cover.url", "Of een afbeeldings-URL", { type: "url", placeholder: "https://…", max: 2000, hint: "Geen omslag? Dan tekent de kaart inktvlakken in je merkkleuren." })}
+                    ${Field.text("profile.cover.url", "Of een afbeeldings-URL", { type: "url", placeholder: "https://…", max: 2000, hint: "Op een computer loopt de omslag over de hele breedte; kies dus een brede foto. Geen omslag? Dan tekent de kaart inktvlakken in je merkkleuren." })}
                 </fieldset>`;
         },
 
         style() {
-            const theme = state.config.theme;
+            const theme = state.config.theme, bg = theme.background;
             return `
                 ${Field.seg("theme.mode", "Standaardthema", [["dark", "Donker", "moon"], ["light", "Licht", "sun"], ["auto", "Systeem", "circle-half"]])}
                 <div class="field">
@@ -3637,6 +4175,16 @@ const Editor = {
                                 <span class="option__art option__art--${value}"><i></i><i></i><i></i></span>${label}
                             </button>`).join("")}
                     </div>
+                </div>
+                <div class="field">
+                    <span class="field__label">Indeling op een groot scherm</span>
+                    <div class="options options--2">
+                        ${[["landscape", "Liggend", "Twee kolommen, omslag bovenaan"], ["wide", "Breed", "Alles onder elkaar"]].map(([value, label, note]) => `
+                            <button type="button" class="option" data-action="set" data-path="theme.desktopLayout" data-value="${value}" aria-pressed="${theme.desktopLayout === value}">
+                                <span class="option__art option__art--${value}"><i></i><i></i><i></i></span>${label}<small>${note}</small>
+                            </button>`).join("")}
+                    </div>
+                    <span class="field__hint">De kaart is op een computer twee keer zo breed. Op een telefoon staat alles altijd onder elkaar.</span>
                 </div>
                 <div class="field">
                     <span class="field__label">Kleurcombinaties</span>
@@ -3657,7 +4205,19 @@ const Editor = {
                                 <b style="font-family:${esc(font.display)}, ${esc(FONT_FALLBACK)}">${font.label}</b><span>${font.note}</span>
                             </button>`).join("")}
                     </div>
-                </div>`;
+                </div>
+                <fieldset class="fieldset">
+                    <legend>Achtergrond</legend>
+                    <p class="field__hint">Vooral zichtbaar op een computer. Op een telefoon zie je alleen de randen.</p>
+                    ${Field.seg("theme.background.mode", "Soort achtergrond", [["ink", "Standaard"], ["color", "Kleur"], ["photo", "Foto"]])}
+                    ${bg.mode === "color" ? Field.color("theme.background.color", "Achtergrondkleur") : ""}
+                    ${bg.mode === "photo" ? `
+                        ${Field.image("background", "Kies foto", "wide")}
+                        ${Field.text("theme.background.url", "Of een afbeeldings-URL", { type: "url", placeholder: "https://… of achtergrond.jpg", max: 2000 })}
+                        ${Field.range("theme.background.dim", "Foto dimmen", { min: 0, max: 80, unit: "%" })}
+                        ${Field.range("theme.background.blur", "Foto vervagen", { min: 0, max: 24, unit: " px" })}
+                        <p class="field__hint">Een rustige foto werkt het best. Door te dimmen blijft de kaart goed leesbaar.</p>` : ""}
+                </fieldset>`;
         },
 
         contact() {
@@ -3704,11 +4264,18 @@ const Editor = {
         },
 
         links() {
-            const links = state.config.links;
+            const links = state.config.links, more = state.config.moreLinks;
             return `
                 <p class="panel__lead">Knoppen op je kaart. Sleep aan de greep om de volgorde te wijzigen; de ster geeft een knop je accentkleur.</p>
-                ${links.length ? `<ol class="list" data-list="links">${links.map((link, i) => this.linkItem(link, i)).join("")}</ol>` : '<p class="empty">Nog geen links. Voeg je eerste knop toe.</p>'}
-                <button type="button" class="btn btn--soft btn--block" data-action="list-add" data-list="links">${icon("plus")}Link toevoegen</button>`;
+                ${links.length ? `<ol class="list" data-list="links">${links.map((link, i) => this.linkItem(link, i, "links")).join("")}</ol>` : '<p class="empty">Nog geen links. Voeg je eerste knop toe.</p>'}
+                <button type="button" class="btn btn--soft btn--block" data-action="list-add" data-list="links">${icon("plus")}Link toevoegen</button>
+                <fieldset class="fieldset">
+                    <legend>Uitklapbare links</legend>
+                    <p class="field__hint">Eén knop die openklapt met extra websites, zoals tips of partners. Geen websites = de knop verdwijnt van de kaart.</p>
+                    ${Field.text("labels.moreLinks", "Titel van de knop", { max: 40 })}
+                    ${more.length ? `<ol class="list" data-list="moreLinks">${more.map((link, i) => this.linkItem(link, i, "moreLinks")).join("")}</ol>` : '<p class="empty">Nog geen websites. De knop staat niet op de kaart.</p>'}
+                    <button type="button" class="btn btn--soft btn--block" data-action="list-add" data-list="moreLinks">${icon("plus")}Website toevoegen</button>
+                </fieldset>`;
         },
 
         socials() {
@@ -3759,9 +4326,10 @@ const Editor = {
         }
     },
 
-    linkItem(link, i) {
+    linkItem(link, i, list) {
         const open = this.openItem === link.id;
         const name = link.title || "link";
+        const main = list === "links";   // de gewone knoppen hebben ook uitlichten en een popover
         return `
             <li class="item${open ? " is-open" : ""}">
                 <div class="item__bar">
@@ -3769,28 +4337,29 @@ const Editor = {
                     <button type="button" class="item__main" data-action="item-toggle" data-id="${esc(link.id)}" aria-expanded="${open}">
                         <span class="item__ico">${icon(link.icon)}</span>
                         <span class="item__text">
-                            <span class="item__title" data-echo="links.${i}.title" data-empty="Naamloze link">${esc(link.title) || "Naamloze link"}</span>
-                            <span class="item__sub" data-echo="links.${i}.url" data-empty="Nog geen adres">${esc(link.url) || "Nog geen adres"}</span>
+                            <span class="item__title" data-echo="${list}.${i}.title" data-empty="Naamloze link">${esc(link.title) || "Naamloze link"}</span>
+                            <span class="item__sub" data-echo="${list}.${i}.url" data-empty="Nog geen adres">${esc(link.url) || "Nog geen adres"}</span>
                         </span>
                         ${icon("caret-down", "item__caret")}
                     </button>
-                    <button type="button" class="item__star" data-action="link-featured" data-index="${i}" aria-pressed="${link.featured}" aria-label="Uitlichten" title="Uitlichten">${icon(link.featured ? "star-fill" : "star")}</button>
+                    ${main ? `<button type="button" class="item__star" data-action="link-featured" data-index="${i}" aria-pressed="${link.featured}" aria-label="Uitlichten" title="Uitlichten">${icon(link.featured ? "star-fill" : "star")}</button>` : ""}
                 </div>
                 ${open ? `
                     <div class="item__body">
-                        ${Field.text(`links.${i}.title`, "Titel", { max: 80 })}
-                        ${Field.text(`links.${i}.subtitle`, "Ondertitel", { max: 120, placeholder: "Optioneel" })}
-                        ${Field.text(`links.${i}.url`, "Adres (URL)", { type: "url", max: 2000, placeholder: "https://…" })}
+                        ${Field.text(`${list}.${i}.title`, "Titel", { max: 80 })}
+                        ${Field.text(`${list}.${i}.subtitle`, "Ondertitel", { max: 120, placeholder: "Optioneel" })}
+                        ${Field.text(`${list}.${i}.url`, "Adres (URL)", { type: "url", max: 2000, placeholder: "https://…" })}
+                        ${main ? Field.toggle(`links.${i}.popover`, "Eerst een venster met de link", "Met “Open website” en “Kopieer”, zoals bij e-mail.") : ""}
                         <div class="field">
                             <span class="field__label">Icoon</span>
                             <div class="iconpick" role="group" aria-label="Icoon">
-                                ${LINK_ICONS.map((key) => `<button type="button" class="iconpick__btn" data-action="icon-pick" data-index="${i}" data-icon="${key}" aria-pressed="${link.icon === key}" aria-label="${key}" title="${key}">${icon(key)}</button>`).join("")}
+                                ${LINK_ICONS.map((key) => `<button type="button" class="iconpick__btn" data-action="icon-pick" data-list="${list}" data-index="${i}" data-icon="${key}" aria-pressed="${link.icon === key}" aria-label="${key}" title="${key}">${icon(key)}</button>`).join("")}
                             </div>
                         </div>
                         <div class="item__row">
-                            <button type="button" class="btn btn--soft btn--sm" data-action="item-move" data-list="links" data-index="${i}" data-dir="-1"${i === 0 ? " disabled" : ""}>${icon("arrow-up")}Omhoog</button>
-                            <button type="button" class="btn btn--soft btn--sm" data-action="item-move" data-list="links" data-index="${i}" data-dir="1"${i === state.config.links.length - 1 ? " disabled" : ""}>${icon("arrow-down")}Omlaag</button>
-                            <button type="button" class="btn btn--soft btn--sm btn--danger" data-action="item-remove" data-list="links" data-index="${i}">${icon("trash")}Verwijder</button>
+                            <button type="button" class="btn btn--soft btn--sm" data-action="item-move" data-list="${list}" data-index="${i}" data-dir="-1"${i === 0 ? " disabled" : ""}>${icon("arrow-up")}Omhoog</button>
+                            <button type="button" class="btn btn--soft btn--sm" data-action="item-move" data-list="${list}" data-index="${i}" data-dir="1"${i === state.config[list].length - 1 ? " disabled" : ""}>${icon("arrow-down")}Omlaag</button>
+                            <button type="button" class="btn btn--soft btn--sm btn--danger" data-action="item-remove" data-list="${list}" data-index="${i}">${icon("trash")}Verwijder</button>
                         </div>
                     </div>` : ""}
             </li>`;
@@ -3805,7 +4374,6 @@ const Editor = {
         }
         Card.render();
         if (path.startsWith("profile.photo")) VCard.preparePhotoSoon();
-        if (path.startsWith("options.shareUrl")) renderHandoff();
         this.syncState();
     },
 
@@ -3816,6 +4384,7 @@ const Editor = {
         if (input.type === "checkbox") value = input.dataset.invert ? !input.checked : input.checked;
         else if (input.type === "time" && !value) return;                       // leeggemaakt tijdveld: vorige tijd blijft staan
         else if (input.dataset.parse === "list") value = value.split(",").map((part) => part.trim()).filter(Boolean);
+        else if (input.dataset.parse === "number") value = Number(value);
         else if (input.dataset.parse === "hex") {
             const valid = /^#[0-9a-f]{6}$/i.test(value.trim());
             input.classList.toggle("is-invalid", !valid);
@@ -3826,7 +4395,7 @@ const Editor = {
         setPath(state.config, path, value);
 
         /* Kleine bijwerkingen in de editor zelf, zonder het hele paneel te vervangen (de cursor blijft staan) */
-        $$(`[data-echo="${path}"]`, this.el).forEach((node) => { node.textContent = value || node.dataset.empty || ""; });
+        $$(`[data-echo="${path}"]`, this.el).forEach((node) => { node.textContent = value === "" || value == null ? node.dataset.empty || "" : String(value); });
         const colorField = input.closest("[data-color]");
         if (colorField) {
             $$(".swatch[data-value]", colorField).forEach((swatch) => swatch.setAttribute("aria-pressed", String(sameColor(swatch.dataset.value, value))));
@@ -3927,8 +4496,12 @@ const Editor = {
 
     add(listName) {
         if (listName === "links") {
-            const link = { id: uid(), title: "Nieuwe link", subtitle: "", icon: "link", url: "", featured: false };
+            const link = { id: uid(), title: "Nieuwe link", subtitle: "", icon: "link", url: "", featured: false, popover: false };
             state.config.links.push(link);
+            this.openItem = link.id;
+        } else if (listName === "moreLinks") {
+            const link = { id: uid(), title: "Nieuwe website", subtitle: "", icon: "globe", url: "" };
+            state.config.moreLinks.push(link);
             this.openItem = link.id;
         } else {
             const used = state.config.socials.map((social) => social.platform);
@@ -3937,7 +4510,7 @@ const Editor = {
         this.renderPanel();
         this.changed(listName);
         const index = state.config[listName].length - 1;
-        const field = $(listName === "links" ? `[data-path="links.${index}.title"]` : `[data-path="socials.${index}.url"]`, this.el);
+        const field = $(listName === "socials" ? `[data-path="socials.${index}.url"]` : `[data-path="${listName}.${index}.title"]`, this.el);
         if (field) { field.focus(); field.select(); }
     },
 
@@ -3954,15 +4527,18 @@ const Editor = {
         input.value = "";
         if (!file) return;
         try {
-            const photo = target === "photo";
-            const result = await compressImage(file, photo ? { maxSize: 512, maxBytes: 140000, keepAlpha: true } : { maxSize: 1200, maxBytes: 260000, keepAlpha: false });
-            const node = state.config.profile[target];
+            const photo = target === "photo", backdrop = target === "background";
+            const result = await compressImage(file, photo
+                ? { maxSize: 512, maxBytes: 140000, keepAlpha: true }
+                : backdrop ? { maxSize: 1920, maxBytes: 380000, keepAlpha: false } : { maxSize: 1760, maxBytes: 320000, keepAlpha: false });
+            const node = imageNode(target);
             node.base64 = result.dataUrl;
             node.url = "";
             if (photo) node.fit = result.transparent ? "contain" : "cover";   // logo met doorzichtige rand past, een foto vult
+            if (backdrop) node.mode = "photo";
             this.renderPanel();
-            this.changed(`profile.${target}`);
-            toast(photo ? "Afbeelding toegevoegd" : "Omslag toegevoegd");
+            this.changed(imagePath(target));
+            toast(photo ? "Afbeelding toegevoegd" : backdrop ? "Achtergrond toegevoegd" : "Omslag toegevoegd");
         } catch (error) {
             toast(error.message || "Deze afbeelding kon niet worden gelezen.", { tone: "error", duration: 4200 });
         }
@@ -3980,7 +4556,6 @@ const Editor = {
         Card.cache = {};
         Card.render();
         VCard.preparePhoto();
-        renderHandoff();
         if (this.isOpen) { this.renderPanel(); this.syncState(); }
     },
 
@@ -4061,6 +4636,16 @@ const actions = {
     "toggle-theme": (el) => Theme.toggle(el),
     "text-scale": (el) => Theme.setTextScale(Number(el.dataset.level)),
     "open-editor": () => Editor.open(),
+    "toggle-more": (el) => {
+        state.ui.moreOpen = !state.ui.moreOpen;
+        $("#slot-more").classList.toggle("is-open", state.ui.moreOpen);
+        el.setAttribute("aria-expanded", String(state.ui.moreOpen));
+        Card.cache.more = Card.slots.more(state.config, state.ui);   // zelfde truc als bij de openingstijden
+    },
+    "link-pop": (el, event) => {
+        if (QuickPop.isOpen && QuickPop.kind === `link:${el.dataset.id}` && QuickPop.pinned) { QuickPop.close(); return; }
+        QuickPop.open(el, { pinned: true, focus: event.detail === 0 });
+    },
     "toggle-hours": (el) => {
         state.ui.hoursOpen = !state.ui.hoursOpen;
         $("#slot-hours").classList.toggle("is-open", state.ui.hoursOpen);
@@ -4070,10 +4655,17 @@ const actions = {
     "copy": async (el) => {
         if (!(await copyText(el.dataset.copy))) { toast("Kopiëren lukt niet in deze browser.", { tone: "error" }); return; }
         toast(`${el.dataset.label} gekopieerd`);
+        if (el.classList.contains("is-copied")) return;
+        const original = el.innerHTML;
         el.classList.add("is-copied");
-        el.innerHTML = icon("check");
-        setTimeout(() => { if (el.isConnected) { el.classList.remove("is-copied"); el.innerHTML = icon("copy"); } }, 1600);
+        el.innerHTML = el.classList.contains("row__copy") ? icon("check") : `${icon("check")}<span>Gekopieerd</span>`;
+        setTimeout(() => { if (el.isConnected) { el.classList.remove("is-copied"); el.innerHTML = original; } }, 1600);
     },
+    "quick": (el, event) => {
+        if (QuickPop.isOpen && QuickPop.kind === el.dataset.kind && QuickPop.pinned) { QuickPop.close(); return; }
+        QuickPop.open(el, { pinned: true, focus: event.detail === 0 });   // detail 0 = met het toetsenbord
+    },
+    "quick-close": () => QuickPop.close({ restoreFocus: true }),
 
     /* sheets */
     "close-sheet": () => Sheets.close(),
@@ -4125,16 +4717,16 @@ const actions = {
         Editor.changed("links");
     },
     "icon-pick": (el) => {
-        state.config.links[Number(el.dataset.index)].icon = el.dataset.icon;
+        state.config[el.dataset.list][Number(el.dataset.index)].icon = el.dataset.icon;
         Editor.renderPanel();
-        Editor.changed("links");
+        Editor.changed(el.dataset.list);
     },
     "remove-image": (el) => {
-        const node = state.config.profile[el.dataset.target];
+        const node = imageNode(el.dataset.target);
         node.base64 = "";
         node.url = "";
         Editor.renderPanel();
-        Editor.changed(`profile.${el.dataset.target}`);
+        Editor.changed(imagePath(el.dataset.target));
     },
     "config-save": () => Editor.save(),
     "config-export": () => Editor.exportConfig(),
@@ -4158,12 +4750,14 @@ document.addEventListener("click", (event) => {
         if (run) { haptic(); run(target, event); }
         return;
     }
-    if (event.target.closest(".qa, .link[href], .social, .row__main, .chip")) haptic();
+    if (event.target.closest(".qa-pop__go")) setTimeout(() => QuickPop.close(), 400);
+    if (event.target.closest(".link[href], .social, .more__link, .qa-pop a")) haptic();
 });
 
 document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
         if (Sheets.isOpen) Sheets.close();
+        else if (QuickPop.isOpen) QuickPop.close({ restoreFocus: true });
         else if (Editor.isOpen) Editor.requestClose();
     } else if (event.key === "Tab" && Sheets.isOpen) {
         Sheets.trap(event);
@@ -4181,7 +4775,7 @@ async function init() {
     Theme.apply();
     Card.mount();
     Card.bindTilt();
-    renderHandoff();
+    QuickPop.bind();
     VCard.preparePhoto();
     if (loaded.error) toast("De opgeslagen versie kon niet worden geladen. Je ziet de standaardkaart.", { tone: "error", duration: 5200 });
 
