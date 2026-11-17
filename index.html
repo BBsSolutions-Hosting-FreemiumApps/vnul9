@@ -56,7 +56,8 @@
         if (mode === "auto") mode = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
         if (mode === "light" || mode === "dark") root.dataset.theme = mode;
         var scale = prefs.textScale;
-        if (scale == null) scale = Number(localStorage.getItem("bigText")) || 0;   /* instelling van de vorige versie van deze kaart */
+        if (scale == null && localStorage.getItem("bigText") != null) scale = Number(localStorage.getItem("bigText")) || 0;   /* instelling van de vorige versie van deze kaart */
+        if (scale == null && matchMedia("(min-width: 1000px)").matches) scale = 1;   /* computerscherm: standaard A+ */
         if (scale === 1 || scale === 2) root.dataset.text = String(scale);
     } catch (e) { /* geen opslag beschikbaar: de standaardwaarden in de HTML blijven gelden */ }
 })();
@@ -462,7 +463,7 @@ img, svg { display: block; max-width: 100%; }
     border: 1px solid var(--line);
     font-size: .9375rem;
     line-height: 1.35;
-    text-align: left;
+    text-align: center;   /* ook netjes als de regel met grotere letters over twee regels loopt */
     text-wrap: balance;
 }
 .hero__tagline .ico { font-size: 1.125em; color: rgb(var(--p-ink)); }
@@ -860,16 +861,19 @@ a.row__main { transition: background .2s; }
 
 /* Social media */
 /* Social media: in de eigen merkkleur (Instagram met zijn verloop), anderhalf keer zo groot als eerst */
-.socials { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+/* --n knoppen per rij (zet de kaart). Is de rij te smal, bijvoorbeeld met grotere letters of op een smalle
+   telefoon, dan worden de knoppen iets kleiner in plaats van dat er één los op een nieuwe regel valt. */
+.socials { --gap: 14px; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap); container-type: inline-size; }
 .social {
+    --size: min(4.3125rem, (100cqi - (var(--n, 1) - 1) * var(--gap)) / var(--n, 1));
     display: grid;
     place-items: center;
-    width: 4.3125rem;
-    height: 4.3125rem;
+    width: var(--size);
+    height: var(--size);
     border-radius: 50%;
     background: var(--brand-fill);
     color: rgb(var(--on-brand));
-    font-size: 2.0625rem;
+    font-size: calc(var(--size) * .48);
     box-shadow: 0 12px 24px -12px rgb(var(--brand) / .85), inset 0 1px 0 rgb(255 255 255 / .35);
     transition: transform .4s var(--spring), box-shadow .3s;
 }
@@ -1460,6 +1464,8 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
 .item.is-open .item__caret { transform: rotate(180deg); }
 .item__star, .item__del { display: grid; place-items: center; flex: none; width: 42px; height: 44px; border-radius: 12px; font-size: 1.1875rem; color: rgb(var(--faint)); transition: color .2s, transform .35s var(--spring); }
 .item__star[aria-pressed="true"] { color: rgb(var(--p-ink)); transform: scale(1.12); }
+.item__eye[aria-pressed="true"] { transform: none; }
+.item.is-off .item__main { opacity: .5; }
 .item__del:hover { color: rgb(var(--bad-ink)); }
 .item__body { display: grid; gap: 12px; padding: 4px 12px 14px; animation: panel-in .3s var(--ease) both; }
 .item__row { display: flex; gap: 6px; }
@@ -1579,8 +1585,8 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
 @media (min-width: 1000px) {
     .proof { max-width: 880px; }
     /* Minimale marges; op een hoger scherm centreert de kaart zichzelf. Boven is ruimte voor de snijtekens.
-       Zo past de liggende kaart mét de regel eronder op een laptopscherm van 1440 × 900. */
-    .stage { padding-top: 36px; padding-bottom: 20px; }
+       Zo past de liggende kaart (met A+) mét de regel eronder op een laptopscherm van 1440 × 900. */
+    .stage { padding-top: 34px; padding-bottom: 14px; }
 }
 
 /* QR-vak in de kaart: om op de telefoon verder te gaan. Alleen op een groot scherm met muis. */
@@ -1596,13 +1602,14 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
 }
 .scan__qr { flex: none; width: 84px; height: 84px; overflow: hidden; border-radius: 10px; background: #fff; }   /* kleiner scant een telefoon minder betrouwbaar */
 .scan__qr svg { width: 100%; height: 100%; }
-.scan__text { display: grid; gap: 2px; font-size: .875rem; line-height: 1.35; color: rgb(var(--muted)); }
+.scan__text { display: grid; gap: 2px; font-size: .875rem; line-height: 1.35; color: rgb(var(--muted)); text-wrap: balance; }
 .scan__text strong { font: 700 1rem/1.2 var(--font-display); color: rgb(var(--fg)); }
 @media (hover: hover) { .scan:hover { background: var(--tile-hover); border-color: var(--line-strong); transform: translateY(-2px); } }
 
 /* Regel onder de kaart (groot scherm): licht/donker links, delen en lettergrootte rechts */
 .toolbar { display: none; }
 .toolbar__group { display: flex; align-items: center; gap: 8px; }
+.toolbar__group--end { justify-content: flex-end; }
 .toolbar :is(.icon-btn, .btn--ghost, .textsize) {
     background: var(--card);
     -webkit-backdrop-filter: blur(18px) saturate(160%);
@@ -1624,22 +1631,24 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
     }
 
     /* Op een groot scherm staan licht/donker, delen en lettergrootte onder de kaart, niet erin */
-    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 32px; }   /* onder de snijtekens */
+    /* links licht/donker, precies in het midden de lettergrootte, rechts delen; onder de snijtekens */
+    .toolbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin-top: 30px; }
     .card .hero__tools, .card .foot { display: none; }
 
     /* A. Liggend: omslag over de hele breedte; links wie je bent, rechts hoe je contact opneemt */
     html[data-desktop="landscape"] .card {
-        --cover-h: 184px;
+        --cover-h: 172px;
         flex-direction: row;
         align-items: stretch;
         gap: 0;
         padding-bottom: 0;
     }
     html[data-desktop="landscape"] .card__col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-    html[data-desktop="landscape"] .card__col--a { flex: 0 0 44%; padding-bottom: 24px; }
+    html[data-desktop="landscape"] .card__col--a { flex: 0 0 44%; padding-bottom: 20px; }
+    html[data-desktop="landscape"] .hero__tagline { margin-top: 10px; }
     html[data-desktop="landscape"] .card__col--b {
         flex: 1;
-        padding: calc(var(--cover-h) + 24px) 0 24px;
+        padding: var(--b-top, calc(var(--cover-h) + 24px)) 0 20px;   /* --b-top: zo staat de bovenste regel naast de naam (Align) */
         /* scheidingslijn tussen de kolommen, pas onder de omslag */
         background: linear-gradient(var(--line), var(--line)) 0 calc(var(--cover-h) + 24px) / 1px calc(100% - var(--cover-h) - 48px) no-repeat;
     }
@@ -1649,13 +1658,14 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
     html[data-desktop="landscape"] .cover--image img { -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
     html[data-desktop="landscape"] .avatar { width: 120px; height: 120px; margin-top: calc(var(--cover-h) - 64px); }
     html[data-desktop="landscape"]:not([data-card-style="bento"]) .ink--p { width: 280px; height: 280px; left: -50px; top: -130px; }
-    html[data-desktop="landscape"]:not([data-card-style="bento"]) .ink--s { width: 160px; height: 160px; left: 26%; top: 18px; }
+    html[data-desktop="landscape"]:not([data-card-style="bento"]) .ink--s { width: 160px; height: 160px; left: 26%; top: 6px; }
     html[data-desktop="landscape"]:not([data-card-style="bento"]) .ink--t { width: 250px; height: 250px; right: 80px; top: -120px; }
     html[data-desktop="landscape"]:not([data-card-style="bento"]) .cover__raster { right: 260px; top: 110px; width: 170px; height: 64px; }
     /* Links: QR-vak onder de opslaan-knop, social media onderaan.
        Rechts: contactknoppen onderaan, op één lijn met de social media. */
     html[data-desktop="landscape"] .scan { order: 1; }
-    html[data-desktop="landscape"] .socials { order: 2; margin-top: auto; min-height: 5.625rem; align-items: center; }
+    /* even hoog als de rij contactknoppen (31 px rand, opvulling en tussenruimte + icoon en label in rem), dus bij elke lettergrootte op één lijn */
+    html[data-desktop="landscape"] .socials { order: 2; margin-top: auto; min-height: calc(31px + 3.675rem); align-items: center; }
     html[data-desktop="landscape"] .quick-wrap { order: 3; margin-top: auto; }
     /* Die contactknoppen staan nu onderaan: hun popover opent omhoog */
     html[data-desktop="landscape"] #qa-pop { top: auto; bottom: calc(100% + 12px); transform-origin: var(--ax, 50%) calc(100% + 12px); }
@@ -1954,34 +1964,39 @@ const DEFAULT_CONFIG = {
     // ── 5b. UITKLAPBARE LINKS ──────────────────────────────────────────────
     // Eén knop ("labels.moreLinks") die openklapt met extra websites: tips, partners,
     // eigen pagina's. Leeg laten ([]) = de knop verdwijnt van de kaart.
+    // "active": false = de website staat klaar in de editor, maar niet op de kaart.
     "moreLinks": [
         {
             "id": "wetransfer",
             "title": "Ontwerp aanleveren",
             "subtitle": "Grote bestanden sturen via WeTransfer",
             "icon": "paper-plane-tilt",
-            "url": "https://wetransfer.com"
+            "url": "https://wetransfer.com",
+            "active": true
         },
         {
             "id": "canva",
             "title": "Zelf een ontwerp maken",
             "subtitle": "Gratis aan de slag met Canva",
             "icon": "palette",
-            "url": "https://www.canva.com"
+            "url": "https://www.canva.com",
+            "active": true
         },
         {
             "id": "pantone",
             "title": "Kleuren kiezen",
             "subtitle": "Pantone-kleuren opzoeken",
             "icon": "swatches",
-            "url": "https://www.pantone.com"
+            "url": "https://www.pantone.com",
+            "active": false
         },
         {
             "id": "kvk",
             "title": "Bedrijfsgegevens",
             "subtitle": "Inschrijving controleren bij de KvK",
             "icon": "buildings",
-            "url": "https://www.kvk.nl"
+            "url": "https://www.kvk.nl",
+            "active": false
         }
     ],
 
@@ -1989,7 +2004,9 @@ const DEFAULT_CONFIG = {
     // "platform" is een sleutel uit SOCIALS (linkedin, instagram, facebook, x, tiktok, youtube, github, …).
     "socials": [
         { "platform": "instagram", "url": "https://www.instagram.com/funbedrukkingen/" },
-        { "platform": "facebook", "url": "https://www.facebook.com/profile.php?id=61571652566299" }
+        { "platform": "facebook", "url": "https://www.facebook.com/profile.php?id=61571652566299" },
+        { "platform": "telegram", "url": "https://t.me/+31685421725" },   // chat via het telefoonnummer
+        { "platform": "linkedin", "url": "https://www.linkedin.com/search/results/all/?keywords=Funbedrukkingen" }   // vervang door de link naar je eigen profiel of bedrijfspagina
     ],
 
     // ── 7. BEDRIJFSGEGEVENS ────────────────────────────────────────────────
@@ -2276,6 +2293,8 @@ const ICONS = {
     "sliders-horizontal": "M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z",
     "squares-four": "M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48Z",
     "arrow-square-out": "M224,104a8,8,0,0,1-16,0V59.32l-66.33,66.34a8,8,0,0,1-11.32-11.32L196.68,48H152a8,8,0,0,1,0-16h64a8,8,0,0,1,8,8Zm-40,24a8,8,0,0,0-8,8v72H48V80h72a8,8,0,0,0,0-16H48A16,16,0,0,0,32,80V208a16,16,0,0,0,16,16H176a16,16,0,0,0,16-16V136A8,8,0,0,0,184,128Z",
+    "eye": "M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z",
+    "eye-slash": "M53.92,34.62A8,8,0,1,0,42.08,45.38L61.32,66.55C25,88.84,9.38,123.2,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208a127.11,127.11,0,0,0,52.07-10.83l22,24.21a8,8,0,1,0,11.84-10.76Zm47.33,75.84,41.67,45.85a32,32,0,0,1-41.67-45.85ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.16,133.16,0,0,1,25,128c4.69-8.79,19.66-33.39,47.35-49.38l18,19.75a48,48,0,0,0,63.66,70l14.73,16.2A112,112,0,0,1,128,192Zm6-95.43a8,8,0,0,1,3-15.72,48.16,48.16,0,0,1,38.77,42.64,8,8,0,0,1-7.22,8.71,6.39,6.39,0,0,1-.75,0,8,8,0,0,1-8-7.26A32.09,32.09,0,0,0,134,96.57Zm113.28,34.69c-.42.94-10.55,23.37-33.36,43.8a8,8,0,1,1-10.67-11.92A132.77,132.77,0,0,0,231.05,128a133.15,133.15,0,0,0-23.12-30.77C185.67,75.19,158.78,64,128,64a118.37,118.37,0,0,0-19.36,1.57A8,8,0,1,1,106,49.79,134,134,0,0,1,128,48c34.88,0,66.57,13.26,91.66,38.35,18.83,18.83,27.3,37.62,27.65,38.41A8,8,0,0,1,247.31,131.26Z",
     "x": "M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z",
     "check": "M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z",
     "caret-down": "M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z",
@@ -2286,6 +2305,7 @@ const ICONS = {
     "arrow-down": "M208.49,152.49l-72,72a12,12,0,0,1-17,0l-72-72a12,12,0,0,1,17-17L116,187V40a12,12,0,0,1,24,0V187l51.51-51.52a12,12,0,0,1,17,17Z",
     "star-fill": "M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z",
     "check-circle-fill": "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z",
+    "telegram-logo-fill": "M228.88,26.19a9,9,0,0,0-9.16-1.57L17.06,103.93a14.22,14.22,0,0,0,2.43,27.21L72,141.45V200a15.92,15.92,0,0,0,10,14.83,15.91,15.91,0,0,0,17.51-3.73l25.32-26.26L165,220a15.88,15.88,0,0,0,10.51,4,16.3,16.3,0,0,0,5-.79,15.85,15.85,0,0,0,10.67-11.63L231.77,35A9,9,0,0,0,228.88,26.19ZM175.53,208,92.85,135.5l119-85.29Z",
     "file-text": "M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Zm-32-80a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,136Zm0,32a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,168Z",
     "calendar-check": "M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Zm-38.34-85.66a8,8,0,0,1,0,11.32l-48,48a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L116,164.69l42.34-42.35A8,8,0,0,1,169.66,122.34Z",
     "shopping-cart": "M230.14,58.87A8,8,0,0,0,224,56H62.68L56.6,22.57A8,8,0,0,0,48.73,16H24a8,8,0,0,0,0,16h18L67.56,172.29a24,24,0,0,0,5.33,11.27,28,28,0,1,0,44.4,8.44h45.42A27.75,27.75,0,0,0,160,204a28,28,0,1,0,28-28H91.17a8,8,0,0,1-7.87-6.57L80.13,152h116a24,24,0,0,0,23.61-19.71l12.16-66.86A8,8,0,0,0,230.14,58.87ZM104,204a12,12,0,1,1-12-12A12,12,0,0,1,104,204Zm96,0a12,12,0,1,1-12-12A12,12,0,0,1,200,204Zm4-74.57A8,8,0,0,1,196.1,136H77.22L65.59,72H214.41Z",
@@ -2329,7 +2349,7 @@ const ICONS = {
     "lightbulb": "M176,232a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,232Zm40-128a87.55,87.55,0,0,1-33.64,69.21A16.24,16.24,0,0,0,176,186v6a16,16,0,0,1-16,16H96a16,16,0,0,1-16-16v-6a16,16,0,0,0-6.23-12.66A87.59,87.59,0,0,1,40,104.49C39.74,56.83,78.26,17.14,125.88,16A88,88,0,0,1,216,104Zm-16,0a72,72,0,0,0-73.74-72c-39,.92-70.47,33.39-70.26,72.39a71.65,71.65,0,0,0,27.64,56.3A32,32,0,0,1,96,186v6h64v-6a32.15,32.15,0,0,1,12.47-25.35A71.65,71.65,0,0,0,200,104Zm-16.11-9.34a57.6,57.6,0,0,0-46.56-46.55,8,8,0,0,0-2.66,15.78c16.57,2.79,30.63,16.85,33.44,33.45A8,8,0,0,0,176,104a9,9,0,0,0,1.35-.11A8,8,0,0,0,183.89,94.66Z",
     "bank": "M24,104H48v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16H208V104h24a8,8,0,0,0,4.19-14.81l-104-64a8,8,0,0,0-8.38,0l-104,64A8,8,0,0,0,24,104Zm40,0H96v64H64Zm80,0v64H112V104Zm48,64H160V104h32ZM128,41.39,203.74,88H52.26ZM248,208a8,8,0,0,1-8,8H16a8,8,0,0,1,0-16H240A8,8,0,0,1,248,208Z",
     "newspaper-clipping": "M216,40H40A16,16,0,0,0,24,56V216a8,8,0,0,0,11.58,7.15L64,208.94l28.42,14.21a8,8,0,0,0,7.16,0L128,208.94l28.42,14.21a8,8,0,0,0,7.16,0L192,208.94l28.42,14.21A8,8,0,0,0,232,216V56A16,16,0,0,0,216,40Zm0,163.06-20.42-10.22a8,8,0,0,0-7.16,0L160,207.06l-28.42-14.22a8,8,0,0,0-7.16,0L96,207.06,67.58,192.84a8,8,0,0,0-7.16,0L40,203.06V56H216ZM136,112a8,8,0,0,1,8-8h48a8,8,0,0,1,0,16H144A8,8,0,0,1,136,112Zm0,32a8,8,0,0,1,8-8h48a8,8,0,0,1,0,16H144A8,8,0,0,1,136,144ZM64,168h48a8,8,0,0,0,8-8V96a8,8,0,0,0-8-8H64a8,8,0,0,0-8,8v64A8,8,0,0,0,64,168Zm8-64h32v48H72Z",
-    "linkedin-logo": "M216,24H40A16,16,0,0,0,24,40V216a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V40A16,16,0,0,0,216,24Zm0,192H40V40H216V216ZM96,112v64a8,8,0,0,1-16,0V112a8,8,0,0,1,16,0Zm88,28v36a8,8,0,0,1-16,0V140a20,20,0,0,0-40,0v36a8,8,0,0,1-16,0V112a8,8,0,0,1,15.79-1.78A36,36,0,0,1,184,140ZM100,84A12,12,0,1,1,88,72,12,12,0,0,1,100,84Z",
+    "linkedin-in": "M49 108H85V204H49ZM67 53A21 21 0 1 1 67 95A21 21 0 1 1 67 53ZM105 108H138V123C143 114 155 105 175 105C197 105 209 120 209 148V204H175V155C175 141 170 133 158 133C146 133 139 142 139 156V204H105Z",
     "instagram-logo": "M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160ZM176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24Zm40,152a40,40,0,0,1-40,40H80a40,40,0,0,1-40-40V80A40,40,0,0,1,80,40h96a40,40,0,0,1,40,40ZM192,76a12,12,0,1,1-12-12A12,12,0,0,1,192,76Z",
     "facebook-f": "M104 228V142H78V108H104V86C104 56 122 38 154 38C164 38 172 39 178 40V72H160C150 72 146 77 146 88V108H176L171 142H146V228Z",
     "x-logo": "M214.75,211.71l-62.6-98.38,61.77-67.95a8,8,0,0,0-11.84-10.76L143.24,99.34,102.75,35.71A8,8,0,0,0,96,32H48a8,8,0,0,0-6.75,12.3l62.6,98.37-61.77,68a8,8,0,1,0,11.84,10.76l58.84-64.72,40.49,63.63A8,8,0,0,0,160,224h48a8,8,0,0,0,6.75-12.29ZM164.39,208,62.57,48h29L193.43,208Z",
@@ -2339,7 +2359,6 @@ const ICONS = {
     "threads-logo": "M186.42,123.65a63.81,63.81,0,0,0-11.13-6.72c-4-29.89-24-39.31-33.1-42.07-19.78-6-42.51,1.19-52.85,16.7a8,8,0,0,0,13.32,8.88c6.37-9.56,22-14.16,34.89-10.27,9.95,3,16.82,10.3,20.15,21a81.05,81.05,0,0,0-15.29-1.43c-13.92,0-26.95,3.59-36.67,10.1C94.3,127.57,88,139,88,152c0,20.58,15.86,35.52,37.71,35.52a48,48,0,0,0,34.35-14.81c6.44-6.7,14-18.36,15.61-37.1.38.26.74.53,1.1.8C186.88,144.05,192,154.68,192,168c0,19.36-20.34,48-64,48-26.73,0-45.48-8.65-57.34-26.44C60.93,175,56,154.26,56,128s4.93-47,14.66-61.56C82.52,48.65,101.27,40,128,40c32.93,0,54,13.25,64.53,40.52a8,8,0,1,0,14.93-5.75C194.68,41.56,167.2,24,128,24,96,24,72.19,35.29,57.34,57.56,45.83,74.83,40,98.52,40,128s5.83,53.17,17.34,70.44C72.19,220.71,96,232,128,232c30.07,0,48.9-11.48,59.4-21.1C200.3,199.08,208,183,208,168,208,149.66,200.54,134.32,186.42,123.65Zm-37.89,38a31.94,31.94,0,0,1-22.82,9.9c-10.81,0-21.71-6-21.71-19.52,0-12.63,12-26.21,38.41-26.21A63.88,63.88,0,0,1,160,128.24C160,142.32,156,153.86,148.53,161.62Z",
     "pinterest-logo": "M224,112c0,22.57-7.9,43.2-22.23,58.11C188.39,184,170.25,192,152,192c-17.88,0-29.82-5.86-37.43-12l-10.78,45.82A8,8,0,0,1,96,232a8.24,8.24,0,0,1-1.84-.21,8,8,0,0,1-6-9.62l32-136a8,8,0,0,1,15.58,3.66l-16.9,71.8C122,166,131.3,176,152,176c27.53,0,56-23.94,56-64A72,72,0,1,0,73.63,148a8,8,0,0,1-13.85,8A88,88,0,1,1,224,112Z",
     "snapchat-logo": "M247.83,182.28a8,8,0,0,0-5.13-5.9c-.39-.14-28.95-10.88-43-49.23l19.3-7.72A8,8,0,1,0,213,104.57l-17.82,7.13A149,149,0,0,1,192,80,64,64,0,0,0,64,80a151.24,151.24,0,0,1-3.18,31.75L43,104.57A8,8,0,1,0,37,119.43l19.37,7.75a94,94,0,0,1-17.74,30.2c-12.52,14.14-25.27,19-25.36,19a8,8,0,0,0-2.77,13.36c7.1,6.67,17.67,7.71,27.88,8.72,6.31.62,12.83,1.27,16.39,3.23,3.37,1.86,6.85,6.62,10.21,11.22,5.4,7.41,11.53,15.8,21.24,18.28,9.07,2.33,18.35-.83,26.54-3.62,5.55-1.89,10.8-3.68,15.21-3.68s9.66,1.79,15.21,3.68c6.2,2.11,13,4.43,19.9,4.43a26.35,26.35,0,0,0,6.64-.81h0c9.7-2.48,15.83-10.87,21.23-18.28,3.36-4.6,6.84-9.36,10.21-11.22,3.56-2,10.08-2.61,16.39-3.23,10.21-1,20.78-2.05,27.88-8.72A8,8,0,0,0,247.83,182.28Zm-31.82.26c-7.91.78-16.08,1.59-22.53,5.13s-11,9.79-15.41,15.81c-4,5.48-8.15,11.16-12.28,12.21-4.46,1.15-10.76-1-17.42-3.27s-13.31-4.53-20.37-4.53-13.83,2.3-20.37,4.53-13,4.42-17.42,3.27c-4.13-1.05-8.27-6.73-12.28-12.21-4.39-6-8.93-12.24-15.41-15.81S47.9,183.32,40,182.54c-1.55-.15-3.15-.31-4.74-.49a97.34,97.34,0,0,0,14.69-13.29c8.37-9.27,17.72-23.23,23.74-43.13l.06-.13a8.63,8.63,0,0,0,.46-1.61A158.47,158.47,0,0,0,80,80a48,48,0,0,1,96,0,158.42,158.42,0,0,0,5.8,43.92,8.63,8.63,0,0,0,.46,1.61l.06.13c6,19.9,15.37,33.86,23.74,43.13a97.34,97.34,0,0,0,14.69,13.29C219.16,182.23,217.57,182.39,216,182.54Z",
-    "telegram-logo": "M228.88,26.19a9,9,0,0,0-9.16-1.57L17.06,103.93a14.22,14.22,0,0,0,2.43,27.21L72,141.45V200a15.92,15.92,0,0,0,10,14.83,15.91,15.91,0,0,0,17.51-3.73l25.32-26.26L165,220a15.88,15.88,0,0,0,10.51,4,16.3,16.3,0,0,0,5-.79,15.85,15.85,0,0,0,10.67-11.63L231.77,35A9,9,0,0,0,228.88,26.19Zm-61.14,36L78.15,126.35l-49.6-9.73ZM88,200V152.52l24.79,21.74Zm87.53,8L92.85,135.5l119-85.29Z",
     "messenger-logo": "M181.66,106.34a8,8,0,0,1,0,11.32l-32,32a8,8,0,0,1-11.32,0L112,123.31,85.66,149.66a8,8,0,0,1-11.32-11.32l32-32a8,8,0,0,1,11.32,0L144,132.69l26.34-26.35A8,8,0,0,1,181.66,106.34ZM232,128A104,104,0,0,1,79.12,219.82L45.07,231.17a16,16,0,0,1-20.24-20.24l11.35-34.05A104,104,0,1,1,232,128Zm-16,0A88,88,0,1,0,51.81,172.06a8,8,0,0,1,.66,6.54L40,216,77.4,203.52a8,8,0,0,1,6.54.67A88,88,0,0,0,216,128Z",
     "discord-logo": "M104,140a12,12,0,1,1-12-12A12,12,0,0,1,104,140Zm60-12a12,12,0,1,0,12,12A12,12,0,0,0,164,128Zm74.45,64.9-67,29.71a16.17,16.17,0,0,1-21.71-9.1l-8.11-22q-6.72.45-13.63.46t-13.63-.46l-8.11,22a16.18,16.18,0,0,1-21.71,9.1l-67-29.71a15.93,15.93,0,0,1-9.06-18.51L38,58A16.07,16.07,0,0,1,51,46.14l36.06-5.93a16.22,16.22,0,0,1,18.26,11.88l3.26,12.84Q118.11,64,128,64t19.4.93l3.26-12.84a16.21,16.21,0,0,1,18.26-11.88L205,46.14A16.07,16.07,0,0,1,218,58l29.53,116.38A15.93,15.93,0,0,1,238.45,192.9ZM232,178.28,202.47,62s0,0-.08,0L166.33,56a.17.17,0,0,0-.17,0l-2.83,11.14c5,.94,10,2.06,14.83,3.42A8,8,0,0,1,176,86.31a8.09,8.09,0,0,1-2.16-.3A172.25,172.25,0,0,0,128,80a172.25,172.25,0,0,0-45.84,6,8,8,0,1,1-4.32-15.4c4.82-1.36,9.78-2.48,14.82-3.42L89.83,56s0,0-.12,0h0L53.61,61.93a.17.17,0,0,0-.09,0L24,178.33,91,208a.23.23,0,0,0,.22,0L98,189.72a173.2,173.2,0,0,1-20.14-4.32A8,8,0,0,1,82.16,170,171.85,171.85,0,0,0,128,176a171.85,171.85,0,0,0,45.84-6,8,8,0,0,1,4.32,15.41A173.2,173.2,0,0,1,158,189.72L164.75,208a.22.22,0,0,0,.21,0Z",
     "twitch-logo": "M208,32H48A16,16,0,0,0,32,48V192a16,16,0,0,0,16,16H64v32a8,8,0,0,0,13.12,6.15L122.9,208h42.2a16,16,0,0,0,10.25-3.71l42.89-35.75A15.93,15.93,0,0,0,224,156.25V48A16,16,0,0,0,208,32Zm0,124.25L165.1,192H120a8,8,0,0,0-5.12,1.85L80,222.92V200a8,8,0,0,0-8-8H48V48H208ZM160,136V88a8,8,0,0,1,16,0v48a8,8,0,0,1-16,0Zm-48,0V88a8,8,0,0,1,16,0v48a8,8,0,0,1-16,0Z",
@@ -2369,7 +2388,7 @@ const LINK_ICONS = [
 
 /* Social media: label, icoon en merkkleur (voor de hover) */
 const SOCIALS = {
-    linkedin: { label: "LinkedIn", icon: "linkedin-logo", color: "#0A66C2" },
+    linkedin: { label: "LinkedIn", icon: "linkedin-in", color: "#0A66C2" },
     instagram: { label: "Instagram", icon: "instagram-logo", color: "#E4405F", gradient: "radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%)" },
     facebook: { label: "Facebook", icon: "facebook-f", color: "#1877F2" },
     x: { label: "X", icon: "x-logo", color: "#000000" },
@@ -2379,7 +2398,7 @@ const SOCIALS = {
     threads: { label: "Threads", icon: "threads-logo", color: "#000000" },
     pinterest: { label: "Pinterest", icon: "pinterest-logo", color: "#BD081C" },
     snapchat: { label: "Snapchat", icon: "snapchat-logo", color: "#FFFC00" },
-    telegram: { label: "Telegram", icon: "telegram-logo", color: "#26A5E4" },
+    telegram: { label: "Telegram", icon: "telegram-logo-fill", color: "#26A5E4" },
     messenger: { label: "Messenger", icon: "messenger-logo", color: "#0084FF" },
     discord: { label: "Discord", icon: "discord-logo", color: "#5865F2" },
     twitch: { label: "Twitch", icon: "twitch-logo", color: "#9146FF" },
@@ -2410,13 +2429,20 @@ const state = {
 const Prefs = {
     key: `${APP.storagePrefix}:prefs`,
     load() {
+        let stored = {}, legacy = null;
         try {
-            const stored = JSON.parse(localStorage.getItem(this.key) || "null") || {};
-            state.ui.mode = stored.mode === "dark" || stored.mode === "light" ? stored.mode : null;
-            let scale = stored.textScale;
-            if (scale == null) scale = Number(localStorage.getItem("bigText")) || 0;   // instelling van de vorige versie van deze kaart
-            state.ui.textScale = [0, 1, 2].includes(scale) ? scale : 0;
+            stored = JSON.parse(localStorage.getItem(this.key) || "null") || {};
+            legacy = localStorage.getItem("bigText");   // instelling van de vorige versie van deze kaart
         } catch (error) { /* opslag geblokkeerd: standaardwaarden */ }
+        state.ui.mode = stored.mode === "dark" || stored.mode === "light" ? stored.mode : null;
+        let scale = stored.textScale;
+        if (scale == null && legacy != null) scale = Number(legacy) || 0;
+        if (scale == null) scale = this.defaultScale();
+        state.ui.textScale = [0, 1, 2].includes(scale) ? scale : 0;
+    },
+    /* Zonder eigen keuze: op een computerscherm iets grotere letters (A+), op een telefoon normaal (A) */
+    defaultScale() {
+        return matchMedia("(min-width: 1000px)").matches ? 1 : 0;
     },
     save() {
         try {
@@ -2527,7 +2553,8 @@ function normalizeConfig(raw) {
             title: str(link.title, 80),
             subtitle: str(link.subtitle, 120),
             icon: pick(link.icon, Object.keys(ICONS), "link"),
-            url: str(link.url, 2000)
+            url: str(link.url, 2000),
+            active: bool(link.active, true)
         })),
         socials: list(src.socials).filter(isObj).slice(0, 16).map((social) => ({
             platform: pick(social.platform, Object.keys(SOCIALS), "website"),
@@ -3274,6 +3301,57 @@ const Controls = {
     }
 };
 
+/* Openingstijden en Handige links klappen open en dicht; er staat er hooguit één open */
+const Fold = {
+    keys: { hours: "hoursOpen", more: "moreOpen" },
+    set(kind, open) {
+        state.ui[this.keys[kind]] = open;
+        const slot = $(`#slot-${kind}`);
+        if (slot) {
+            slot.classList.toggle("is-open", open);
+            const head = $(`[data-action="toggle-${kind}"]`, slot);
+            if (head) head.setAttribute("aria-expanded", String(open));
+        }
+        Card.cache[kind] = Card.slots[kind](state.config, state.ui);   // de HTML klopt al: niet opnieuw tekenen, anders breekt de animatie af
+    },
+    toggle(kind) {
+        const open = !state.ui[this.keys[kind]];
+        if (open) Object.keys(this.keys).filter((other) => other !== kind && state.ui[this.keys[other]]).forEach((other) => this.set(other, false));
+        this.set(kind, open);
+    }
+};
+
+/* Liggend: de bovenste regel rechts (meestal "Nu open") op dezelfde hoogte als de naam links.
+   Gemeten in de opmaak (offsetTop), zodat kantelen en de opkomst-animatie niet meetellen. */
+const Align = {
+    frame: 0,
+    run() {
+        cancelAnimationFrame(this.frame);
+        this.frame = requestAnimationFrame(() => this.apply());
+    },
+    top(node, root) {
+        let y = 0;
+        while (node && node !== root) { y += node.offsetTop; node = node.offsetParent; }
+        return node === root ? y : null;
+    },
+    apply() {
+        const card = $("#card"), colA = $(".card__col--a"), colB = $(".card__col--b"), name = $("#slot-identity h1");
+        if (!card || !colA || !colB) return;
+        const columns = colA.getClientRects().length > 0;   // op een telefoon en in de brede indeling zijn de kolommen onzichtbaar
+        if (!columns || !name || document.documentElement.dataset.cardStyle === "bento") { card.style.removeProperty("--b-top"); return; }
+        const first = Array.from(colB.children)
+            .filter((node) => node.getClientRects().length)
+            .sort((a, b) => this.top(a, card) - this.top(b, card))[0];
+        const head = first && (first.firstElementChild || first);   // de kop, niet het hele (misschien opengeklapte) vak
+        const nameTop = this.top(name, card), headTop = head ? this.top(head, card) : null;
+        if (nameTop == null || headTop == null) return;
+        const delta = (nameTop + name.offsetHeight / 2) - (headTop + head.offsetHeight / 2);
+        if (Math.abs(delta) < .5) return;
+        const current = parseFloat(getComputedStyle(colB).paddingTop) || 0;
+        card.style.setProperty("--b-top", `${Math.max(24, Math.round(current + delta))}px`);
+    }
+};
+
 const Card = {
     el: null,
     cache: {},
@@ -3379,7 +3457,7 @@ const Card = {
 
         /* Eén knop die openklapt met extra websites (tips, partners). Leeg = niets tonen. */
         more(config, ui) {
-            const items = config.moreLinks.filter((link) => safeUrl(link.url));
+            const items = config.moreLinks.filter((link) => link.active !== false && safeUrl(link.url));
             if (!items.length) return "";
             const rows = items.map((link) => {
                 const href = safeUrl(link.url);
@@ -3451,11 +3529,12 @@ const Card = {
             return `${Controls.textSize(config, ui)}<div class="foot__right">${Controls.share()}${Controls.edit(config)}</div>`;
         },
 
-        /* Groot scherm: regel onder de kaart. Links licht/donker (en het tandwiel), rechts delen en lettergrootte. */
+        /* Groot scherm: regel onder de kaart. Links licht/donker (en het tandwiel), in het midden de lettergrootte, rechts delen. */
         toolbar(config, ui) {
             return `
                 <div class="toolbar__group">${Controls.theme()}${Controls.edit(config)}</div>
-                <div class="toolbar__group">${Controls.share()}${Controls.textSize(config, ui)}</div>`;
+                <div class="toolbar__group toolbar__group--mid">${Controls.textSize(config, ui)}</div>
+                <div class="toolbar__group toolbar__group--end">${Controls.share()}</div>`;
         }
     },
 
@@ -3484,7 +3563,12 @@ const Card = {
         },
         hours(node) { node.classList.toggle("is-open", state.ui.hoursOpen); },
         links() { if (QuickPop.isOpen && QuickPop.kind.startsWith("link:")) QuickPop.close(); },
-        more(node) { node.classList.toggle("is-open", state.ui.moreOpen); }
+        more(node) { node.classList.toggle("is-open", state.ui.moreOpen); },
+        socials(node) {
+            /* knoppen per rij: tot vijf op één rij, bij meer twee nette rijen */
+            const count = node.children.length;
+            node.style.setProperty("--n", String(count <= 5 ? Math.max(count, 1) : Math.ceil(count / 2)));
+        }
     },
 
     mount() {
@@ -3517,6 +3601,9 @@ const Card = {
         this.el.removeAttribute("aria-busy");
         this.cache = {};
         this.render();
+        /* De naam en "Nu open" blijven op één hoogte als de kaart van maat verandert (lettergrootte, venster, lettertype) */
+        if ("ResizeObserver" in window) new ResizeObserver(() => Align.run()).observe(this.el);
+        if (document.fonts) document.fonts.ready.then(() => Align.run());
         this.el.classList.add("is-entering");
         setTimeout(() => this.el.classList.remove("is-entering"), 2000);
     },
@@ -3539,6 +3626,7 @@ const Card = {
         this.el.setAttribute("aria-label", `Digitale visitekaart van ${name}`);
         const description = $('meta[name="description"]');
         if (description) description.setAttribute("content", [title, config.profile.tagline].filter(Boolean).join(". "));
+        Align.run();
     },
 
     /* Kantelen met de muis: de kaart draait een paar graden mee, de inktschijven verschuiven en een glans volgt de aanwijzer. */
@@ -4271,7 +4359,7 @@ const Editor = {
                 <button type="button" class="btn btn--soft btn--block" data-action="list-add" data-list="links">${icon("plus")}Link toevoegen</button>
                 <fieldset class="fieldset">
                     <legend>Uitklapbare links</legend>
-                    <p class="field__hint">Eén knop die openklapt met extra websites, zoals tips of partners. Geen websites = de knop verdwijnt van de kaart.</p>
+                    <p class="field__hint">Eén knop die openklapt met extra websites, zoals tips of partners. Met het oogje kies je welke websites op de kaart staan; de rest staat klaar. Geen websites = de knop verdwijnt van de kaart.</p>
                     ${Field.text("labels.moreLinks", "Titel van de knop", { max: 40 })}
                     ${more.length ? `<ol class="list" data-list="moreLinks">${more.map((link, i) => this.linkItem(link, i, "moreLinks")).join("")}</ol>` : '<p class="empty">Nog geen websites. De knop staat niet op de kaart.</p>'}
                     <button type="button" class="btn btn--soft btn--block" data-action="list-add" data-list="moreLinks">${icon("plus")}Website toevoegen</button>
@@ -4331,7 +4419,7 @@ const Editor = {
         const name = link.title || "link";
         const main = list === "links";   // de gewone knoppen hebben ook uitlichten en een popover
         return `
-            <li class="item${open ? " is-open" : ""}">
+            <li class="item${open ? " is-open" : ""}${list === "moreLinks" && link.active === false ? " is-off" : ""}">
                 <div class="item__bar">
                     <button type="button" class="item__grip" data-grip aria-label="Verplaats ${esc(name)}: sleep of gebruik de pijltjestoetsen">${icon("dots-six-vertical")}</button>
                     <button type="button" class="item__main" data-action="item-toggle" data-id="${esc(link.id)}" aria-expanded="${open}">
@@ -4343,6 +4431,7 @@ const Editor = {
                         ${icon("caret-down", "item__caret")}
                     </button>
                     ${main ? `<button type="button" class="item__star" data-action="link-featured" data-index="${i}" aria-pressed="${link.featured}" aria-label="Uitlichten" title="Uitlichten">${icon(link.featured ? "star-fill" : "star")}</button>` : ""}
+                    ${list === "moreLinks" ? `<button type="button" class="item__star item__eye" data-action="more-active" data-index="${i}" aria-pressed="${link.active !== false}" aria-label="Tonen op de kaart" title="${link.active !== false ? "Staat op de kaart" : "Staat niet op de kaart"}">${icon(link.active !== false ? "eye" : "eye-slash")}</button>` : ""}
                 </div>
                 ${open ? `
                     <div class="item__body">
@@ -4500,7 +4589,7 @@ const Editor = {
             state.config.links.push(link);
             this.openItem = link.id;
         } else if (listName === "moreLinks") {
-            const link = { id: uid(), title: "Nieuwe website", subtitle: "", icon: "globe", url: "" };
+            const link = { id: uid(), title: "Nieuwe website", subtitle: "", icon: "globe", url: "", active: true };
             state.config.moreLinks.push(link);
             this.openItem = link.id;
         } else {
@@ -4636,22 +4725,12 @@ const actions = {
     "toggle-theme": (el) => Theme.toggle(el),
     "text-scale": (el) => Theme.setTextScale(Number(el.dataset.level)),
     "open-editor": () => Editor.open(),
-    "toggle-more": (el) => {
-        state.ui.moreOpen = !state.ui.moreOpen;
-        $("#slot-more").classList.toggle("is-open", state.ui.moreOpen);
-        el.setAttribute("aria-expanded", String(state.ui.moreOpen));
-        Card.cache.more = Card.slots.more(state.config, state.ui);   // zelfde truc als bij de openingstijden
-    },
+    "toggle-more": () => Fold.toggle("more"),
     "link-pop": (el, event) => {
         if (QuickPop.isOpen && QuickPop.kind === `link:${el.dataset.id}` && QuickPop.pinned) { QuickPop.close(); return; }
         QuickPop.open(el, { pinned: true, focus: event.detail === 0 });
     },
-    "toggle-hours": (el) => {
-        state.ui.hoursOpen = !state.ui.hoursOpen;
-        $("#slot-hours").classList.toggle("is-open", state.ui.hoursOpen);
-        el.setAttribute("aria-expanded", String(state.ui.hoursOpen));
-        Card.cache.hours = Card.slots.hours(state.config, state.ui);   // de HTML klopt al: niet opnieuw tekenen, anders breekt de animatie af
-    },
+    "toggle-hours": () => Fold.toggle("hours"),
     "copy": async (el) => {
         if (!(await copyText(el.dataset.copy))) { toast("Kopiëren lukt niet in deze browser.", { tone: "error" }); return; }
         toast(`${el.dataset.label} gekopieerd`);
@@ -4715,6 +4794,14 @@ const actions = {
         link.featured = !link.featured;
         Editor.renderPanel();
         Editor.changed("links");
+    },
+    "more-active": (el) => {
+        const index = el.dataset.index, link = state.config.moreLinks[Number(index)];
+        link.active = link.active === false;
+        Editor.renderPanel();
+        Editor.changed("moreLinks");
+        const again = $(`[data-action="more-active"][data-index="${index}"]`, Editor.el);
+        if (again) again.focus({ preventScroll: true });
     },
     "icon-pick": (el) => {
         state.config[el.dataset.list][Number(el.dataset.index)].icon = el.dataset.icon;
