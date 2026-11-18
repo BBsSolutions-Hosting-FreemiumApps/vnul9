@@ -2074,8 +2074,9 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
        Rechts: contactknoppen onderaan, op één lijn met de social media. */
     /* even hoog als de rij contactknoppen (31 px rand, opvulling en tussenruimte + icoon en label in rem), dus bij elke lettergrootte op één lijn */
     html[data-desktop="landscape"] .cta { margin-bottom: auto; }
-    /* In de kolommen geldt de volgorde van de HTML. Rechts: review, links, Handige links, openingstijden,
-       KvK, Ons werk en onderaan de contactknoppen. Links: logo en naam, opslaan, social media. */
+    /* In de kolommen geldt de volgorde van de HTML. Rechts: links, Handige links, openingstijden,
+       KvK, Ons werk en onderaan de contactknoppen. Links: logo en naam, opslaan, en onderaan
+       de review direct boven de social media. */
     html[data-desktop="landscape"] .card__col > * { order: 0; }
     html[data-desktop="landscape"] .socials { min-height: calc(31px + var(--round, 2.625rem) + 1.05rem); align-items: center; }
     html[data-desktop="landscape"] .quick-wrap { order: 1; margin-top: auto; }
@@ -4284,9 +4285,9 @@ const Align = {
         this.sizes(card);
         const columns = colA.getClientRects().length > 0;   // op een telefoon en in de brede indeling zijn de kolommen onzichtbaar
         if (!columns || !name || document.documentElement.dataset.cardStyle === "bento") { card.style.removeProperty("--b-top"); return; }
-        /* de bovenste regel rechts, onder de reviewknop (die staat erboven, in de ruimte onder de omslag) */
+        /* de bovenste regel rechts */
         const first = Array.from(colB.children)
-            .filter((node) => node.getClientRects().length && !node.classList.contains("reviews"))
+            .filter((node) => node.getClientRects().length)
             .sort((a, b) => this.top(a, card) - this.top(b, card))[0];
         const head = first && (first.firstElementChild || first);   // de kop, niet het hele (misschien opengeklapte) vak
         const nameTop = this.top(name, card), headTop = head ? this.top(head, card) : null;
@@ -4602,10 +4603,10 @@ const Card = {
                     <div class="hero__text" id="slot-identity" style="--i:2"></div>
                 </header>
                 <section class="cta" id="slot-cta" style="--i:3"></section>
+                <div class="reviews" id="slot-reviews" style="--i:4"></div>
                 <nav class="socials" id="slot-socials" aria-label="Social media" style="--i:9"></nav>
             </div>
             <div class="card__col card__col--b">
-                <div class="reviews" id="slot-reviews" style="--i:4"></div>
                 <div class="quick-wrap" style="--i:4">
                     <nav class="quick" id="slot-quick" aria-label="Direct contact"></nav>
                     <div class="qa-pop" id="qa-pop" role="group" hidden></div>
