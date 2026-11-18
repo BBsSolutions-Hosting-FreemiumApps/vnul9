@@ -582,17 +582,17 @@ const Handoff = {
         node.classList.toggle("is-auto", open && auto);
         const mini = $(".handoff__mini", node);
         if (mini) mini.setAttribute("aria-expanded", String(open));
-        if (open) this.place();
-        else setTimeout(() => { if (!this.isOpen) node.classList.remove("is-down"); }, 500);   // na het dichtgaan weer boven
+        this.place();
     },
     /* klik terwijl hij vanzelf of door de muis open is: blijft open; anders aan/uit */
     click() { this.set(!this.isOpen || this.hover || this.node.classList.contains("is-auto")); },
-    /* onder de kleine QR-code als daar plaats is in het venster, anders erboven */
+    /* De grote QR-code verschijnt in het midden van het scherm en komt uit (en gaat terug naar) de kleine onderin */
     place() {
-        const node = this.node, pop = node && $(".handoff__pop", node);
-        if (!pop) return;
-        const rect = node.getBoundingClientRect(), need = pop.offsetHeight + 24;
-        node.classList.toggle("is-down", innerHeight - rect.bottom >= need);
+        const node = this.node, pop = node && $(".handoff__pop", node), mini = node && $(".handoff__mini", node);
+        if (!pop || !mini) return;
+        const rect = mini.getBoundingClientRect();
+        pop.style.setProperty("--dx", `${Math.round(rect.left + rect.width / 2 - innerWidth / 2)}px`);
+        pop.style.setProperty("--dy", `${Math.round(rect.top + rect.height / 2 - innerHeight / 2)}px`);
     }
 };
 
@@ -1049,14 +1049,18 @@ const Card = {
             const url = shareUrl();
             if (!/^https?:/i.test(url)) return "";
             const logo = state.photo ? state.photo.dataUrl : "";
-            let svg;
-            try { svg = QR.svg(url, { level: logo ? "Q" : "M", logo, round: config.profile.photo.shape === "circle" }); } catch (error) { return ""; }
+            /* twee losse tekeningen: elk een eigen masker voor het logo (met één gedeelde stond er in de grote alleen een wit vierkant) */
+            let svg, big;
+            try {
+                const opts = { level: logo ? "Q" : "M", logo, round: config.profile.photo.shape === "circle" };
+                svg = QR.svg(url, opts); big = QR.svg(url, opts);
+            } catch (error) { return ""; }
             return `
                 <button type="button" class="handoff__mini" data-action="handoff" aria-expanded="false" aria-controls="handoff-pop">
                     <span class="handoff__qr" aria-hidden="true">${svg}</span><span class="sr-only">QR-code om deze kaart op je telefoon te openen</span>
                 </button>
                 <div class="handoff__pop" id="handoff-pop">
-                    <span class="handoff__big" aria-hidden="true">${svg}</span>
+                    <span class="handoff__big" aria-hidden="true">${big}</span>
                     <span class="handoff__text"><strong>Open op je telefoon</strong><span>Scan de code met je camera</span></span>
                 </div>`;
         },
@@ -1343,7 +1347,7 @@ const ShareSheet = {
                     ${navigator.share ? `<button type="button" class="btn btn--soft" data-action="native-share">${icon("export")}Deel via…</button>` : ""}
                     <a class="btn btn--soft" href="https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}" target="_blank" rel="noopener noreferrer">${icon("whatsapp-logo")}WhatsApp</a>
                     <a class="btn btn--soft" href="mailto:?subject=${encodeURIComponent(title)}&amp;body=${encodeURIComponent(`${text}\n${url}`)}">${icon("envelope-simple")}E-mail</a>
-                    ${Install.available ? `<button type="button" class="btn btn--soft" data-action="install">${icon("device-mobile")}Op beginscherm</button>` : ""}
+                    ${Install.available ? `<button type="button" class="btn btn--soft" data-action="install">${icon("device-mobile")}Beginscherm</button>` : ""}
                 </div>
                 <div class="qr-dl" role="group" aria-labelledby="qr-dl-label">
                     <span class="qr-dl__label" id="qr-dl-label">QR-code downloaden</span>

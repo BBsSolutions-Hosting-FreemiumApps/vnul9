@@ -753,8 +753,8 @@ const Editor = {
                 </div>
                 ${open ? `
                     <div class="item__body">
-                        ${Field.text(`${list}.${i}.title`, "Titel", { max: 80 })}
-                        ${Field.text(`${list}.${i}.subtitle`, "Ondertitel", { max: 120, placeholder: "Optioneel" })}
+                        ${Field.area(`${list}.${i}.title`, "Titel", { rows: 1, max: 80, hint: "Enter = nieuwe regel op de kaart" })}
+                        ${Field.area(`${list}.${i}.subtitle`, "Ondertitel", { rows: 1, max: 120 })}
                         ${Field.text(`${list}.${i}.url`, "Adres (URL)", { type: "url", max: 2000, placeholder: "https://…" })}
                         ${main ? Field.toggle(`links.${i}.popover`, "Eerst een venster met de link", "Met “Open website” en “Kopieer”, zoals bij e-mail.") : ""}
                         ${main ? Field.toggle(`links.${i}.quote`, "Opent het offerteformulier", "Een paar vragen in de kaart; de aanvraag gaat via WhatsApp of mail. Het adres hierboven blijft als uitwijk.") : ""}

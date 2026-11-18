@@ -757,6 +757,7 @@ button.avatar { padding: 0; border: 0; cursor: zoom-in; }
     transition: transform .45s var(--spring);
 }
 .link__text { display: grid; flex: 1; min-width: 0; }
+.link__title, .link__sub, .more__title, .more__sub { white-space: pre-line; }   /* Enter in de editor = nieuwe regel */
 .link__title { font-size: 1rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
 .link__sub { font-size: .875rem; line-height: 1.35; color: rgb(var(--muted)); overflow-wrap: anywhere; }
 .link__go { flex: none; font-size: 1rem; color: rgb(var(--faint)); transition: transform .3s var(--ease), color .25s; }

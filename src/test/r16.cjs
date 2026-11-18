@@ -120,7 +120,7 @@ async function checkColumn(page, label) {
         const { page, context } = await open(browser, { query: "?edit=true" });
         await page.click('[data-tab="links"]'); await page.waitForTimeout(400);
         await page.click('[data-list="links"] [data-action="item-toggle"]'); await page.waitForTimeout(400);
-        const field = await page.evaluate(() => { const el = document.querySelector('input[data-path="links.0.title"]'); if (!el) return false; el.value = "Een heel lange titel voor de offerte die over twee regels gaat"; el.dispatchEvent(new Event("input", { bubbles: true })); return true; });
+        const field = await page.evaluate(() => { const el = document.querySelector('[data-path="links.0.title"]'); if (!el) return false; el.value = "Een heel lange titel voor de offerte die over twee regels gaat"; el.dispatchEvent(new Event("input", { bubbles: true })); return true; });
         await page.waitForTimeout(800); await page.mouse.move(5, 5); await page.waitForTimeout(500);
         ok(field && (await page.textContent("#slot-links .link__title")).startsWith("Een heel lange titel"), "editor: titel van de eerste link live aangepast");
         await checkColumn(page, "na het aanpassen van een titel in de editor");
