@@ -789,7 +789,7 @@ button.avatar { padding: 0; border: 0; cursor: zoom-in; }
     align-items: center;
     gap: 12px;
     min-height: 56px;
-    padding: 8px 10px 8px 6px;
+    padding: 8px 10px 8px calc(5px + .1875rem);   /* het icoon op dezelfde lijn als de iconen van de knoppen erboven */
     border-radius: 14px;
     text-decoration: none;
     transition: background .2s;
@@ -1302,16 +1302,17 @@ html[data-card-style="minimal"] .icon-btn:not(.icon-btn--quiet) { background: tr
 
 /* QR-code: altijd donker op wit, zodat elke camera hem leest */
 .qr {
-    width: min(100%, 250px);
-    aspect-ratio: 1;
+    --qr: min(250px, calc(100vw - 88px));   /* vaste maat: Safari rekende met procent + aspect-ratio de hoogte te klein */
+    width: var(--qr);
+    height: var(--qr);
     margin: 0 auto;
     overflow: hidden;
     border-radius: 24px;
     background: #fff;
     box-shadow: 0 16px 36px -18px rgb(2 1 16 / .55), inset 0 0 0 1px rgb(22 18 46 / .08);
 }
-.qr--dense { width: min(100%, 300px); }
-.qr svg { width: 100%; height: 100%; animation: qr-in .5s var(--ease) both; }
+.qr--dense { --qr: min(300px, calc(100vw - 88px)); }
+.qr svg { display: block; width: 100%; height: 100%; animation: qr-in .5s var(--ease) both; }
 .qr__error { display: grid; place-items: center; height: 100%; padding: 20px; font-size: .9375rem; text-align: center; color: #16122e; }
 .qr-caption { font-size: .9375rem; text-align: center; color: rgb(var(--muted)); text-wrap: balance; }
 @keyframes qr-in { from { opacity: 0; transform: scale(.92); } }
@@ -1492,6 +1493,7 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
 .editor__body {
     flex: 1;
     display: grid;
+    grid-auto-rows: max-content;   /* elke rij zo hoog als zijn inhoud: een schakelaar met lange uitleg liep anders over de regels ernaast */
     gap: 14px;
     align-content: start;
     min-height: 0;
@@ -2130,11 +2132,15 @@ html[data-text="2"] .quick { grid-template-columns: 1fr 1fr; }   /* het label bl
     html[data-text="1"] .quick { grid-template-columns: 1fr 1fr; }
 }
 
-/* Knoppen (offerte, website, Handige links): tekst in het midden, het icoon ervoor, het pijltje rechts.
-   Links en rechts evenveel ruimte, zodat de tekst echt in het midden staat en nooit onder het pijltje komt. */
-html:not([data-card-style="bento"]) :is(.link, .more__head) { position: relative; justify-content: center; padding-inline: 44px; }
-html:not([data-card-style="bento"]) :is(.link__text, .more__text) { flex: 0 1 auto; text-align: center; }
+/* Knoppen (offerte, website, Handige links en de websites daarin): de iconen staan in één kolom helemaal
+   links, het pijltje rechts. Telefoon en tablet: de tekst direct na het icoon. Computer (met muis): de tekst
+   in het midden van de rest van de rij. De openingstijden blijven in het midden. */
+html:not([data-card-style="bento"]) :is(.link, .more__head) { position: relative; justify-content: flex-start; padding-right: 44px; }
+html:not([data-card-style="bento"]) :is(.link__text, .more__text) { flex: 1; text-align: left; }
 html:not([data-card-style="bento"]) :is(.link__go, .more__caret) { position: absolute; top: 50%; right: 16px; margin-top: -.5em; }
+@media (hover: hover) and (pointer: fine) {
+    html:not([data-card-style="bento"]) :is(.link__text, .more__text) { text-align: center; }
+}
 
 /* Minder beweging gevraagd: geen zweven, kantelen of opkomen */
 @media (prefers-reduced-motion: reduce) {
