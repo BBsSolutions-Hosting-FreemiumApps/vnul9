@@ -1,0 +1,63 @@
+<body>
+
+<!-- Achtergrond: inktwolken en raster. Puur decoratief. -->
+<div class="backdrop" aria-hidden="true">
+    <div class="backdrop__photo"></div>
+    <div class="backdrop__mesh"></div>
+    <div class="backdrop__raster"></div>
+</div>
+
+<!-- Podium met de kaart. De inhoud van #card wordt door het script opgebouwd uit de config. -->
+<div class="stage" id="app">
+    <main class="proof" id="proof">
+        <span class="disc disc--p" aria-hidden="true"></span>
+        <span class="disc disc--s" aria-hidden="true"></span>
+        <span class="disc disc--t" aria-hidden="true"></span>
+        <span class="disc disc--raster" aria-hidden="true"></span>
+
+        <div class="tilt" id="tilt">
+            <i class="crop crop--tl" aria-hidden="true"></i>
+            <i class="crop crop--tr" aria-hidden="true"></i>
+            <i class="crop crop--bl" aria-hidden="true"></i>
+            <i class="crop crop--br" aria-hidden="true"></i>
+            <!-- Aankondiging (actie, vakantie): hangt over de bovenrand van de kaart -->
+            <div class="announce" id="slot-notice" hidden></div>
+            <article class="card" id="card" aria-busy="true" aria-label="Digitale visitekaart">
+                <!-- Laadstaat: zichtbaar tot het profiel is geladen -->
+                <div class="skeleton" aria-hidden="true">
+                    <div class="sk sk--avatar"></div>
+                    <div class="sk sk--name"></div>
+                    <div class="sk sk--line"></div>
+                    <div class="sk sk--pill"></div>
+                    <div class="sk sk--cta"></div>
+                    <div class="sk-row">
+                        <div class="sk sk--tile"></div>
+                        <div class="sk sk--tile"></div>
+                        <div class="sk sk--tile"></div>
+                        <div class="sk sk--tile"></div>
+                    </div>
+                    <div class="sk sk--block"></div>
+                    <div class="sk sk--block"></div>
+                </div>
+            </article>
+        </div>
+
+        <!-- Groot scherm: licht/donker links, delen en lettergrootte rechts, onder de kaart -->
+        <div class="toolbar" id="slot-toolbar" role="group" aria-label="Weergave en delen"></div>
+
+        <!-- Computer: QR-code om de kaart op je telefoon te openen (verschijnt na 7 seconden) -->
+        <div class="handoff" id="slot-handoff"></div>
+    </main>
+</div>
+
+<!-- Sheet (delen / opslaan) en editor worden pas gevuld als ze nodig zijn -->
+<div class="sheet-layer" id="sheet-layer" hidden></div>
+<aside class="editor" id="editor" aria-label="Kaart bewerken" inert></aside>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<noscript>
+    <p style="position:fixed;inset:auto 0 0;margin:0;padding:16px;background:#16122e;color:#fff;font:16px/1.4 system-ui,sans-serif;text-align:center">
+        Deze digitale visitekaart heeft JavaScript nodig. Zet JavaScript aan en laad de pagina opnieuw.
+    </p>
+</noscript>
+

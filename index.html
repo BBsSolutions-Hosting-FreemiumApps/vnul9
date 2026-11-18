@@ -829,6 +829,7 @@ button.avatar { padding: 0; border: 0; cursor: zoom-in; }
     transition: transform .45s var(--spring);
 }
 .link__text { display: grid; flex: 1; min-width: 0; }
+.link__title, .link__sub, .more__title, .more__sub { white-space: pre-line; }   /* Enter in de editor = nieuwe regel */
 .link__title { font-size: 1rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
 .link__sub { font-size: .875rem; line-height: 1.35; color: rgb(var(--muted)); overflow-wrap: anywhere; }
 .link__go { flex: none; font-size: 1rem; color: rgb(var(--faint)); transition: transform .3s var(--ease), color .25s; }
@@ -1189,6 +1190,7 @@ a.row__main { transition: background .2s; }
     transition: border-color .2s, box-shadow .2s, background .2s;
 }
 .textarea { min-height: 84px; resize: vertical; }
+.textarea[rows="1"] { min-height: 0; field-sizing: content; }   /* titel/ondertitel: groeit mee met extra regels */
 .select { appearance: none; -webkit-appearance: none; padding-right: 34px; background-image: linear-gradient(45deg, transparent 50%, rgb(var(--muted)) 50%), linear-gradient(135deg, rgb(var(--muted)) 50%, transparent 50%); background-position: calc(100% - 18px) 55%, calc(100% - 13px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
 .select option { background: var(--panel-solid); color: rgb(var(--fg)); }
 .input::placeholder, .textarea::placeholder { color: rgb(var(--faint)); opacity: .8; }
@@ -1974,8 +1976,8 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
 :is(.handoff__qr, .handoff__big) { display: block; width: 100%; height: 100%; }
 :is(.handoff__qr, .handoff__big) svg { display: block; width: 100%; height: 100%; }
 .handoff__pop {
-    position: absolute;
-    bottom: calc(100% + 12px);
+    position: fixed;   /* in het midden van het scherm (zie Handoff.place) */
+    top: 50%;
     left: 50%;
     display: flex;
     align-items: center;
@@ -1988,12 +1990,10 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
     box-shadow: 0 30px 60px -22px rgb(2 1 16 / .8);
     opacity: 0;
     visibility: hidden;
-    transform: translateX(-50%) scale(.25);
-    transform-origin: 50% 100%;
-    transition: opacity .25s, transform .45s var(--ease), visibility 0s .45s;
+    transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) scale(.2);   /* dicht: klein, op de plek van de kleine QR-code */
+    transition: opacity .3s .1s, transform .45s var(--ease), visibility 0s .45s;
 }
-.handoff.is-down .handoff__pop { bottom: auto; top: calc(100% + 12px); transform-origin: 50% 0; }
-.handoff.is-open .handoff__pop { opacity: 1; visibility: visible; transform: translateX(-50%); transition: opacity .2s, transform .5s var(--spring), visibility 0s; }
+.handoff.is-open .handoff__pop { opacity: 1; visibility: visible; transform: translate(-50%, -50%); transition: opacity .2s, transform .5s var(--spring), visibility 0s; }
 .handoff__big { flex: none; width: 148px; height: 148px; padding: 14px; border-radius: 16px; background: #fff; }   /* groot genoeg en met een witte rand: zo scant een telefoon vlot */
 .handoff__text { display: grid; gap: 4px; font-size: .9375rem; line-height: 1.35; color: rgb(var(--muted)); }
 .handoff__text strong { font: 700 1.125rem/1.2 var(--font-display); color: rgb(var(--fg)); }
@@ -2191,7 +2191,7 @@ html:not([data-card-style="bento"]) :is(.link__go, .more__caret) { position: abs
 .card.rows-col .more__link { position: relative; padding-right: 10px; }
 .card.rows-col .more__go { position: absolute; top: 50%; right: 16px; margin-top: -.5em; }
 .card.rows-measure :is(.link__text, .more__text) { width: auto !important; margin-left: 0 !important; }
-.card.rows-measure :is(.link__title, .link__sub, .more__label, .more__count, .more__title, .more__sub) { white-space: nowrap; }
+.card.rows-measure :is(.link__title, .link__sub, .more__label, .more__count, .more__title, .more__sub) { white-space: pre; }
 
 /* Minder beweging gevraagd: geen zweven, kantelen of opkomen */
 @media (prefers-reduced-motion: reduce) {
@@ -4139,17 +4139,17 @@ const Handoff = {
         node.classList.toggle("is-auto", open && auto);
         const mini = $(".handoff__mini", node);
         if (mini) mini.setAttribute("aria-expanded", String(open));
-        if (open) this.place();
-        else setTimeout(() => { if (!this.isOpen) node.classList.remove("is-down"); }, 500);   // na het dichtgaan weer boven
+        this.place();
     },
     /* klik terwijl hij vanzelf of door de muis open is: blijft open; anders aan/uit */
     click() { this.set(!this.isOpen || this.hover || this.node.classList.contains("is-auto")); },
-    /* onder de kleine QR-code als daar plaats is in het venster, anders erboven */
+    /* De grote QR-code verschijnt in het midden van het scherm en komt uit (en gaat terug naar) de kleine onderin */
     place() {
-        const node = this.node, pop = node && $(".handoff__pop", node);
-        if (!pop) return;
-        const rect = node.getBoundingClientRect(), need = pop.offsetHeight + 24;
-        node.classList.toggle("is-down", innerHeight - rect.bottom >= need);
+        const node = this.node, pop = node && $(".handoff__pop", node), mini = node && $(".handoff__mini", node);
+        if (!pop || !mini) return;
+        const rect = mini.getBoundingClientRect();
+        pop.style.setProperty("--dx", `${Math.round(rect.left + rect.width / 2 - innerWidth / 2)}px`);
+        pop.style.setProperty("--dy", `${Math.round(rect.top + rect.height / 2 - innerHeight / 2)}px`);
     }
 };
 
@@ -4606,14 +4606,18 @@ const Card = {
             const url = shareUrl();
             if (!/^https?:/i.test(url)) return "";
             const logo = state.photo ? state.photo.dataUrl : "";
-            let svg;
-            try { svg = QR.svg(url, { level: logo ? "Q" : "M", logo, round: config.profile.photo.shape === "circle" }); } catch (error) { return ""; }
+            /* twee losse tekeningen: elk een eigen masker voor het logo (met één gedeelde stond er in de grote alleen een wit vierkant) */
+            let svg, big;
+            try {
+                const opts = { level: logo ? "Q" : "M", logo, round: config.profile.photo.shape === "circle" };
+                svg = QR.svg(url, opts); big = QR.svg(url, opts);
+            } catch (error) { return ""; }
             return `
                 <button type="button" class="handoff__mini" data-action="handoff" aria-expanded="false" aria-controls="handoff-pop">
                     <span class="handoff__qr" aria-hidden="true">${svg}</span><span class="sr-only">QR-code om deze kaart op je telefoon te openen</span>
                 </button>
                 <div class="handoff__pop" id="handoff-pop">
-                    <span class="handoff__big" aria-hidden="true">${svg}</span>
+                    <span class="handoff__big" aria-hidden="true">${big}</span>
                     <span class="handoff__text"><strong>Open op je telefoon</strong><span>Scan de code met je camera</span></span>
                 </div>`;
         },
@@ -4900,7 +4904,7 @@ const ShareSheet = {
                     ${navigator.share ? `<button type="button" class="btn btn--soft" data-action="native-share">${icon("export")}Deel via…</button>` : ""}
                     <a class="btn btn--soft" href="https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}" target="_blank" rel="noopener noreferrer">${icon("whatsapp-logo")}WhatsApp</a>
                     <a class="btn btn--soft" href="mailto:?subject=${encodeURIComponent(title)}&amp;body=${encodeURIComponent(`${text}\n${url}`)}">${icon("envelope-simple")}E-mail</a>
-                    ${Install.available ? `<button type="button" class="btn btn--soft" data-action="install">${icon("device-mobile")}Op beginscherm</button>` : ""}
+                    ${Install.available ? `<button type="button" class="btn btn--soft" data-action="install">${icon("device-mobile")}Beginscherm</button>` : ""}
                 </div>
                 <div class="qr-dl" role="group" aria-labelledby="qr-dl-label">
                     <span class="qr-dl__label" id="qr-dl-label">QR-code downloaden</span>
@@ -6317,8 +6321,8 @@ const Editor = {
                 </div>
                 ${open ? `
                     <div class="item__body">
-                        ${Field.text(`${list}.${i}.title`, "Titel", { max: 80 })}
-                        ${Field.text(`${list}.${i}.subtitle`, "Ondertitel", { max: 120, placeholder: "Optioneel" })}
+                        ${Field.area(`${list}.${i}.title`, "Titel", { rows: 1, max: 80, hint: "Enter = nieuwe regel op de kaart" })}
+                        ${Field.area(`${list}.${i}.subtitle`, "Ondertitel", { rows: 1, max: 120 })}
                         ${Field.text(`${list}.${i}.url`, "Adres (URL)", { type: "url", max: 2000, placeholder: "https://…" })}
                         ${main ? Field.toggle(`links.${i}.popover`, "Eerst een venster met de link", "Met “Open website” en “Kopieer”, zoals bij e-mail.") : ""}
                         ${main ? Field.toggle(`links.${i}.quote`, "Opent het offerteformulier", "Een paar vragen in de kaart; de aanvraag gaat via WhatsApp of mail. Het adres hierboven blijft als uitwijk.") : ""}

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="nl" data-theme="dark" data-card-style="glass" data-desktop="landscape" data-bg="ink" data-text="0">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0f0b29">
+<meta name="format-detection" content="telephone=no">
+
+<!--
+  STATISCHE META-TAGS
+  WhatsApp, Facebook, LinkedIn en zoekmachines lezen deze tags zonder JavaScript uit te voeren.
+  Ze kunnen dus niet uit DEFAULT_CONFIG komen: pas dit blok per klant handmatig aan
+  (of laat je server/edge-functie het invullen zodra de kaart multi-tenant draait).
+  De titel en beschrijving worden na het laden wél bijgewerkt vanuit de config.
+-->
+<title>Peter Vondeling – Funbedrukkingen</title>
+<meta name="description" content="Peter Vondeling, eigenaar van Funbedrukkingen. Opvallen met bedrukking en gadgets: bel, mail of app direct, vraag een offerte aan of sla het contact op in je telefoon.">
+<link rel="icon" type="image/png" href="logo.png">
+<!-- Zet op beginscherm: een eigen app-icoon en -naam (manifest.webmanifest maakt build.mjs) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Funbedrukkingen">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:site_name" content="Funbedrukkingen">
+<meta property="og:title" content="Peter Vondeling – Funbedrukkingen">
+<meta property="og:description" content="Opvallen met bedrukking en gadgets. Sla het contact op, bel, app of vraag een offerte aan.">
+<meta property="og:image" content="https://bbssolutions-hosting-freemiumapps.github.io/vnul9/delen.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Peter Vondeling, eigenaar van Funbedrukkingen, met het logo">
+<meta name="twitter:card" content="summary_large_image">
+
+<!-- Lettertypen (Google Fonts). Valt het netwerk weg, dan neemt het systeemlettertype het over. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="font-link" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..800&display=swap">
+
+<!--
+  Vroege thema-instelling: draait vóór de eerste paint, zodat de pagina niet eerst donker
+  en daarna licht (of in de verkeerde merkkleuren) verschijnt. Leest alleen een kleine cache
+  die Theme.apply() bijhoudt; de volledige config wordt verderop geladen.
+-->
+<script>
+(function () {
+    try {
+        var root = document.documentElement;
+        var id = new URLSearchParams(location.search).get("p") || "default";
+        var cache = JSON.parse(localStorage.getItem("vcard:theme:" + id) || "null");
+        var prefs = JSON.parse(localStorage.getItem("vcard:prefs") || "null") || {};
+        if (cache) {
+            root.dataset.cardStyle = cache.cardStyle;
+            if (cache.desktop) root.dataset.desktop = cache.desktop;
+            if (cache.bg) root.dataset.bg = cache.bg;
+            for (var name in cache.vars) root.style.setProperty(name, cache.vars[name]);
+        }
+        var mode = prefs.mode || (cache && cache.mode) || root.dataset.theme;
+        if (mode === "auto") mode = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        if (mode === "light" || mode === "dark" || mode === "warm") root.dataset.theme = mode;
+        var scale = prefs.textScale;
+        if (scale == null && localStorage.getItem("bigText") != null) scale = Number(localStorage.getItem("bigText")) || 0;   /* instelling van de vorige versie van deze kaart */
+        if (scale == null && matchMedia("(min-width: 1000px)").matches) scale = 1;   /* computerscherm: standaard A+ */
+        if (scale === 1 || scale === 2) root.dataset.text = String(scale);
+    } catch (e) { /* geen opslag beschikbaar: de standaardwaarden in de HTML blijven gelden */ }
+})();
+</script>
+
+<style>
+/*__CSS__*/
+</style>
+</head>
