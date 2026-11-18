@@ -440,6 +440,7 @@ img, svg { display: block; max-width: 100%; }
 }
 .cover--image { height: 150px; }
 .cover--image img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -1331,7 +1332,14 @@ html[data-card-style="minimal"] .icon-btn:not(.icon-btn--quiet) { background: tr
 .steps .ico { vertical-align: -.15em; }
 .qr-dl { display: grid; gap: 8px; }
 .qr-dl__label { font-size: .8125rem; font-weight: 700; color: rgb(var(--muted)); text-align: center; }
-.qr-dl__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.qr-dl__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+/* Logo in het midden van de QR-code: aan of uit */
+.qr-logo { position: relative; justify-self: center; display: inline-flex; align-items: center; gap: 8px; min-height: 38px; margin-top: -4px; padding: 4px 14px 4px 6px; border-radius: var(--r-pill); border: 1px solid var(--line-strong); font-size: .875rem; font-weight: 600; cursor: pointer; }
+.qr-logo[hidden] { display: none; }
+.qr-logo input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.qr-logo__box { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; border: 1.5px solid var(--line-strong); background: var(--field); color: transparent; font-size: .85rem; transition: background .2s, color .2s; }
+.qr-logo input:checked + .qr-logo__box { background: rgb(var(--p)); border-color: rgb(var(--p)); color: rgb(var(--on-p)); }
+.qr-logo:focus-within { outline: 3px solid rgb(var(--p)); outline-offset: 2px; }
 .qr-dl__row .btn { flex-direction: column; gap: 4px; min-height: 64px; padding: 8px 6px; white-space: normal; text-align: center; line-height: 1.25; }
 .qr-dl__row .btn .ico { font-size: 1.25rem; }
 
@@ -1704,6 +1712,22 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
 .editor__data .btn { padding: 0 6px; }
 .editor__note { display: flex; gap: 8px; font-size: .8125rem; line-height: 1.4; color: rgb(var(--faint)); }
 .editor__note .ico { margin-top: 2px; font-size: 1rem; }
+/* Aankondiging in de editor: tekst, datums, knop en een statusregel */
+.item--notice .item__bar { gap: 6px; padding: 6px 6px 6px 0; }
+.item--notice .item__bar .input { flex: 1; min-width: 0; }
+.notice-edit { display: grid; gap: 10px; padding: 2px 12px 12px 40px; }
+.chip { justify-self: start; display: inline-flex; align-items: center; min-height: 26px; padding: 3px 11px; border-radius: var(--r-pill); font-size: .8125rem; font-weight: 700; background: var(--tile); color: rgb(var(--muted)); }
+.chip--live { background: rgb(var(--ok) / .16); color: rgb(var(--ok-ink)); }
+.chip--plan { background: rgb(var(--p) / .16); color: rgb(var(--p-ink)); }
+.chip--warn { background: rgb(var(--bad) / .14); color: rgb(var(--bad-ink)); }
+@media (max-width: 380px) { .notice-edit { padding-left: 12px; } }
+
+/* Uitsnede van de omslag kiezen: klik op de foto */
+.focuspick { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--field); cursor: crosshair; }
+.focuspick img { display: block; width: 100%; height: auto; }
+.focuspick__dot { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; border: 3px solid #fff; background: rgb(var(--p) / .55); box-shadow: 0 0 0 2px rgb(0 0 0 / .45), 0 4px 12px rgb(0 0 0 / .45); pointer-events: none; transition: left .2s var(--ease), top .2s var(--ease); }
+.focuspick:focus-visible { outline: 3px solid rgb(var(--p)); outline-offset: 2px; }
+
 /* Oogjes: tijdelijk verbergen */
 .eyes { display: flex; flex-wrap: wrap; gap: 8px; }
 .eye-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 4px 13px 4px 10px; border-radius: var(--r-pill); border: 1px solid var(--line-strong); font-size: .875rem; font-weight: 600; transition: background .2s, opacity .2s; }
@@ -1835,6 +1859,47 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
     transition: opacity .35s var(--ease), transform .45s var(--spring);
 }
 .cookies.is-in { opacity: 1; transform: none; }
+
+/* Aankondiging: een label in de merkkleur dat over de bovenrand van de kaart hangt (actie, vakantie, nieuws) */
+.announce { position: absolute; top: 0; left: 50%; z-index: 9; translate: -50% -50%; width: max-content; max-width: calc(100% - 36px); }
+.announce[hidden] { display: none; }
+.announce__pill { display: flex; align-items: center; gap: 10px; margin: 0; padding: 6px 16px 6px 6px; border: 0; border-radius: 22px; background: rgb(var(--p)); color: rgb(var(--on-p)); font: inherit; font-size: .9375rem; font-weight: 700; line-height: 1.25; text-align: left; text-decoration: none; box-shadow: 0 16px 34px -16px rgb(var(--p) / .95), 0 0 0 4px rgb(var(--p) / .2), inset 0 1px 0 rgb(255 255 255 / .45); animation: notice-in .7s var(--spring) .45s both; }
+.announce__icon { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgb(var(--on-p) / .12); font-size: 1.1rem; }
+.announce__icon .ico { animation: notice-wiggle 1.1s ease-in-out 1.4s 2; transform-origin: 30% 60%; }
+.announce__text { min-width: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.announce__go { flex: none; font-size: 1rem; opacity: .75; transition: transform .3s var(--spring); }
+.announce__pill--go { cursor: pointer; }
+@media (hover: hover) { .announce__pill--go:hover .announce__go { transform: translateX(3px); } }
+.announce__pill:focus-visible { outline: 3px solid rgb(var(--fg)); outline-offset: 3px; }
+@keyframes notice-in { from { opacity: 0; transform: translateY(-14px) scale(.9); } }
+@keyframes notice-wiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-14deg); } 40% { transform: rotate(10deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { .announce__pill, .announce__icon .ico { animation: none; } }
+/* Smalle telefoon: iets kleinere letters, zodat een normale zin op twee regels past */
+@media (max-width: 420px) { .announce__pill { font-size: .875rem; padding-right: 14px; } .announce__icon { width: 28px; height: 28px; font-size: 1rem; } }
+/* Telefoon en tablet: ruimte boven de kaart voor het label (op een computer is die er al) */
+@media (max-width: 999px) { .tilt.has-notice { margin-top: 24px; } }
+
+/* Offerte: logo of ontwerp kiezen, en stap 2 (het bestand meesturen) */
+.filepick { display: grid; gap: 8px; }
+.filepick__btn { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: var(--r-ctrl); border: 1.5px dashed var(--line-strong); background: var(--field); font-weight: 700; cursor: pointer; transition: background .2s, border-color .2s; }
+.filepick__btn .ico { font-size: 1.2rem; }
+@media (hover: hover) { .filepick__btn:hover { background: var(--tile-hover); } }
+.filepick__btn:focus-within { outline: 3px solid rgb(var(--p)); outline-offset: 2px; }
+.filepick__input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.filepick__chosen { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px; border-radius: var(--r-ctrl); background: var(--tile); border: 1px solid var(--line); }
+.filepick__chosen[hidden] { display: none; }
+.filepick__thumb { display: block; width: 48px; height: 48px; border-radius: 10px; object-fit: cover; background: #fff; }
+.filepick__thumb--icon { display: grid; place-items: center; background: var(--field); font-size: 1.45rem; }
+.filepick__name { display: grid; min-width: 0; }
+.filepick__name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9375rem; }
+.filepick__name small { color: rgb(var(--muted)); font-size: .8125rem; }
+.quote-step { display: grid; gap: 14px; }
+.quote-step p { margin: 0; line-height: 1.5; }
+.quote-step__badge { justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 8px; border-radius: var(--r-pill); background: rgb(var(--ok) / .16); color: rgb(var(--ok-ink)); font-size: .8125rem; font-weight: 700; }
+.quote-step__title { margin: 0; font-size: 1.25rem; line-height: 1.25; }
+.quote-step__title:focus { outline: none; }
+.quote-step__clip { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--tile); vertical-align: middle; }
+.quote-step .stack { margin-top: 4px; }
 /* Computer: smaller, zodat hij links naast de kaart past (vanaf ±1440 px breed) en de knoppen eronder vrij blijven */
 @media (min-width: 1000px) and (hover: hover) and (pointer: fine) {
     .cookies { width: clamp(220px, calc((100vw - 880px) / 2 - 24px), 380px); }
@@ -2130,6 +2195,8 @@ html:not([data-card-style="bento"]) :is(.link__go, .more__caret) { position: abs
             <i class="crop crop--tr" aria-hidden="true"></i>
             <i class="crop crop--bl" aria-hidden="true"></i>
             <i class="crop crop--br" aria-hidden="true"></i>
+            <!-- Aankondiging (actie, vakantie): hangt over de bovenrand van de kaart -->
+            <div class="announce" id="slot-notice" hidden></div>
             <article class="card" id="card" aria-busy="true" aria-label="Digitale visitekaart">
                 <!-- Laadstaat: zichtbaar tot het profiel is geladen -->
                 <div class="skeleton" aria-hidden="true">
@@ -2210,6 +2277,8 @@ const DEFAULT_CONFIG = {
         "cover": {
             "url": "",                  // omslagfoto bovenaan de kaart; op desktop (liggend) over de hele breedte. Leeg = inktvlakken in de merkkleuren.
             "base64": "",
+            "focusX": 50,               // uitsnede: welk deel van de foto in beeld blijft, in % van links (0–100) …
+            "focusY": 50,               // … en in % van boven (0 = bovenkant). In de editor: klik op de foto.
             "link": "website",          // knop onder de vergrote omslag, net als bij de foto
             "linkUrl": ""
         }
@@ -2400,7 +2469,21 @@ const DEFAULT_CONFIG = {
         "moreLinks": "Handige links",           // titel van de uitklapbare knop met extra websites
         "gallery": "Ons werk"                   // titel boven de foto's
     },
-    // ── 9b. ZICHTBAAR ──────────────────────────────────────────────────────
+    // ── 9a. AANKONDIGING ───────────────────────────────────────────────────
+    // Een opvallend label bovenaan de kaart, voor een actie, vakantie of nieuws. Het staat er van "from"
+    // tot en met "to" (JJJJ-MM-DD; leeg = meteen / geen einde; tijdzone van de openingstijden).
+    // Staan er meer klaar, dan toont de kaart de eerste die geldt. "active": false = tijdelijk uit.
+    // "link": "" (alleen tekst) | "quote" (opent het offerteformulier) | "website" | "custom" (dan "linkUrl")
+    // Voorbeeld: { "text": "Vakantie: 21 juli t/m 3 augustus gesloten", "from": "2027-07-07", "to": "2027-08-03", "link": "" }
+    "announcements": [],
+    // ── 9b. STATISTIEK ─────────────────────────────────────────────────────
+    // Telt anoniem bezoeken en kliks (WhatsApp, bellen, offerte, social media …), zonder cookies.
+    // "provider": "" (uit) | "goatcounter" (gratis voor kleine bedrijven, goatcounter.com)
+    //           | "umami" (Umami Cloud, gratis tot 100.000 per maand, umami.is)
+    // "site": bij GoatCounter je code (bijv. "funbedrukkingen" van funbedrukkingen.goatcounter.com),
+    //         bij Umami de website-ID.
+    "stats": { "provider": "", "site": "" },
+    // ── 9c. ZICHTBAAR ──────────────────────────────────────────────────────
     // Onderdelen tijdelijk verbergen zonder ze te wissen (in de editor: het oogje). Losse links,
     // social media en foto's hebben daarvoor elk "active": false.
     "visible": {
@@ -2693,6 +2776,11 @@ const ICONS = {
     "device-mobile": "M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM72,64H184V192H72Zm8-32h96a8,8,0,0,1,8,8v8H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8v-8H184v8A8,8,0,0,1,176,224Z",
     "sun-horizon": "M240,152H199.55a73.54,73.54,0,0,0,.45-8,72,72,0,0,0-144,0,73.54,73.54,0,0,0,.45,8H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16ZM72,144a56,56,0,1,1,111.41,8H72.59A56.13,56.13,0,0,1,72,144Zm144,56a8,8,0,0,1-8,8H48a8,8,0,0,1,0-16H208A8,8,0,0,1,216,200ZM72.84,43.58a8,8,0,0,1,14.32-7.16l8,16a8,8,0,0,1-14.32,7.16Zm-56,48.84a8,8,0,0,1,10.74-3.57l16,8a8,8,0,0,1-7.16,14.31l-16-8A8,8,0,0,1,16.84,92.42Zm192,15.16a8,8,0,0,1,3.58-10.73l16-8a8,8,0,1,1,7.16,14.31l-16,8a8,8,0,0,1-10.74-3.58Zm-48-55.16,8-16a8,8,0,0,1,14.32,7.16l-8,16a8,8,0,1,1-14.32-7.16Z",
     "cookie": "M164.49,163.51a12,12,0,1,1-17,0A12,12,0,0,1,164.49,163.51Zm-81-8a12,12,0,1,0,17,0A12,12,0,0,0,83.51,155.51Zm9-39a12,12,0,1,0-17,0A12,12,0,0,0,92.49,116.49Zm48-1a12,12,0,1,0,0,17A12,12,0,0,0,140.49,115.51ZM232,128A104,104,0,1,1,128,24a8,8,0,0,1,8,8,40,40,0,0,0,40,40,8,8,0,0,1,8,8,40,40,0,0,0,40,40A8,8,0,0,1,232,128Zm-16.31,7.39A56.13,56.13,0,0,1,168.5,87.5a56.13,56.13,0,0,1-47.89-47.19,88,88,0,1,0,95.08,95.08Z",
+    "megaphone": "M248,120a48.05,48.05,0,0,0-48-48H160.2c-2.91-.17-53.62-3.74-101.91-44.24A16,16,0,0,0,32,40V200a16,16,0,0,0,26.29,12.25c37.77-31.68,77-40.76,93.71-43.3v31.72A16,16,0,0,0,159.12,214l11,7.33A16,16,0,0,0,194.5,212l11.77-44.36A48.07,48.07,0,0,0,248,120ZM48,199.93V40h0c42.81,35.91,86.63,45,104,47.24v65.48C134.65,155,90.84,164.07,48,199.93Zm131,8,0,.11-11-7.33V168h21.6ZM200,152H168V88h32a32,32,0,1,1,0,64Z",
+    "paperclip": "M209.66,122.34a8,8,0,0,1,0,11.32l-82.05,82a56,56,0,0,1-79.2-79.21L147.67,35.73a40,40,0,1,1,56.61,56.55L105,193A24,24,0,1,1,71,159L154.3,74.38A8,8,0,1,1,165.7,85.6L82.39,170.31a8,8,0,1,0,11.27,11.36L192.93,81A24,24,0,1,0,159,47L59.76,147.68a40,40,0,1,0,56.53,56.62l82.06-82A8,8,0,0,1,209.66,122.34Z",
+    "sticker": "M168,32H88A56.06,56.06,0,0,0,32,88v80a56.06,56.06,0,0,0,56,56h48a8.07,8.07,0,0,0,2.53-.41c26.23-8.75,76.31-58.83,85.06-85.06A8.07,8.07,0,0,0,224,136V88A56.06,56.06,0,0,0,168,32ZM48,168V88A40,40,0,0,1,88,48h80a40,40,0,0,1,40,40v40H184a56.06,56.06,0,0,0-56,56v24H88A40,40,0,0,1,48,168Zm96,35.14V184a40,40,0,0,1,40-40h19.14C191,163.5,163.5,191,144,203.14Z",
+    "file": "M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Z",
+    "chart-bar": "M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16ZM160,48h40V200H160ZM104,96h40V200H104ZM56,144H88v56H56Z",
     "x": "M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z",
     "check": "M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z",
     "caret-down": "M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z",
@@ -2702,6 +2790,7 @@ const ICONS = {
     "arrow-up-right": "M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z",
     "arrow-up": "M208.49,120.49a12,12,0,0,1-17,0L140,69V216a12,12,0,0,1-24,0V69L64.49,120.49a12,12,0,0,1-17-17l72-72a12,12,0,0,1,17,0l72,72A12,12,0,0,1,208.49,120.49Z",
     "arrow-down": "M208.49,152.49l-72,72a12,12,0,0,1-17,0l-72-72a12,12,0,0,1,17-17L116,187V40a12,12,0,0,1,24,0V187l51.51-51.52a12,12,0,0,1,17,17Z",
+    "arrow-right": "M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z",
     "star-fill": "M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z",
     "check-circle-fill": "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z",
     "telegram-logo-fill": "M228.88,26.19a9,9,0,0,0-9.16-1.57L17.06,103.93a14.22,14.22,0,0,0,2.43,27.21L72,141.45V200a15.92,15.92,0,0,0,10,14.83,15.91,15.91,0,0,0,17.51-3.73l25.32-26.26L165,220a15.88,15.88,0,0,0,10.51,4,16.3,16.3,0,0,0,5-.79,15.85,15.85,0,0,0,10.67-11.63L231.77,35A9,9,0,0,0,228.88,26.19ZM175.53,208,92.85,135.5l119-85.29Z",
@@ -2741,7 +2830,6 @@ const ICONS = {
     "rocket": "M152,224a8,8,0,0,1-8,8H112a8,8,0,0,1,0-16h32A8,8,0,0,1,152,224ZM128,112a12,12,0,1,0-12-12A12,12,0,0,0,128,112Zm95.62,43.83-12.36,55.63a16,16,0,0,1-25.51,9.11L158.51,200h-61L70.25,220.57a16,16,0,0,1-25.51-9.11L32.38,155.83a16.09,16.09,0,0,1,3.32-13.71l28.56-34.26a123.07,123.07,0,0,1,8.57-36.67c12.9-32.34,36-52.63,45.37-59.85a16,16,0,0,1,19.6,0c9.34,7.22,32.47,27.51,45.37,59.85a123.07,123.07,0,0,1,8.57,36.67l28.56,34.26A16.09,16.09,0,0,1,223.62,155.83ZM99.43,184h57.14c21.12-37.54,25.07-73.48,11.74-106.88C156.55,47.64,134.49,29,128,24c-6.51,5-28.57,23.64-40.33,53.12C74.36,110.52,78.31,146.46,99.43,184Zm-15,5.85Q68.28,160.5,64.83,132.16L48,152.36,60.36,208l.18-.13ZM208,152.36l-16.83-20.2q-3.42,28.28-19.56,57.69l23.85,18,.18.13Z",
     "trophy": "M232,64H208V48a8,8,0,0,0-8-8H56a8,8,0,0,0-8,8V64H24A16,16,0,0,0,8,80V96a40,40,0,0,0,40,40h3.65A80.13,80.13,0,0,0,120,191.61V216H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V191.58c31.94-3.23,58.44-25.64,68.08-55.58H208a40,40,0,0,0,40-40V80A16,16,0,0,0,232,64ZM48,120A24,24,0,0,1,24,96V80H48v32q0,4,.39,8Zm144-8.9c0,35.52-29,64.64-64,64.9a64,64,0,0,1-64-64V56H192ZM232,96a24,24,0,0,1-24,24h-.5a81.81,81.81,0,0,0,.5-8.9V80h24Z",
     "ticket": "M232,104a8,8,0,0,0,8-8V64a16,16,0,0,0-16-16H32A16,16,0,0,0,16,64V96a8,8,0,0,0,8,8,24,24,0,0,1,0,48,8,8,0,0,0-8,8v32a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V160a8,8,0,0,0-8-8,24,24,0,0,1,0-48ZM32,167.2a40,40,0,0,0,0-78.4V64H88V192H32Zm192,0V192H104V64H224V88.8a40,40,0,0,0,0,78.4Z",
-    "megaphone": "M248,120a48.05,48.05,0,0,0-48-48H160.2c-2.91-.17-53.62-3.74-101.91-44.24A16,16,0,0,0,32,40V200a16,16,0,0,0,26.29,12.25c37.77-31.68,77-40.76,93.71-43.3v31.72A16,16,0,0,0,159.12,214l11,7.33A16,16,0,0,0,194.5,212l11.77-44.36A48.07,48.07,0,0,0,248,120ZM48,199.93V40h0c42.81,35.91,86.63,45,104,47.24v65.48C134.65,155,90.84,164.07,48,199.93Zm131,8,0,.11-11-7.33V168h21.6ZM200,152H168V88h32a32,32,0,1,1,0,64Z",
     "question": "M140,180a12,12,0,1,1-12-12A12,12,0,0,1,140,180ZM128,72c-22.06,0-40,16.15-40,36v4a8,8,0,0,0,16,0v-4c0-11,10.77-20,24-20s24,9,24,20-10.77,20-24,20a8,8,0,0,0-8,8v8a8,8,0,0,0,16,0v-.72c18.24-3.35,32-17.9,32-35.28C168,88.15,150.06,72,128,72Zm104,56A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z",
     "paper-plane-tilt": "M227.32,28.68a16,16,0,0,0-15.66-4.08l-.15,0L19.57,82.84a16,16,0,0,0-2.49,29.8L102,154l41.3,84.87A15.86,15.86,0,0,0,157.74,248q.69,0,1.38-.06a15.88,15.88,0,0,0,14-11.51l58.2-191.94c0-.05,0-.1,0-.15A16,16,0,0,0,227.32,28.68ZM157.83,231.85l-.05.14,0-.07-40.06-82.3,48-48a8,8,0,0,0-11.31-11.31l-48,48L24.08,98.25l-.07,0,.14,0L216,40Z",
     "swatches": "M88,180a12,12,0,1,1-12-12A12,12,0,0,1,88,180Zm152-23.81V208a16,16,0,0,1-16,16H76a46.36,46.36,0,0,1-7.94-.68,44,44,0,0,1-35.43-50.95l25-143.13a15.94,15.94,0,0,1,18.47-13L130.84,26a16,16,0,0,1,12.92,18.52l-12.08,69L199.49,89a16,16,0,0,1,20.45,9.52L239,150.69A18.35,18.35,0,0,1,240,156.19ZM103,184.87,128,41.74,73.46,32l-25,143.1A28,28,0,0,0,70.9,207.57,27.29,27.29,0,0,0,91.46,203,27.84,27.84,0,0,0,103,184.87ZM116.78,195,224,156.11,204.92,104,128.5,131.7l-9.78,55.92A44.63,44.63,0,0,1,116.78,195ZM224,173.12,127.74,208H224Z",
@@ -2953,6 +3041,8 @@ function normalizeConfig(raw) {
             cover: {
                 url: str(cover.url, 2000),
                 base64: image(cover.base64),
+                focusX: num(cover.focusX, 0, 100, 50),
+                focusY: num(cover.focusY, 0, 100, 50),
                 link: pick(cover.link, ["", "website", "custom", ...Object.keys(SOCIALS)], ""),
                 linkUrl: str(cover.linkUrl, 2000)
             }
@@ -3035,6 +3125,19 @@ function normalizeConfig(raw) {
             caption: str(item.caption, 120),
             active: bool(item.active, true)
         })),
+        announcements: list(src.announcements).filter(isObj).slice(0, 12).map((item) => ({
+            id: str(item.id, 40) || uid(),
+            text: str(item.text, 120),
+            from: DateKey.valid(item.from),
+            to: DateKey.valid(item.to),
+            link: pick(item.link, ["", "quote", "website", "custom"], ""),
+            linkUrl: str(item.linkUrl, 2000),
+            active: bool(item.active, true)
+        })),
+        stats: {
+            provider: pick(obj(src.stats).provider, ["", "goatcounter", "umami"], ""),
+            site: str(obj(src.stats).site, 200).trim()
+        },
         reviews: {
             show: bool(reviews.show, true),
             url: str(reviews.url, 2000),
@@ -3545,6 +3648,7 @@ const VCard = {
             favicon.href = result.dataUrl;
         }
         ShareSheet.renderQr();
+        Card.render();   // de QR-code onder de kaart krijgt het logo
     }
 };
 VCard.preparePhotoSoon = debounce(() => VCard.preparePhoto(), 400);
@@ -3555,37 +3659,41 @@ VCard.preparePhotoSoon = debounce(() => VCard.preparePhoto(), 400);
    als raster van ronde punten, met afgeronde hoekogen en optioneel het logo.
    ========================================================================== */
 const QR = {
-    /* level: foutcorrectie "L" | "M" | "Q" | "H". Met logo minimaal "Q", want het logo dekt punten af. */
-    /* De punten van de code zonder de drie hoekogen en zonder het gat voor het logo */
-    layout(text, { level = "M", logo = false } = {}) {
+    roundSize: .3,   // doorsnede van een rond logo, als deel van de breedte (getest t/m .34: leesbaar met Q en H)
+    /* level: foutcorrectie "L" | "M" | "Q" | "H". Met logo minimaal "Q" (beter "H"), want het logo dekt punten af.
+       round: rond logo zoals de profielfoto; de punten lopen er netjes omheen. */
+    layout(text, { level = "M", logo = false, round = false } = {}) {
         const code = LeanQR.generate(text, { minCorrectionLevel: LeanQR.correction[level] });
         const n = code.size;
-        const hole = logo ? Math.max(5, Math.round(n * .2) | 1) : 0;   // oneven aantal modules, precies in het midden
-        const from = (n - hole) / 2, to = from + hole;
+        const hole = logo ? Math.max(5, Math.round(n * (round ? this.roundSize : .2)) | 1) : 0;   // oneven aantal modules, precies in het midden
+        const from = (n - hole) / 2, to = from + hole, c = n / 2;
+        const badge = hole / 2 - .25, cut = badge + .65;   // wit rondje en de afstand die de punten ervan houden
         const inEye = (x, y) => (x < 7 && y < 7) || (x >= n - 7 && y < 7) || (x < 7 && y >= n - 7);
-        const inHole = (x, y) => hole && x >= from && x < to && y >= from && y < to;
+        const inHole = (x, y) => hole > 0 && (round ? Math.hypot(x + .5 - c, y + .5 - c) < cut : x >= from && x < to && y >= from && y < to);
         const dots = [];
         for (let y = 0; y < n; y++) {
             for (let x = 0; x < n; x++) if (code.get(x, y) && !inEye(x, y) && !inHole(x, y)) dots.push([x, y]);
         }
-        return { n, dots, hole, from };
+        return { n, dots, hole, from, badge, round: hole > 0 && round };
     },
 
-    svg(text, { level = "M", logo = "" } = {}) {
-        const { n, dots: points, hole, from } = this.layout(text, { level, logo: !!logo });
-        const quiet = 3, total = n + quiet * 2;
+    svg(text, { level = "M", logo = "", round = false } = {}) {
+        const { n, dots: points, hole, from, badge: radius, round: isRound } = this.layout(text, { level, logo: !!logo, round });
+        const quiet = 3, total = n + quiet * 2, c = n / 2;
         /* Ronde punten die elkaar net raken: kleiner leest slechter (getest met jsQR en ZXing op 150–400 px) */
         const dots = points.map(([x, y]) => `M${x} ${y}.5a.5.5 0 1 0 1 0a.5.5 0 1 0-1 0`).join("");
         const eye = (x, y) =>
             `<path fill-rule="evenodd" d="M${x + 2.2} ${y}h2.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1-2.2 2.2h-2.6a2.2 2.2 0 0 1-2.2-2.2v-2.6a2.2 2.2 0 0 1 2.2-2.2z` +
             `M${x + 2.3} ${y + 1}h2.4a1.3 1.3 0 0 1 1.3 1.3v2.4a1.3 1.3 0 0 1-1.3 1.3h-2.4a1.3 1.3 0 0 1-1.3-1.3v-2.4a1.3 1.3 0 0 1 1.3-1.3z"/>` +
             `<rect x="${x + 2}" y="${y + 2}" width="3" height="3" rx=".9"/>`;
-        const clip = `qr-clip-${uid()}`;
-        const badge = hole
-            ? `<rect x="${from + .25}" y="${from + .25}" width="${hole - .5}" height="${hole - .5}" rx="${(hole * .24).toFixed(2)}" fill="#fff"/>` +
+        const clip = `qr-clip-${uid()}`, r = (radius - .55).toFixed(3);
+        const badge = !hole ? "" : isRound
+            ? `<circle cx="${c}" cy="${c}" r="${radius.toFixed(3)}" fill="#fff"/>` +
+              `<clipPath id="${clip}"><circle cx="${c}" cy="${c}" r="${r}"/></clipPath>` +
+              `<image href="${esc(logo)}" x="${(c - r).toFixed(3)}" y="${(c - r).toFixed(3)}" width="${(2 * r).toFixed(3)}" height="${(2 * r).toFixed(3)}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clip})"/>`
+            : `<rect x="${from + .25}" y="${from + .25}" width="${hole - .5}" height="${hole - .5}" rx="${(hole * .24).toFixed(2)}" fill="#fff"/>` +
               `<clipPath id="${clip}"><rect x="${from + .8}" y="${from + .8}" width="${hole - 1.6}" height="${hole - 1.6}" rx="${(hole * .18).toFixed(2)}"/></clipPath>` +
-              `<image href="${esc(logo)}" x="${from + .8}" y="${from + .8}" width="${hole - 1.6}" height="${hole - 1.6}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clip})"/>`
-            : "";
+              `<image href="${esc(logo)}" x="${from + .8}" y="${from + .8}" width="${hole - 1.6}" height="${hole - 1.6}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clip})"/>`;
         return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-quiet} ${-quiet} ${total} ${total}" role="img" aria-label="QR-code">` +
             `<rect x="${-quiet}" y="${-quiet}" width="${total}" height="${total}" fill="#fff"/>` +
             `<g fill="#16122e"><path d="${dots}"/>${eye(0, 0)}${eye(n - 7, 0)}${eye(0, n - 7)}</g>${badge}</svg>`;
@@ -4103,6 +4211,11 @@ const Gallery = {
 
 /* Liggend: de bovenste regel rechts (de eerste link) op dezelfde hoogte als de naam links.
    Gemeten in de opmaak (offsetTop), zodat kantelen en de opkomst-animatie niet meetellen. */
+/* De aankondiging die vandaag geldt: de eerste die aan staat, tekst heeft en binnen de datums valt */
+function currentNotice(config, today = Hours.now(config.hours.timezone).date) {
+    return config.announcements.find((item) => item.active !== false && item.text.trim() && (!item.from || item.from <= today) && (!item.to || today <= item.to)) || null;
+}
+
 const Align = {
     frame: 0,
     run() {
@@ -4160,11 +4273,25 @@ const Card = {
     cache: {},
 
     slots: {
+        /* Aankondiging: een label dat over de bovenrand van de kaart hangt, alleen binnen de ingestelde datums */
+        notice(config) {
+            const item = currentNotice(config);
+            if (!item) return "";
+            const inner = `<span class="announce__icon" aria-hidden="true">${icon("megaphone")}</span><span class="announce__text">${esc(item.text.trim())}</span>`;
+            const channels = QuoteForm.channels(config);
+            if (item.link === "quote" && (channels.whatsapp || channels.mail)) {
+                const quote = config.links.find((link) => link.quote && link.active !== false);
+                return `<button type="button" class="announce__pill announce__pill--go" data-action="quote"${quote ? ` data-id="${esc(quote.id)}"` : ""}>${inner}${icon("arrow-right", "announce__go")}</button>`;
+            }
+            const href = item.link === "website" ? safeUrl(config.contact.website) : item.link === "custom" ? safeUrl(item.linkUrl) : "";
+            if (href) return `<a class="announce__pill announce__pill--go" href="${esc(href)}"${isExternal(href) ? ' target="_blank" rel="noopener noreferrer"' : ""}>${inner}${icon("arrow-up-right", "announce__go")}</a>`;
+            return `<p class="announce__pill">${inner}</p>`;
+        },
         cover(config) {
             const cover = config.profile.cover;
             const src = config.visible.cover ? safeImg(cover.base64) || safeImg(cover.url) : "";
             const upgrade = cover.base64 && cover.url ? safeImg(cover.url) : "";
-            if (src) return `<img src="${esc(src)}"${upgrade ? ` data-upgrade="${esc(upgrade)}"` : ""} alt="" decoding="async"><button type="button" class="cover__zoom" data-action="zoom-cover"><span class="sr-only">Omslagfoto vergroten</span></button>`;
+            if (src) return `<img src="${esc(src)}"${upgrade ? ` data-upgrade="${esc(upgrade)}"` : ""} alt="" decoding="async" style="object-position:${cover.focusX}% ${cover.focusY}%"><button type="button" class="cover__zoom" data-action="zoom-cover"><span class="sr-only">Omslagfoto vergroten</span></button>`;
             return `<span class="ink ink--p" style="--i:0"></span><span class="ink ink--s" style="--i:1"></span><span class="ink ink--t" style="--i:2"></span><span class="cover__raster"></span>`;
         },
 
@@ -4362,8 +4489,9 @@ const Card = {
             if (!config.visible.handoff) return "";
             const url = shareUrl();
             if (!/^https?:/i.test(url)) return "";
+            const logo = state.photo ? state.photo.dataUrl : "";
             let svg;
-            try { svg = QR.svg(url, { level: "M" }); } catch (error) { return ""; }
+            try { svg = QR.svg(url, { level: logo ? "Q" : "M", logo, round: config.profile.photo.shape === "circle" }); } catch (error) { return ""; }
             return `
                 <button type="button" class="handoff__mini" data-action="handoff" aria-expanded="false" aria-controls="handoff-pop">
                     <span class="handoff__qr" aria-hidden="true">${svg}</span><span class="sr-only">QR-code om deze kaart op je telefoon te openen</span>
@@ -4419,6 +4547,7 @@ const Card = {
         links() { if (QuickPop.isOpen && QuickPop.kind.startsWith("link:")) QuickPop.close(); },
         more(node) { node.classList.toggle("is-open", state.ui.moreOpen); },
         foot(node) { $$(".thememenu", node).forEach((menu) => Menu.bindHover(menu)); },
+        notice(node) { const tilt = $("#tilt"); if (tilt) tilt.classList.toggle("has-notice", !node.hidden); },
         toolbar(node) { $$(".thememenu", node).forEach((menu) => Menu.bindHover(menu)); },
         handoff(node) {
             const mini = $(".handoff__mini", node);
@@ -4622,6 +4751,7 @@ const Sheets = {
 const ShareSheet = {
     mode: "link",
     svg: "",
+    logo: true,   // logo in het midden van de QR-code (alleen bij de link; een contact-QR is daar te vol voor)
 
     texts() {
         const config = state.config, name = displayName(config), company = config.profile.company;
@@ -4640,6 +4770,11 @@ const ShareSheet = {
                 </div>
                 <div class="qr" id="qr"></div>
                 <p class="qr-caption" id="qr-caption"></p>
+                <label class="qr-logo" id="qr-logo" hidden>
+                    <input type="checkbox" data-action="qr-logo"${this.logo ? " checked" : ""}>
+                    <span class="qr-logo__box" aria-hidden="true">${icon("check")}</span>
+                    <span>Logo in het midden</span>
+                </label>
                 <div class="linkbar">
                     <span class="linkbar__url">${esc(prettyUrl(url))}</span>
                     <button type="button" class="btn btn--primary btn--sm" data-action="copy-link">${icon("copy")}Kopieer link</button>
@@ -4656,20 +4791,25 @@ const ShareSheet = {
                         <button type="button" class="btn btn--soft btn--sm" data-action="download-qr" data-format="png">${icon("image")}Afbeelding (PNG)</button>
                         <button type="button" class="btn btn--soft btn--sm" data-action="download-qr" data-format="svg">${icon("download-simple")}Vector (SVG)</button>
                         <button type="button" class="btn btn--soft btn--sm" data-action="download-qr" data-format="pdf">${icon("file-pdf")}A4 om te printen</button>
+                        <button type="button" class="btn btn--soft btn--sm" data-action="download-qr" data-format="stickers">${icon("sticker")}Stickervel (A4)</button>
                     </div>
                 </div>`
         });
+        Stats.track("Delen");
         this.renderQr();
     },
+
+    /* Met logo: rond als de profielfoto rond is, en foutcorrectie H (blijft leesbaar met een kras of vlek) */
+    withLogo() { return this.mode !== "contact" && this.logo !== false && !!state.photo; },
 
     renderQr() {
         const host = $("#qr");
         if (!host) return;
-        const contact = this.mode === "contact";
+        const contact = this.mode === "contact", logo = this.withLogo();
         try {
             this.svg = contact
                 ? QR.svg(VCard.build(state.config, { compact: true }), { level: "L" })
-                : QR.svg(shareUrl(), { level: "Q", logo: state.photo ? state.photo.dataUrl : "" });
+                : QR.svg(shareUrl(), { level: logo ? "H" : "M", logo: logo ? state.photo.dataUrl : "", round: state.config.profile.photo.shape === "circle" });
             host.innerHTML = this.svg;
         } catch (error) {
             this.svg = "";
@@ -4679,6 +4819,8 @@ const ShareSheet = {
         $("#qr-caption").textContent = contact
             ? "Scan met de camera om het contact direct op te slaan. Werkt ook zonder internet."
             : "Scan met de camera om deze kaart te openen.";
+        const toggle = $("#qr-logo");
+        if (toggle) toggle.hidden = contact || !state.photo;
         $$('[data-action="qr-mode"]').forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.mode === this.mode)));
     },
 
@@ -4690,36 +4832,77 @@ const ShareSheet = {
         }
     },
 
-    /* PNG (2048 px), SVG (vector) of een A4 om te printen (PDF met de code als vector) */
+    /* PNG (2048 px), SVG (vector), een A4 om te printen of een stickervel (PDF's met de code als vector) */
     async downloadQr(format = "png") {
         if (!this.svg) return;
         const base = `qr-${slug(displayName(state.config)).toLowerCase()}-${this.mode}`;
         try {
             if (format === "svg") downloadBlob(`${base}.svg`, new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n${this.svg.replace("<svg ", '<svg width="1000" height="1000" ')}`], { type: "image/svg+xml" }));
             else if (format === "pdf") downloadBlob(`${base}-a4.pdf`, await QrPdf.build(this.mode));
+            else if (format === "stickers") downloadBlob(`${base}-stickervel.pdf`, await QrPdf.stickers(this.mode));
             else downloadBlob(`${base}.png`, await QR.png(this.svg, 2048));
-            toast(format === "pdf" ? "A4 om te printen gedownload" : "QR-code gedownload");
+            toast(format === "pdf" ? "A4 om te printen gedownload" : format === "stickers" ? "Stickervel gedownload" : "QR-code gedownload");
         } catch (error) {
             toast("De QR-code kon niet worden gedownload.", { tone: "error" });
         }
     }
 };
 
-/* Een A4 om te printen (toonbank, etalage, beurs): kop, de QR-code als vector en naam en adres van de kaart.
-   De achtergrond met tekst is een afbeelding van 200 dpi, de code zelf blijft scherp op elk formaat. */
+/* PDF's om te printen. De achtergrond met tekst is een afbeelding van 200 dpi; de QR-code zelf is een vector
+   (Form XObject), dus scherp op elk formaat. Een stickervel gebruikt dezelfde code twaalf keer. */
 const QrPdf = {
-    async build(mode = "link") {
-        const config = state.config, contact = mode === "contact";
-        const W = 595.28, H = 841.89, k = 200 / 72;   // A4 in punten, tekenen op 200 dpi
-        const logo = !contact && state.photo ? state.photo.dataUrl : "";
-        const qr = QR.layout(contact ? VCard.build(config, { compact: true }) : shareUrl(), { level: contact ? "L" : "Q", logo: !!logo });
-        const name = displayName(config), company = config.profile.company && config.profile.company !== name ? config.profile.company : "";
-        const box = { x: (W - 330) / 2, y: 280, size: 330 }, inner = 300, q = { x: (W - inner) / 2, y: box.y + 15 }, m = inner / qr.n;
+    f: (v) => v.toFixed(2),
+    bytes: (dataUrl) => Uint8Array.from(atob(dataUrl.split(",")[1]), (ch) => ch.charCodeAt(0)),
+    circle(cx, cy, r) {
+        const c = r * .5523, f = this.f;
+        return `${f(cx + r)} ${f(cy)} m ${f(cx + r)} ${f(cy + c)} ${f(cx + c)} ${f(cy + r)} ${f(cx)} ${f(cy + r)} c ` +
+            `${f(cx - c)} ${f(cy + r)} ${f(cx - r)} ${f(cy + c)} ${f(cx - r)} ${f(cy)} c ` +
+            `${f(cx - r)} ${f(cy - c)} ${f(cx - c)} ${f(cy - r)} ${f(cx)} ${f(cy - r)} c ` +
+            `${f(cx + c)} ${f(cy - r)} ${f(cx + r)} ${f(cy - c)} ${f(cx + r)} ${f(cy)} c h `;
+    },
+    /* afgeronde rechthoek; x en top gemeten vanaf linksboven, Y zet om naar PDF (dat telt van onder) */
+    rounded(x, top, w, h, r, Y) {
+        const b = Y(top + h), t = Y(top), c = r * .5523, f = this.f;
+        return `${f(x + r)} ${f(b)} m ${f(x + w - r)} ${f(b)} l ${f(x + w - r + c)} ${f(b)} ${f(x + w)} ${f(b + r - c)} ${f(x + w)} ${f(b + r)} c ` +
+            `${f(x + w)} ${f(t - r)} l ${f(x + w)} ${f(t - r + c)} ${f(x + w - r + c)} ${f(t)} ${f(x + w - r)} ${f(t)} c ` +
+            `${f(x + r)} ${f(t)} l ${f(x + r - c)} ${f(t)} ${f(x)} ${f(t - r + c)} ${f(x)} ${f(t - r)} c ` +
+            `${f(x)} ${f(b + r)} l ${f(x)} ${f(b + r - c)} ${f(x + r - c)} ${f(b)} ${f(x + r)} ${f(b)} c h `;
+    },
 
-        /* 1. achtergrond: merkkleuren, kop, naam en adres */
+    /* De code (punten, hoekogen en logo) als tekening van size × size punt, oorsprong linksonder */
+    async code(mode, size) {
+        const config = state.config, contact = mode === "contact";
+        const logo = !contact && ShareSheet.logo !== false && state.photo ? state.photo.dataUrl : "";
+        const qr = QR.layout(contact ? VCard.build(config, { compact: true }) : shareUrl(), { level: contact ? "L" : logo ? "H" : "M", logo: !!logo, round: config.profile.photo.shape === "circle" });
+        const m = size / qr.n, f = this.f, Y = (y) => size - y;
+        let draw = "0.086 0.071 0.18 rg\n";
+        draw += qr.dots.map(([x, y]) => this.circle((x + .5) * m, Y((y + .5) * m), m / 2)).join("") + "f\n";
+        [[0, 0], [qr.n - 7, 0], [0, qr.n - 7]].forEach(([ex, ey]) => {
+            const x = ex * m, top = ey * m;
+            draw += this.rounded(x, top, 7 * m, 7 * m, 2.2 * m, Y) + this.rounded(x + m, top + m, 5 * m, 5 * m, 1.3 * m, Y) + "f*\n";
+            draw += this.rounded(x + 2 * m, top + 2 * m, 3 * m, 3 * m, .9 * m, Y) + "f\n";
+        });
+        const images = [];
+        if (logo && qr.hole) {
+            const image = await loadImage(logo);
+            images.push({ name: "Logo", bytes: this.bytes(logo), width: image.naturalWidth, height: image.naturalHeight });
+            if (qr.round) {
+                const c = qr.n / 2 * m, R = qr.badge * m, r = (qr.badge - .55) * m;
+                draw += `1 1 1 rg ${this.circle(c, Y(c), R)}f\n`;
+                draw += `q ${this.circle(c, Y(c), r)}W n ${f(2 * r)} 0 0 ${f(2 * r)} ${f(c - r)} ${f(Y(c) - r)} cm /Logo Do Q\n`;
+            } else {
+                const from = qr.from, hole = qr.hole, lx = (from + .8) * m, ls = (hole - 1.6) * m;
+                draw += `1 1 1 rg ${this.rounded((from + .25) * m, (from + .25) * m, (hole - .5) * m, (hole - .5) * m, hole * .24 * m, Y)}f\n`;
+                draw += `q ${this.rounded(lx, lx, ls, ls, hole * .18 * m, Y)}W n ${f(ls)} 0 0 ${f(ls)} ${f(lx)} ${f(Y(lx + ls))} cm /Logo Do Q\n`;
+            }
+        }
+        return { name: "Code", size, content: draw, images };
+    },
+
+    /* Witte pagina op 200 dpi om tekst en kleur op te tekenen; wordt de achtergrondafbeelding */
+    async page(W, H) {
         if (document.fonts && document.fonts.ready) await document.fonts.ready;
-        const css = getComputedStyle(document.documentElement), ink = (name) => `rgb(${css.getPropertyValue(name).trim().split(/\s+/).join(",")})`;
-        const display = css.getPropertyValue("--font-display").trim() || "sans-serif", body = getComputedStyle(document.body).fontFamily || "sans-serif";
+        const k = 200 / 72, css = getComputedStyle(document.documentElement);
         const canvas = document.createElement("canvas");
         canvas.width = Math.round(W * k);
         canvas.height = Math.round(H * k);
@@ -4727,22 +4910,38 @@ const QrPdf = {
         ctx.scale(k, k);
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, W, H);
+        return {
+            ctx,
+            ink: (name) => `rgb(${css.getPropertyValue(name).trim().split(/\s+/).join(",")})`,
+            display: css.getPropertyValue("--font-display").trim() || "sans-serif",
+            body: getComputedStyle(document.body).fontFamily || "sans-serif",
+            line(text, x, y, size, weight, color, family, max = W - 120) {
+                ctx.font = `${weight} ${size}px ${family}`;
+                const width = ctx.measureText(text).width;
+                if (width > max) ctx.font = `${weight} ${size * max / width}px ${family}`;
+                ctx.fillStyle = color;
+                ctx.textAlign = "center";
+                ctx.fillText(text, x, y);
+            },
+            image: () => ({ name: "Page", bytes: QrPdf.bytes(canvas.toDataURL("image/jpeg", .92)), width: canvas.width, height: canvas.height })
+        };
+    },
+
+    /* Een A4 om te printen (toonbank, etalage, beurs): kop, de QR-code en naam en adres van de kaart */
+    async build(mode = "link") {
+        const config = state.config, contact = mode === "contact", f = this.f;
+        const W = 595.28, H = 841.89;
+        const name = displayName(config), company = config.profile.company && config.profile.company !== name ? config.profile.company : "";
+        const box = { x: (W - 330) / 2, y: 280, size: 330 }, inner = 300, q = { x: (W - inner) / 2, y: box.y + 15 };
+        const p = await this.page(W, H), ctx = p.ctx;
         [["--p", 70, 40, 120], ["--s", 215, -10, 70], ["--t", 535, 35, 125]].forEach(([color, x, y, r]) => {
-            ctx.fillStyle = ink(color);
+            ctx.fillStyle = p.ink(color);
             ctx.beginPath();
             ctx.arc(x, y, r, 0, Math.PI * 2);
             ctx.fill();
         });
-        const line = (text, y, size, weight, color, family) => {
-            ctx.font = `${weight} ${size}px ${family}`;
-            const width = ctx.measureText(text).width, max = W - 120;
-            if (width > max) ctx.font = `${weight} ${size * max / width}px ${family}`;
-            ctx.fillStyle = color;
-            ctx.textAlign = "center";
-            ctx.fillText(text, W / 2, y);
-        };
-        line(contact ? "Scan en bewaar" : "Scan mij", 222, 54, 800, "#16122e", display);
-        line(contact ? `Zo staat ${name} direct in je contacten` : "voor de digitale visitekaart van", 256, 17, 500, "#5b5675", body);
+        p.line(contact ? "Scan en bewaar" : "Scan mij", W / 2, 222, 54, 800, "#16122e", p.display);
+        p.line(contact ? `Zo staat ${name} direct in je contacten` : "voor de digitale visitekaart van", W / 2, 256, 17, 500, "#5b5675", p.body);
         ctx.fillStyle = "#ffffff";
         ctx.strokeStyle = "#dcd8ea";
         ctx.lineWidth = 1.5;
@@ -4750,56 +4949,46 @@ const QrPdf = {
         ctx.roundRect(box.x, box.y, box.size, box.size, 22);
         ctx.fill();
         ctx.stroke();
-        line(name, 672, 30, 800, "#16122e", display);
-        if (company) line(company, 702, 17, 600, "#5b5675", body);
-        if (!contact) line(prettyUrl(shareUrl()), company ? 736 : 708, 13, 500, "#8a85a3", body);
+        p.line(name, W / 2, 672, 30, 800, "#16122e", p.display);
+        if (company) p.line(company, W / 2, 702, 17, 600, "#5b5675", p.body);
+        if (!contact) p.line(prettyUrl(shareUrl()), W / 2, company ? 736 : 708, 13, 500, "#8a85a3", p.body);
         const bar = ctx.createLinearGradient(W / 2 - 120, 0, W / 2 + 120, 0);
-        bar.addColorStop(0, ink("--p"));
-        bar.addColorStop(.5, ink("--s"));
-        bar.addColorStop(1, ink("--t"));
+        bar.addColorStop(0, p.ink("--p"));
+        bar.addColorStop(.5, p.ink("--s"));
+        bar.addColorStop(1, p.ink("--t"));
         ctx.fillStyle = bar;
         ctx.beginPath();
         ctx.roundRect(W / 2 - 120, 790, 240, 6, 3);
         ctx.fill();
-        const bytes = (dataUrl) => Uint8Array.from(atob(dataUrl.split(",")[1]), (ch) => ch.charCodeAt(0));
-        const images = [{ name: "Page", bytes: bytes(canvas.toDataURL("image/jpeg", .92)), width: canvas.width, height: canvas.height }];
-
-        /* 2. de code zelf als vector (punten, hoekogen, logo in het midden) */
-        const f = (v) => v.toFixed(2), Y = (y) => H - y;   // PDF telt van onder naar boven
-        const circle = (cx, cy, r) => {
-            const c = r * .5523;
-            return `${f(cx + r)} ${f(cy)} m ${f(cx + r)} ${f(cy + c)} ${f(cx + c)} ${f(cy + r)} ${f(cx)} ${f(cy + r)} c ` +
-                `${f(cx - c)} ${f(cy + r)} ${f(cx - r)} ${f(cy + c)} ${f(cx - r)} ${f(cy)} c ` +
-                `${f(cx - r)} ${f(cy - c)} ${f(cx - c)} ${f(cy - r)} ${f(cx)} ${f(cy - r)} c ` +
-                `${f(cx + c)} ${f(cy - r)} ${f(cx + r)} ${f(cy - c)} ${f(cx + r)} ${f(cy)} c h `;
-        };
-        const rounded = (x, top, w, h, r) => {   // linksboven in paginacoördinaten
-            const b = Y(top + h), t = Y(top), c = r * .5523;
-            return `${f(x + r)} ${f(b)} m ${f(x + w - r)} ${f(b)} l ${f(x + w - r + c)} ${f(b)} ${f(x + w)} ${f(b + r - c)} ${f(x + w)} ${f(b + r)} c ` +
-                `${f(x + w)} ${f(t - r)} l ${f(x + w)} ${f(t - r + c)} ${f(x + w - r + c)} ${f(t)} ${f(x + w - r)} ${f(t)} c ` +
-                `${f(x + r)} ${f(t)} l ${f(x + r - c)} ${f(t)} ${f(x)} ${f(t - r + c)} ${f(x)} ${f(t - r)} c ` +
-                `${f(x)} ${f(b + r)} l ${f(x)} ${f(b + r - c)} ${f(x + r - c)} ${f(b)} ${f(x + r)} ${f(b)} c h `;
-        };
-        let draw = `q ${f(W)} 0 0 ${f(H)} 0 0 cm /Page Do Q\n0.086 0.071 0.18 rg\n`;
-        draw += qr.dots.map(([x, y]) => circle(q.x + (x + .5) * m, Y(q.y + (y + .5) * m), m / 2)).join("") + "f\n";
-        [[0, 0], [qr.n - 7, 0], [0, qr.n - 7]].forEach(([ex, ey]) => {
-            const x = q.x + ex * m, top = q.y + ey * m;
-            draw += rounded(x, top, 7 * m, 7 * m, 2.2 * m) + rounded(x + m, top + m, 5 * m, 5 * m, 1.3 * m) + "f*\n";
-            draw += rounded(x + 2 * m, top + 2 * m, 3 * m, 3 * m, .9 * m) + "f\n";
-        });
-        if (logo && qr.hole) {
-            const image = await loadImage(logo);
-            images.push({ name: "Logo", bytes: bytes(logo), width: image.naturalWidth, height: image.naturalHeight });
-            const from = qr.from, hole = qr.hole;
-            draw += `1 1 1 rg ${rounded(q.x + (from + .25) * m, q.y + (from + .25) * m, (hole - .5) * m, (hole - .5) * m, hole * .24 * m)}f\n`;
-            const lx = q.x + (from + .8) * m, ly = q.y + (from + .8) * m, ls = (hole - 1.6) * m;
-            draw += `q ${rounded(lx, ly, ls, ls, hole * .18 * m)}W n ${f(ls)} 0 0 ${f(ls)} ${f(lx)} ${f(Y(ly + ls))} cm /Logo Do Q\n`;
-        }
-        return this.document({ width: W, height: H, content: draw, images });
+        const code = await this.code(mode, inner);
+        const draw = `q ${f(W)} 0 0 ${f(H)} 0 0 cm /Page Do Q\nq 1 0 0 1 ${f(q.x)} ${f(H - q.y - inner)} cm /Code Do Q\n`;
+        return this.document({ width: W, height: H, content: draw, images: [p.image(), ...code.images], forms: [code] });
     },
 
-    /* Een PDF van één pagina: afbeeldingen als JPEG (DCTDecode), de rest als tekenopdrachten */
-    document({ width, height, content, images }) {
+    /* Stickervel: 12 stickers van 6 × 6 cm (3 × 4) met snijlijnen; de code 4 × 4 cm, met "Scan mij" en de naam */
+    async stickers(mode = "link") {
+        const config = state.config, contact = mode === "contact", f = this.f;
+        const W = 595.28, H = 841.89, mm = 72 / 25.4, Y = (v) => H - v;
+        const cols = 3, rows = 4, cell = 60 * mm, gap = 5 * mm, size = 40 * mm;
+        const left = (W - (cols * cell + (cols - 1) * gap)) / 2, top = 30 * mm;
+        const cells = [];
+        for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) cells.push({ x: left + col * (cell + gap), y: top + row * (cell + gap) });
+        const p = await this.page(W, H), name = displayName(config);
+        p.line("Stickervel: 12 QR-codes van 6 × 6 cm", W / 2, 15 * mm, 16, 800, "#16122e", p.display);
+        p.line("Print op ware grootte (100 %, niet ‘passend maken’) en knip of snijd langs de stippellijnen.", W / 2, 21.5 * mm, 9.5, 500, "#5b5675", p.body);
+        cells.forEach(({ x, y }) => {
+            p.line(contact ? "Scan en bewaar" : "Scan mij", x + cell / 2, y + 51.5 * mm, 12.5, 800, "#16122e", p.display, cell - 8 * mm);
+            p.line(name, x + cell / 2, y + 56.5 * mm, 7.5, 600, "#5b5675", p.body, cell - 8 * mm);
+        });
+        const code = await this.code(mode, size);
+        let draw = `q ${f(W)} 0 0 ${f(H)} 0 0 cm /Page Do Q\n`;
+        draw += `q 0.74 0.72 0.82 RG 0.6 w [3 2.2] 0 d\n${cells.map(({ x, y }) => this.rounded(x, y, cell, cell, 4 * mm, Y)).join("")}S Q\n`;
+        draw += cells.map(({ x, y }) => `q 1 0 0 1 ${f(x + (cell - size) / 2)} ${f(Y(y + 5 * mm + size))} cm /Code Do Q\n`).join("");
+        return this.document({ width: W, height: H, content: draw, images: [p.image(), ...code.images], forms: [code] });
+    },
+
+    /* Een PDF van één pagina: afbeeldingen als JPEG (DCTDecode), tekeningen als Form XObject, de rest als tekenopdrachten */
+    document({ width, height, content, images, forms = [] }) {
         const encoder = new TextEncoder(), chunks = [], offsets = [];
         let length = 0;
         const push = (data) => { const bytes = typeof data === "string" ? encoder.encode(data) : data; chunks.push(bytes); length += bytes.length; };
@@ -4809,12 +4998,17 @@ const QrPdf = {
             if (stream) { push("stream\n"); push(stream); push("\nendstream\n"); }
             push("endobj\n");
         };
-        push("%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n");
-        const contents = 4 + images.length;
+        const imageId = (i) => 4 + i, formId = (i) => 4 + images.length + i, contents = 4 + images.length + forms.length;
+        const ref = (name) => `/${name} ${imageId(images.findIndex((image) => image.name === name))} 0 R`;
+        push("%PDF-1.4\n%âãÏÓ\n");
         object(1, "<< /Type /Catalog /Pages 2 0 R >>");
         object(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
-        object(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${width} ${height}] /Resources << /XObject << ${images.map((image, i) => `/${image.name} ${4 + i} 0 R`).join(" ")} >> >> /Contents ${contents} 0 R >>`);
-        images.forEach((image, i) => object(4 + i, `<< /Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${image.bytes.length} >>`, image.bytes));
+        object(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${width} ${height}] /Resources << /XObject << ${[...images.map((image) => ref(image.name)), ...forms.map((form, i) => `/${form.name} ${formId(i)} 0 R`)].join(" ")} >> >> /Contents ${contents} 0 R >>`);
+        images.forEach((image, i) => object(imageId(i), `<< /Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${image.bytes.length} >>`, image.bytes));
+        forms.forEach((form, i) => {
+            const body = encoder.encode(form.content), s = this.f(form.size);
+            object(formId(i), `<< /Type /XObject /Subtype /Form /BBox [0 0 ${s} ${s}] /Resources << /XObject << ${form.images.map((image) => ref(image.name)).join(" ")} >> >> /Length ${body.length} >>`, body);
+        });
         const body = encoder.encode(content);
         object(contents, `<< /Length ${body.length} >>`, body);
         const xref = length, count = contents + 1;
@@ -4842,7 +5036,9 @@ const Cookies = {
         node.setAttribute("aria-label", "Cookies");
         node.innerHTML = `
             <p class="cookies__head">${icon("cookie")}<strong>Cookies</strong></p>
-            <p class="cookies__text">Geen tracking- of advertentiecookies. Alleen je eigen keuzes (weergave en lettergrootte) worden in je browser bewaard. Het lettertype komt van Google Fonts.</p>
+            <p class="cookies__text">${Stats.on
+                ? "Geen tracking- of advertentiecookies. We tellen alleen anoniem hoe vaak de kaart bekeken wordt en welke knoppen gebruikt worden, zonder cookies. Je keuzes (weergave en lettergrootte) blijven in je browser; het lettertype komt van Google Fonts."
+                : "Geen tracking- of advertentiecookies. Alleen je eigen keuzes (weergave en lettergrootte) worden in je browser bewaard. Het lettertype komt van Google Fonts."}</p>
             <button type="button" class="btn btn--primary btn--sm" data-action="cookies-ok">Oké, prima</button>`;
         document.body.append(node);
         requestAnimationFrame(() => requestAnimationFrame(() => node.classList.add("is-in")));
@@ -4857,6 +5053,70 @@ const Cookies = {
 };
 
 /* Computer: met de muis even op Deel blijven = het deelvenster gaat al open */
+/* Statistiek zonder cookies: GoatCounter of Umami telt bezoeken en kliks op de knoppen. Staat standaard uit.
+   Telt niet tijdens het bewerken en niet bij bezoekers die "niet volgen" aan hebben (Do Not Track / GPC). */
+const Stats = {
+    on: false,
+    provider: "",
+    setup(stats) {
+        const site = stats.site.trim();
+        if (stats.provider === "goatcounter") {
+            const match = site.match(/^(?:https:\/\/)?([a-z0-9][a-z0-9-]{0,62})(?:\.goatcounter\.com)?(?:\/count)?\/?$/i);
+            return match ? { src: "https://gc.zgo.at/count.js", data: { goatcounter: `https://${match[1].toLowerCase()}.goatcounter.com/count` } } : null;
+        }
+        if (stats.provider === "umami") {
+            return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(site) ? { src: "https://cloud.umami.is/script.js", data: { websiteId: site } } : null;
+        }
+        return null;
+    },
+    start() {
+        const stats = state.config.stats;
+        if (this.on || !stats.provider || /^(1|true|ja|yes)$/i.test(params.get(APP.editParam) || "")) return;
+        if (navigator.doNotTrack === "1" || window.doNotTrack === "1" || navigator.globalPrivacyControl === true) return;
+        const setup = this.setup(stats);
+        if (!setup) return;
+        const script = document.createElement("script");
+        script.async = true;
+        script.src = setup.src;
+        Object.entries(setup.data).forEach(([key, value]) => { script.dataset[key] = value; });
+        document.head.append(script);
+        this.on = true;
+        this.provider = stats.provider;
+        document.addEventListener("click", (event) => this.track(this.nameFor(event.target)), true);
+    },
+    track(name) {
+        if (!this.on || !name || document.body.classList.contains("is-editing")) return;
+        try {
+            if (this.provider === "goatcounter" && window.goatcounter && typeof window.goatcounter.count === "function") window.goatcounter.count({ path: name, title: name, event: true });
+            else if (this.provider === "umami" && window.umami && typeof window.umami.track === "function") window.umami.track(name);
+        } catch (error) { /* statistiek mag de kaart nooit hinderen */ }
+    },
+    /* Een leesbare naam voor de klik: "WhatsApp", "Bellen", "Social: Instagram", "Link: Bekijk de website" … */
+    nameFor(target) {
+        const el = target && target.closest ? target.closest("a[href], button") : null;
+        if (!el || el.closest(".editor")) return "";   // klikken in de editor tellen niet
+        const text = (node) => (node ? node.textContent.replace(/\s+/g, " ").trim() : "");
+        if (el.matches(".social")) return `Social: ${el.getAttribute("aria-label")}`;
+        if (el.matches('[data-action="save-contact"]')) return "Opslaan in contacten";
+        if (el.matches(".review")) return "Review";
+        if (el.matches(".announce__pill")) return "Aankondiging";
+        if (el.matches(".zoom__link")) return `Fotoknop: ${text($("strong", el))}`;
+        if (el.matches('[data-action="download-qr"]')) return `QR gedownload (${el.dataset.format})`;
+        if (el.matches('[data-action="copy-link"]')) return "Link gekopieerd";
+        if (el.tagName !== "A") return "";
+        const href = el.getAttribute("href") || "";
+        if (/^tel:/i.test(href)) return "Bellen";
+        if (/^mailto:/i.test(href)) return el.closest(".share-grid") ? "Gedeeld via e-mail" : "Mail";
+        if (/^https:\/\/(wa\.me|api\.whatsapp\.com)\//i.test(href)) return el.closest(".share-grid") ? "Gedeeld via WhatsApp" : "WhatsApp";
+        if (/^https:\/\/(maps\.apple\.com|www\.google\.[a-z.]+\/maps|maps\.google\.)/i.test(href)) return "Route";
+        if (el.closest(".more")) return `Handige link: ${text($(".more__title", el)) || prettyUrl(href)}`;
+        const pop = el.closest(".qa-pop");
+        if (pop) return `Link: ${text($(".qa-pop__label", pop)) || prettyUrl(href)}`;
+        if (el.closest(".links")) return `Link: ${text($(".link__title", el)) || prettyUrl(href)}`;
+        return isExternal(href) ? `Link: ${prettyUrl(href)}` : "";
+    }
+};
+
 /* Alleen bij echt bewegen met de muis. Staat de muis toevallig al op die plek (na het sluiten van een venster
    of van de editor), dan gebeurt er niets. Na een keer openen (of zelf klikken) pas weer als de muis eerst
    van de knop af is geweest: anders gaat het venster na Escape meteen weer open. */
@@ -4925,6 +5185,8 @@ const Install = {
 const QuoteForm = {
     draft: {},
     via: "",
+    file: null,     // het gekozen logo of ontwerp; blijft alleen in deze browser
+    thumb: "",
     channels(config) {
         return { whatsapp: digits(config.contact.whatsapp.number).replace(/^\+/, ""), mail: config.contact.email.address.trim() };
     },
@@ -4949,24 +5211,79 @@ const QuoteForm = {
                         <label class="field"><span class="field__label">Nodig op (optioneel)</span><input class="input" type="date" name="date" min="${today}" value="${esc(draft.date || "")}"></label>
                     </div>
                     <label class="field"><span class="field__label">Toelichting (optioneel)</span><textarea class="textarea" name="notes" rows="3" maxlength="600" placeholder="Bijv. kleur, maten, tekst of logo">${esc(draft.notes || "")}</textarea></label>
+                    <div class="field filepick">
+                        <span class="field__label" id="quote-file-label">Logo of ontwerp (optioneel)</span>
+                        <label class="filepick__btn">
+                            <input class="filepick__input" type="file" name="file" accept="image/*,.pdf,.ai,.eps,.svg,.psd,.cdr,.zip" aria-labelledby="quote-file-label" aria-describedby="quote-file-hint">
+                            ${icon("paperclip")}<span class="filepick__cta">Kies een bestand</span>
+                        </label>
+                        <div class="filepick__chosen" id="quote-file" hidden></div>
+                        <span class="field__hint" id="quote-file-hint">Na je aanvraag stuur je het bestand mee in hetzelfde WhatsApp-gesprek of dezelfde mail. De kaart laat zien hoe.</span>
+                    </div>
                     <label class="field"><span class="field__label">Je naam (optioneel)</span><input class="input" type="text" name="name" autocomplete="name" maxlength="80" value="${esc(draft.name || "")}"></label>
                     <p class="quote__error" id="quote-error" role="alert" hidden></p>
                     <div class="stack">
                         ${whatsapp ? `<button type="submit" class="btn btn--primary btn--block" data-via="whatsapp">${icon("whatsapp-logo")}Verstuur via WhatsApp</button>` : ""}
                         ${mail ? `<button type="submit" class="btn ${whatsapp ? "btn--soft" : "btn--primary"} btn--block" data-via="mail">${icon("envelope-simple")}Verstuur via e-mail</button>` : ""}
                     </div>
-                    <p class="field__hint quote__hint">Een logo of ontwerp stuur je daarna gewoon mee in WhatsApp of als bijlage bij je mail.</p>
                     ${href ? `<p class="quote__alt">Liever het uitgebreide formulier? <a href="${esc(href)}" target="_blank" rel="noopener noreferrer">Naar de website</a></p>` : ""}
                 </form>`
         });
         const form = $("#quote-form");
         if (!form) return;
+        Stats.track("Offerte geopend");
+        const input = $('input[name="file"]', form);
+        if (this.file) {
+            try { const transfer = new DataTransfer(); transfer.items.add(this.file); input.files = transfer.files; } catch (error) { /* oudere browser: het bestand blijft wel onthouden */ }
+            this.showFile();
+        }
+        input.addEventListener("change", () => this.pick(input.files && input.files[0]));
         form.addEventListener("click", (event) => { const button = event.target.closest("[data-via]"); if (button) this.via = button.dataset.via; });
-        form.addEventListener("input", () => { this.draft = Object.fromEntries(new FormData(form)); });
+        form.addEventListener("input", (event) => { if (event.target !== input) this.draft = this.values(form); });
         form.addEventListener("submit", (event) => {
             event.preventDefault();
             this.send((event.submitter && event.submitter.dataset.via) || this.via || (whatsapp ? "whatsapp" : "mail"));
         });
+    },
+    values(form) {
+        const data = Object.fromEntries(new FormData(form));
+        delete data.file;
+        return data;
+    },
+    sizeText(bytes) {
+        return bytes < 1048576 ? `${Math.max(1, Math.round(bytes / 1024))} kB` : `${(bytes / 1048576).toFixed(1).replace(".", ",")} MB`;
+    },
+    pick(file) {
+        if (file && file.size > 100 * 1048576) {
+            toast("Dit bestand is groter dan 100 MB. Stuur het liever via WeTransfer.", { tone: "error", duration: 4600 });
+            const input = $('#quote-form input[name="file"]');
+            if (input) input.value = "";
+            file = null;
+        }
+        if (this.thumb) URL.revokeObjectURL(this.thumb);
+        this.file = file || null;
+        this.thumb = file && /^image\/(png|jpe?g|gif|webp|avif|svg\+xml)$/i.test(file.type) ? URL.createObjectURL(file) : "";
+        this.showFile();
+    },
+    fileHtml(removable) {
+        const file = this.file;
+        if (!file) return "";
+        return `${this.thumb ? `<img class="filepick__thumb" src="${this.thumb}" alt="">` : `<span class="filepick__thumb filepick__thumb--icon" aria-hidden="true">${icon("file")}</span>`}
+            <span class="filepick__name"><strong>${esc(file.name)}</strong><small>${this.sizeText(file.size)}</small></span>
+            ${removable ? `<button type="button" class="icon-btn icon-btn--quiet" data-action="quote-file-clear" aria-label="Bestand ${esc(file.name)} weghalen">${icon("x")}</button>` : ""}`;
+    },
+    showFile() {
+        const box = $("#quote-file"), cta = $("#quote-form .filepick__cta");
+        if (!box) return;
+        box.hidden = !this.file;
+        box.innerHTML = this.fileHtml(true);
+        if (cta) cta.textContent = this.file ? "Ander bestand kiezen" : "Kies een bestand";
+    },
+    clearFile() {
+        const input = $('#quote-form input[name="file"]');
+        if (input) input.value = "";
+        this.pick(null);
+        if (input) input.focus();
     },
     dateText(key) {
         try { return new Date(`${key}T12:00:00`).toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); } catch (error) { return key; }
@@ -4976,14 +5293,15 @@ const QuoteForm = {
         const bullets = [
             `• ${String(data.product).trim()}: ${Number(data.amount)} stuks`,
             data.date ? `• Nodig op: ${this.dateText(data.date)}` : "",
-            notes ? `• Toelichting: ${notes}` : ""
+            notes ? `• Toelichting: ${notes}` : "",
+            this.file ? `• Bestand: ${this.file.name} (stuur ik hierna mee)` : ""
         ].filter(Boolean);
         return [first ? `Hallo ${first},` : "Hallo,", "", "Ik wil graag een offerte voor:", ...bullets, "", name ? `Groet,\n${name}` : "Alvast bedankt!"].join("\n");
     },
     send(via) {
         const form = $("#quote-form");
         if (!form) return;
-        const data = Object.fromEntries(new FormData(form)), error = $("#quote-error");
+        const data = this.values(form), error = $("#quote-error");
         this.draft = data;
         const product = String(data.product || "").trim(), amount = Number(data.amount);
         const problem = !product ? ["Kies wat je wilt laten maken.", $('[name="product"]', form)]
@@ -4996,10 +5314,67 @@ const QuoteForm = {
         }
         error.hidden = true;
         const config = state.config, { whatsapp, mail } = this.channels(config), text = this.message(config, data);
-        if (via === "mail" && mail) location.href = `mailto:${mail}?subject=${encodeURIComponent(`Offerteaanvraag: ${product}`)}&body=${encodeURIComponent(text)}`;
-        else if (whatsapp) window.open(`https://wa.me/${whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
-        else if (mail) location.href = `mailto:${mail}?subject=${encodeURIComponent(`Offerteaanvraag: ${product}`)}&body=${encodeURIComponent(text)}`;
+        const channel = via === "mail" && mail ? "mail" : whatsapp ? "whatsapp" : mail ? "mail" : "";
+        if (!channel) return;
+        if (channel === "mail") location.href = `mailto:${mail}?subject=${encodeURIComponent(`Offerteaanvraag: ${product}`)}&body=${encodeURIComponent(text)}`;
+        else window.open(`https://wa.me/${whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+        Stats.track(`Offerte verstuurd (${channel === "mail" ? "e-mail" : "WhatsApp"})`);
+        if (this.file) { this.step(channel); return; }
         toast("Je aanvraag staat klaar. Vergeet niet op versturen te tikken.", { duration: 4200 });
+    },
+    /* Stap 2: het bestand. Een site kan zelf geen bijlage in WhatsApp of een mail zetten. Op een telefoon kan het
+       wel via het deelmenu; het gesprek staat dan bovenaan, want daar ging de aanvraag net heen. */
+    step(channel) {
+        const form = $("#quote-form");
+        if (!form || !this.file) return;
+        const config = state.config, mail = this.channels(config).mail, who = config.profile.firstName.trim() || displayName(config);
+        let share = false;
+        try { share = !!(navigator.canShare && navigator.share && navigator.canShare({ files: [this.file] })); } catch (error) { share = false; }
+        const clip = `<span class="quote-step__clip">${icon("paperclip")}</span>`;
+        const how = channel === "whatsapp"
+            ? share
+                ? `<p>Tik op de knop, kies <strong>WhatsApp</strong> en dan het gesprek met <strong>${esc(who)}</strong>. Dat staat bovenaan: je stuurde net je aanvraag.</p>
+                   <button type="button" class="btn btn--primary btn--block" data-action="quote-share-file">${icon("paperclip")}Ontwerp versturen</button>`
+                : `<p>Stuur het bestand in hetzelfde WhatsApp-gesprek: tik op de paperclip ${clip} en kies je bestand. Op een computer kun je het ook in het gesprek slepen.</p>`
+            : `<p>Voeg het bestand als bijlage toe aan de mail die nu openstaat (de paperclip ${clip}) en verstuur hem.</p>`;
+        const big = this.file.size > 16 * 1048576 && mail
+            ? `<p class="field__hint">Groter dan 16 MB? Stuur het dan via <a href="https://wetransfer.com/" target="_blank" rel="noopener noreferrer">WeTransfer</a> naar ${esc(mail)}.</p>`
+            : "";
+        const old = $("#quote-step");
+        if (old) old.remove();
+        form.hidden = true;
+        form.insertAdjacentHTML("afterend", `
+            <div class="quote-step" id="quote-step">
+                <p class="quote-step__badge">${icon("check")}Je aanvraag staat klaar</p>
+                <h3 class="quote-step__title" tabindex="-1">Stap 2: stuur je ontwerp mee</h3>
+                <div class="filepick__chosen">${this.fileHtml(false)}</div>
+                ${how}
+                ${big}
+                <div class="stack">
+                    <button type="button" class="btn ${share && channel === "whatsapp" ? "btn--soft" : "btn--primary"} btn--block" data-action="close-sheet">Klaar</button>
+                    <button type="button" class="btn btn--ghost btn--sm" data-action="quote-back">Terug naar het formulier</button>
+                </div>
+            </div>`);
+        const title = $("#quote-step .quote-step__title");
+        if (title) title.focus();
+        toast("Je aanvraag staat klaar. Vergeet niet op versturen te tikken.", { duration: 4200 });
+    },
+    back() {
+        const step = $("#quote-step"), form = $("#quote-form");
+        if (step) step.remove();
+        if (!form) return;
+        form.hidden = false;
+        const submit = $("[data-via]", form);
+        if (submit) submit.focus();
+    },
+    async shareFile() {
+        if (!this.file) return;
+        try {
+            await navigator.share({ files: [this.file], text: "Mijn ontwerp bij de offerteaanvraag" });
+            Stats.track("Ontwerp gedeeld");
+        } catch (error) {
+            if (error && error.name !== "AbortError") toast("Delen lukt hier niet. Stuur het bestand via de paperclip in WhatsApp.", { tone: "error", duration: 4600 });
+        }
     }
 };
 
@@ -5080,6 +5455,7 @@ const SaveFlow = {
    ========================================================================== */
 const TABS = [
     { id: "profile", label: "Profiel", icon: "user", target: "#sec-hero" },
+    { id: "notice", label: "Aankondiging", icon: "megaphone", target: "#slot-notice" },
     { id: "style", label: "Stijl", icon: "palette", target: "#sec-hero" },
     { id: "contact", label: "Contact", icon: "phone", target: "#slot-quick" },
     { id: "hours", label: "Tijden", icon: "clock", target: "#slot-hours" },
@@ -5105,6 +5481,17 @@ const sameColor = (a, b) => Color.hex(Color.parse(a)) === Color.hex(Color.parse(
 const imageNode = (target) => (target === "background" ? state.config.theme.background : state.config.profile[target]);
 const imagePath = (target) => (target === "background" ? "theme.background" : `profile.${target}`);
 const LOCAL_NOTE = "Opslaan bewaart de kaart alleen in deze browser. Exporteer de config om hem voor iedereen te publiceren.";
+/* Wat de kaart met een aankondiging doet, in gewone woorden, met een kleur: live, plan, off of warn */
+function noticeStatus(item, today) {
+    if (item.active === false) return ["Verborgen met het oogje", "off"];
+    if (!item.text.trim()) return ["Nog geen tekst", "off"];
+    if (item.from && item.to && item.to < item.from) return ["De einddatum ligt vóór de begindatum", "warn"];
+    if (item.to && item.to < today) return ["Afgelopen", "off"];
+    if (item.from && item.from > today) return [`Gepland vanaf ${DateKey.label(item.from)}`, "plan"];
+    const shown = currentNotice(state.config, today);
+    if (shown && shown !== item) return ["Wacht: er staat al een andere op de kaart", "plan"];
+    return [item.to ? `Nu op de kaart, t/m ${DateKey.label(item.to)}` : "Nu op de kaart", "live"];
+}
 
 /* Verkleint een gekozen afbeelding in de browser tot een compacte data-URL (geen server nodig). */
 async function compressImage(file, { maxSize, maxBytes, keepAlpha }) {
@@ -5223,6 +5610,24 @@ const Field = {
                 <span class="field__hint">Een klik op de ${what} zet hem groot in beeld, met deze knop eronder.</span>
             </label>
             ${node.link === "custom" ? Field.text(`profile.${kind}.linkUrl`, "Eigen link", { type: "url", max: 2000, placeholder: "https://…" }) : ""}`;
+    },
+    /* Omslag: klik op het belangrijkste deel van de foto; dat blijft op elk scherm in beeld */
+    focusPick() {
+        const cover = state.config.profile.cover, src = safeImg(cover.base64) || safeImg(cover.url);
+        if (!src) return "";
+        return `
+            <div class="field">
+                <span class="field__label" id="focuspick-label">Uitsnede</span>
+                <button type="button" class="focuspick" data-action="cover-focus" aria-labelledby="focuspick-label" aria-describedby="focuspick-hint">
+                    <img src="${esc(src)}" alt="">
+                    <span class="focuspick__dot" style="left:${cover.focusX}%;top:${cover.focusY}%"></span>
+                </button>
+                <span class="field__hint" id="focuspick-hint">Klik op het belangrijkste deel van de foto: dat blijft op elk scherm in beeld. Of gebruik de schuifjes.</span>
+            </div>
+            <div class="grid2">
+                ${Field.range("profile.cover.focusX", "Links – rechts", { unit: "%" })}
+                ${Field.range("profile.cover.focusY", "Boven – onder", { unit: "%" })}
+            </div>`;
     },
     image(target, label, shape) {
         const node = imageNode(target);
@@ -5442,9 +5847,19 @@ const Editor = {
                     <legend>Omslagafbeelding</legend>
                     ${Field.image("cover", "Kies omslag", "cover")}
                     ${Field.text("profile.cover.url", "Of een afbeeldings-URL", { type: "url", placeholder: "https://…", max: 2000, hint: "Op een computer loopt de omslag over de hele breedte; kies dus een brede foto. Geen omslag? Dan tekent de kaart inktvlakken in je merkkleuren." })}
+                    ${Field.focusPick()}
                     <div class="eyes">${Field.eye("visible.cover", "Omslagfoto op de kaart")}</div>
                     ${Field.linkTarget("cover")}
                 </fieldset>`;
+        },
+
+        notice() {
+            const items = state.config.announcements, today = Hours.now(state.config.hours.timezone).date;
+            return `
+                <p class="panel__lead">Een opvallend label bovenaan je kaart, voor een actie, vakantie of nieuws. Met een begin- en einddatum verschijnt en verdwijnt het vanzelf. Staan er meer klaar, dan toont de kaart de eerste die geldt.</p>
+                ${items.length ? `<ol class="list" data-list="announcements">${items.map((item, i) => this.noticeItem(item, i, today)).join("")}</ol>` : '<p class="empty">Nog geen aankondiging. Voeg er een toe, of plan er alvast een voor later.</p>'}
+                <button type="button" class="btn btn--soft btn--block" data-action="list-add" data-list="announcements">${icon("plus")}Aankondiging toevoegen</button>
+                <p class="field__hint">Tip: zet een vakantie ook bij <strong>Tijden</strong>. Dan staat de kaart die dagen vanzelf op gesloten.</p>`;
         },
 
         style() {
@@ -5658,6 +6073,16 @@ const Editor = {
                 ${Field.toggle("options.cookieNotice", "Toon de cookiemelding", "Na 14 seconden, één keer per bezoeker. De kaart plaatst geen tracking-cookies.")}
                 <div class="eyes">${Field.eye("visible.handoff", "QR-code onder de kaart (computer)")}</div>
                 <fieldset class="fieldset">
+                    <legend>Statistiek (zonder cookies)</legend>
+                    <p class="field__hint">Zie hoe vaak je kaart bekeken wordt en waarop mensen tikken: WhatsApp, bellen, offerte, social media. Anoniem en zonder cookies. Tijdens het bewerken, en bij bezoekers die ‘niet volgen’ aan hebben, telt hij niet. Werkt na opslaan en opnieuw laden.</p>
+                    <label class="field">
+                        <span class="field__label">Dienst</span>
+                        <select class="select" data-path="stats.provider">${[["", "Uit"], ["goatcounter", "GoatCounter (gratis)"], ["umami", "Umami Cloud (gratis tot 100.000 per maand)"]].map(([value, text]) => `<option value="${value}"${state.config.stats.provider === value ? " selected" : ""}>${text}</option>`).join("")}</select>
+                    </label>
+                    ${state.config.stats.provider === "goatcounter" ? Field.text("stats.site", "Je GoatCounter-code", { max: 200, placeholder: "funbedrukkingen", hint: "Maak een gratis account op goatcounter.com. De code is het eerste deel van je adres: <strong>code</strong>.goatcounter.com." }) : ""}
+                    ${state.config.stats.provider === "umami" ? Field.text("stats.site", "Website-ID", { max: 200, placeholder: "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx", hint: "Maak een gratis account op umami.is, voeg je website toe en kopieer de website-ID." }) : ""}
+                </fieldset>
+                <fieldset class="fieldset">
                     <legend>Configuratie</legend>
                     <p class="field__hint">${StorageAdapter.isLocal ? LOCAL_NOTE : "Maak een reservekopie of zet deze kaart over naar een ander profiel."}</p>
                     <div class="stack">
@@ -5667,6 +6092,61 @@ const Editor = {
                     </div>
                 </fieldset>`;
         }
+    },
+
+    noticeItem(item, i, today) {
+        const [status, tone] = noticeStatus(item, today);
+        const options = [["", "Niets (alleen tekst)"], ["quote", "Opent het offerteformulier"], ["website", "Naar de website"], ["custom", "Naar een eigen link"]];
+        return `
+            <li class="item item--notice${item.active === false ? " is-off" : ""}">
+                <div class="item__bar">
+                    <button type="button" class="item__grip" data-grip aria-label="Verplaats aankondiging ${i + 1}: sleep of gebruik de pijltjestoetsen">${icon("dots-six-vertical")}</button>
+                    <input class="input" type="text" data-path="announcements.${i}.text" value="${esc(item.text)}" maxlength="120" placeholder="Bijv. Kerstactie: 10% op relatiegeschenken" aria-label="Tekst van aankondiging ${i + 1}" autocomplete="off">
+                    <button type="button" class="item__star item__eye" data-action="item-active" data-list="announcements" data-index="${i}" aria-pressed="${item.active !== false}" aria-label="Aankondiging ${i + 1} tonen op de kaart" title="${item.active !== false ? "Staat aan" : "Staat uit"}">${icon(item.active !== false ? "eye" : "eye-slash")}</button>
+                    <button type="button" class="item__del" data-action="item-remove" data-list="announcements" data-index="${i}" aria-label="Verwijder aankondiging ${i + 1}">${icon("trash")}</button>
+                </div>
+                <div class="notice-edit">
+                    <div class="exrow__dates">
+                        <label class="field"><span class="field__label">Vanaf</span><input class="input" type="date" data-path="announcements.${i}.from" value="${esc(item.from)}"></label>
+                        <label class="field"><span class="field__label">Tot en met</span><input class="input" type="date" data-path="announcements.${i}.to" value="${esc(item.to)}"></label>
+                    </div>
+                    <label class="field"><span class="field__label">Bij een klik</span><select class="select" data-path="announcements.${i}.link">${options.map(([value, text]) => `<option value="${value}"${item.link === value ? " selected" : ""}>${text}</option>`).join("")}</select></label>
+                    ${item.link === "custom" ? Field.text(`announcements.${i}.linkUrl`, "Link", { type: "url", max: 2000, placeholder: "https://…" }) : ""}
+                    <span class="chip chip--${tone}" data-chip>${status}</span>
+                </div>
+            </li>`;
+    },
+
+    /* De statusregels bijwerken zonder het paneel te vervangen (de cursor blijft staan) */
+    noticeChips() {
+        const today = Hours.now(state.config.hours.timezone).date;
+        $$('[data-list="announcements"] > .item', this.el).forEach((node, i) => {
+            const item = state.config.announcements[i], chip = $("[data-chip]", node);
+            if (!item || !chip) return;
+            const [text, tone] = noticeStatus(item, today);
+            chip.textContent = text;
+            chip.className = `chip chip--${tone}`;
+        });
+    },
+
+    /* Uitsnede van de omslag: klik op de foto zet het middelpunt */
+    setFocus(button, event) {
+        const image = $("img", button);
+        if (!image || !event || event.detail === 0) return;   // toetsenbord: de schuifjes eronder
+        const rect = image.getBoundingClientRect(), cover = state.config.profile.cover;
+        cover.focusX = clamp(Math.round(((event.clientX - rect.left) / rect.width) * 100), 0, 100);
+        cover.focusY = clamp(Math.round(((event.clientY - rect.top) / rect.height) * 100), 0, 100);
+        this.syncFocus();
+        this.changed("profile.cover.focusX");
+    },
+    syncFocus() {
+        const cover = state.config.profile.cover, dot = $(".focuspick__dot", this.el);
+        if (dot) { dot.style.left = `${cover.focusX}%`; dot.style.top = `${cover.focusY}%`; }
+        ["focusX", "focusY"].forEach((key) => {
+            const path = `profile.cover.${key}`;
+            $$(`input[data-path="${path}"]`, this.el).forEach((input) => { if (Number(input.value) !== cover[key]) input.value = cover[key]; });
+            $$(`[data-echo="${path}"]`, this.el).forEach((node) => { node.textContent = cover[key]; });
+        });
     },
 
     photoItem(item, i) {
@@ -5768,6 +6248,9 @@ const Editor = {
         if (exRow && input.type === "checkbox") exRow.classList.toggle("is-closed", value);
         if (/^socials\.\d+\.platform$/.test(path)) this.renderPanel();   // labels van de knoppen in deze rij
         if (/^profile\.(photo|cover)\.link$/.test(path)) this.renderPanel();   // veld voor een eigen link erbij of weg
+        if (/^announcements\.\d+\.link$/.test(path) || path === "stats.provider") this.renderPanel();   // velden erbij of weg
+        else if (/^announcements\.\d+\./.test(path)) this.noticeChips();
+        if (/^profile\.cover\.focus[XY]$/.test(path)) this.syncFocus();
         if (/^gallery\.\d+\.url$/.test(path)) {   // voorbeeldje bij een foto via een adres
             const thumb = $(".photo-thumb", input.closest(".item")), src = safeImg(value);
             if (thumb) thumb.innerHTML = src ? `<img src="${esc(src)}" alt="">` : icon("image");
@@ -5863,7 +6346,10 @@ const Editor = {
     },
 
     add(listName) {
-        if (listName === "links") {
+        if (listName === "announcements") {
+            if (state.config.announcements.length >= 12) { toast("Er passen maximaal 12 aankondigingen in de lijst.", { tone: "error" }); return; }
+            state.config.announcements.push({ id: uid(), text: "", from: Hours.now(state.config.hours.timezone).date, to: "", link: "", linkUrl: "", active: true });
+        } else if (listName === "links") {
             const link = { id: uid(), title: "Nieuwe link", subtitle: "", icon: "link", url: "", featured: false, popover: false, quote: false };
             state.config.links.push(link);
             this.openItem = link.id;
@@ -5881,7 +6367,8 @@ const Editor = {
         this.renderPanel();
         this.changed(listName);
         const index = state.config[listName].length - 1;
-        const field = $(listName === "socials" || listName === "gallery" ? `[data-path="${listName}.${index}.url"]` : `[data-path="${listName}.${index}.title"]`, this.el);
+        const key = listName === "socials" || listName === "gallery" ? "url" : listName === "announcements" ? "text" : "title";
+        const field = $(`[data-path="${listName}.${index}.${key}"]`, this.el);
         if (field) { field.focus(); field.select(); }
     },
 
@@ -5929,6 +6416,7 @@ const Editor = {
             const node = imageNode(target);
             node.base64 = result.dataUrl;
             node.url = "";
+            if (target === "cover") { node.focusX = 50; node.focusY = 50; }
             if (photo) node.fit = result.transparent ? "contain" : "cover";   // logo met doorzichtige rand past, een foto vult
             if (backdrop) node.mode = "photo";
             this.renderPanel();
@@ -6045,6 +6533,10 @@ const actions = {
     "quote": (el) => QuoteForm.open(el.dataset.id),
     "install": () => Install.run(),
     "cookies-ok": () => Cookies.accept(),
+    "qr-logo": (el) => { ShareSheet.logo = el.checked; ShareSheet.renderQr(); },
+    "quote-file-clear": () => QuoteForm.clearFile(),
+    "quote-share-file": () => QuoteForm.shareFile(),
+    "quote-back": () => QuoteForm.back(),
     "copy": async (el) => {
         if (!(await copyText(el.dataset.copy))) { toast("Kopiëren lukt niet in deze browser.", { tone: "error" }); return; }
         toast(`${el.dataset.label} gekopieerd`);
@@ -6078,6 +6570,7 @@ const actions = {
     "contact-qr": () => ShareSheet.open("contact"),
 
     /* editor */
+    "cover-focus": (el, event) => Editor.setFocus(el, event),
     "editor-close": () => Editor.requestClose(),
     "editor-peek": (el) => {
         const peek = document.body.classList.toggle("is-peek");
@@ -6208,6 +6701,7 @@ async function init() {
     QuickPop.bind();
     ShareHover.bind();
     Handoff.start();
+    Stats.start();
     Cookies.start();
     VCard.preparePhoto();
     if (loaded.error) toast("De opgeslagen versie kon niet worden geladen. Je ziet de standaardkaart.", { tone: "error", duration: 5200 });
