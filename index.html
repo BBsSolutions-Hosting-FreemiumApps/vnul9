@@ -1149,7 +1149,7 @@ a.row__main { transition: background .2s; }
 .seg {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: 1fr;
+    grid-auto-columns: minmax(0, 1fr);   /* nooit breder dan het scherm */
     gap: 2px;
     padding: 3px;
     border-radius: var(--r-ctrl);
@@ -1497,6 +1497,7 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
 .editor__body {
     flex: 1;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);   /* een lange knop of tekst maakt het paneel nooit breder dan het scherm */
     grid-auto-rows: max-content;   /* elke rij zo hoog als zijn inhoud: een schakelaar met lange uitleg liep anders over de regels ernaast */
     gap: 14px;
     align-content: start;
@@ -1775,6 +1776,11 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
         transform: translateY(104%);
     }
     .editor__grab { display: grid; place-items: center; flex: none; height: 16px; }
+    /* Nooit opzij schuiven: de tabbladen lopen door op een volgende regel en vullen elke regel */
+    .tabs { flex-wrap: wrap; overflow: visible; gap: 6px; padding: 2px 12px 10px; -webkit-mask-image: none; mask-image: none; }
+    .tab { flex: 1 1 auto; justify-content: center; min-height: 34px; padding: 0 10px 0 8px; font-size: .8125rem; }
+    .tab .ico { font-size: 1rem; }
+    .tabs > :last-child { margin-right: 0; }
     .editor__grab::before { content: ""; width: 42px; height: 5px; margin-top: 8px; border-radius: 3px; background: rgb(var(--fg) / .28); }
     .editor__head { padding-top: 8px; }
     .editor__state { display: none; }
@@ -1801,6 +1807,20 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
     100% { outline-color: transparent; }
 }
 [id^="slot-"], #sec-hero { scroll-margin-top: 18px; }
+
+/* Smalle telefoon: knoppen, kleurcombinaties en lettertypes passen altijd binnen het scherm,
+   ook met de grootste tekst (A++). Zo hoeft er in de editor nooit opzij geschoven te worden. */
+@media (max-width: 420px) {
+    .editor .seg__btn { flex-wrap: wrap; align-content: center; row-gap: 2px; min-width: 0; padding: 4px; font-size: .8125rem; }   /* icoon boven de tekst als het er niet naast past */
+    .editor .btn { white-space: normal; text-align: center; }
+    .combos { grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr)); }
+    .fonts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .font-option { min-width: 0; padding: 10px; }
+    .editor__actions > .btn--primary { min-width: 0; padding: 0 10px; }
+}
+@media (max-width: 360px) {
+    .editor__actions .editor__data .btn { width: 40px; }
+}
 
 /* ---------- 10. TOASTS EN TELEFOON-CHIP ---------- */
 .toasts {
@@ -2073,12 +2093,11 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
     /* Links: QR-vak onder de opslaan-knop, social media onderaan.
        Rechts: contactknoppen onderaan, op één lijn met de social media. */
     /* even hoog als de rij contactknoppen (31 px rand, opvulling en tussenruimte + icoon en label in rem), dus bij elke lettergrootte op één lijn */
-    html[data-desktop="landscape"] .cta { margin-bottom: auto; }
     /* In de kolommen geldt de volgorde van de HTML. Rechts: links, Handige links, openingstijden,
-       KvK, Ons werk en onderaan de contactknoppen. Links: logo en naam, opslaan, en onderaan
-       de review direct boven de social media. */
+       KvK, Ons werk en onderaan de contactknoppen. Links: logo en naam, opslaan, direct daaronder
+       de review, en onderaan de social media. */
     html[data-desktop="landscape"] .card__col > * { order: 0; }
-    html[data-desktop="landscape"] .socials { min-height: calc(31px + var(--round, 2.625rem) + 1.05rem); align-items: center; }
+    html[data-desktop="landscape"] .socials { margin-top: auto; min-height: calc(31px + var(--round, 2.625rem) + 1.05rem); align-items: center; }
     html[data-desktop="landscape"] .quick-wrap { order: 1; margin-top: auto; }
 
     /* Die contactknoppen staan nu onderaan: hun popover opent omhoog */
@@ -2165,6 +2184,14 @@ html:not([data-card-style="bento"]) :is(.link__go, .more__caret) { position: abs
 @media (hover: hover) and (pointer: fine) {
     html:not([data-card-style="bento"]) :is(.link__text, .more__text) { text-align: center; }
 }
+/* Computer (ronde 16): de iconen staan in één kolom, zo ver naar rechts dat links van het icoon evenveel
+   ruimte is als rechts na de langste tekst. Alle tekst staat in het midden van één gezamenlijke kolom.
+   De maten (inspringen en tekstbreedte) rekent Align.rows uit; rows-measure is alleen even voor het meten. */
+.card.rows-col :is(.link__text, .more__text) { flex: none; }
+.card.rows-col .more__link { position: relative; padding-right: 10px; }
+.card.rows-col .more__go { position: absolute; top: 50%; right: 16px; margin-top: -.5em; }
+.card.rows-measure :is(.link__text, .more__text) { width: auto !important; margin-left: 0 !important; }
+.card.rows-measure :is(.link__title, .link__sub, .more__label, .more__count, .more__title, .more__sub) { white-space: nowrap; }
 
 /* Minder beweging gevraagd: geen zweven, kantelen of opkomen */
 @media (prefers-reduced-motion: reduce) {
@@ -4279,10 +4306,68 @@ const Align = {
         if (value) card.style.setProperty("--round-max", value);
         else card.style.removeProperty("--round-max");
     },
+    /* Computer (muis): de iconen van de knoppen (links, Handige links en de websites daarin) staan in één
+       kolom, zo ver naar rechts dat links van het icoon evenveel ruimte is als rechts na de langste tekst.
+       Alle tekst staat in het midden van één gezamenlijke tekstkolom. Op een telefoon (aanraken) blijft het
+       icoon links met de tekst er direct achter. Gemeten in lay-outpixels, dus los van het kantelen. */
+    fine: window.matchMedia ? window.matchMedia("(hover: hover) and (pointer: fine)") : null,
+    rows(card) {
+        const all = $$("#slot-links .link, #slot-more .more__head, #slot-more .more__link");
+        const rows = all.filter((row) => row.getClientRects().length);
+        const parts = (row) => [row.querySelector(".link__ico, .more__badge, .more__ico"), row.querySelector(".link__text, .more__text")];
+        const on = !!(this.fine && this.fine.matches) && document.documentElement.dataset.cardStyle !== "bento" && rows.length > 0 && rows.every((row) => parts(row).every(Boolean));
+        if (!on) {
+            card.classList.remove("rows-col");
+            all.forEach((row) => {
+                row.style.removeProperty("padding-left");
+                const text = parts(row)[1];
+                if (text) { text.style.removeProperty("width"); text.style.removeProperty("margin-left"); }
+            });
+            return;
+        }
+        card.classList.add("rows-col", "rows-measure");
+        const natural = Math.max(...rows.map((row) => Math.ceil(parts(row)[1].getBoundingClientRect().width / this.scale(row)) + 1));
+        card.classList.remove("rows-measure");
+        const GAP = 12, SIDE = 48;   /* SIDE: minstens de ruimte van het pijltje rechts, links net zoveel */
+        const column = Math.max(...rows.map((row) => parts(row)[0].offsetWidth));
+        const tileW = Math.min(...rows.map((row) => (row.closest(".more") || row).offsetWidth));
+        const px = (value) => `${Math.round(value * 100) / 100}px`;
+        const set = (el, prop, value) => { if (el.style.getPropertyValue(prop) !== px(value)) el.style.setProperty(prop, px(value)); };
+        const place = (textW) => {
+            const side = Math.max(SIDE, Math.round((tileW - column - GAP - textW) / 2));
+            rows.forEach((row) => {
+                const tile = row.closest(".more") || row;
+                const [ico, text] = parts(row);
+                /* de websites in Handige links staan iets ingesprongen: hun icoon komt toch in dezelfde kolom */
+                const offset = tile === row ? 0 : Math.round((row.getBoundingClientRect().left - tile.getBoundingClientRect().left) / this.scale(row));
+                const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+                set(row, "padding-left", side + (column - ico.offsetWidth) / 2 - offset - row.clientLeft);
+                set(text, "width", textW);
+                set(text, "margin-left", (column - ico.offsetWidth) / 2 + GAP - gap);
+            });
+        };
+        const textW = Math.max(40, Math.min(natural, tileW - 2 * SIDE - column - GAP));
+        place(textW);
+        /* Loopt een lange tekst over twee regels, dan is de langste regel smaller dan de kolom: maak de kolom
+           zo breed als die regel, zodat links van het icoon weer evenveel ruimte is als rechts na de tekst */
+        const widest = Math.max(...rows.map((row) => Math.max(0, ...Array.from(parts(row)[1].children).map((line) => {
+            const range = document.createRange();
+            range.selectNodeContents(line);
+            return range.getBoundingClientRect().width / this.scale(row);
+        }))));
+        if (widest > 0 && Math.ceil(widest) + 1 < textW) place(Math.ceil(widest) + 1);
+    },
+    /* de kaart kantelt met de muis mee: schermmaten terugrekenen naar lay-outpixels */
+    scale(node) {
+        const tile = node.closest(".more") || node;
+        const width = tile.getBoundingClientRect().width;
+        return width > 0 && tile.offsetWidth > 0 ? width / tile.offsetWidth : 1;
+    },
     apply() {
         const card = $("#card"), colA = $(".card__col--a"), colB = $(".card__col--b"), name = $("#slot-identity h1");
         if (!card || !colA || !colB) return;
         this.sizes(card);
+        this.rows(card);
         const columns = colA.getClientRects().length > 0;   // op een telefoon en in de brede indeling zijn de kolommen onzichtbaar
         if (!columns || !name || document.documentElement.dataset.cardStyle === "bento") { card.style.removeProperty("--b-top"); return; }
         /* de bovenste regel rechts */
@@ -4624,6 +4709,7 @@ const Card = {
         /* De naam en "Nu open" blijven op één hoogte als de kaart van maat verandert (lettergrootte, venster, lettertype) */
         if ("ResizeObserver" in window) new ResizeObserver(() => Align.run()).observe(this.el);
         if (document.fonts) document.fonts.ready.then(() => Align.run());
+        if (Align.fine && Align.fine.addEventListener) Align.fine.addEventListener("change", () => Align.run());
         this.el.classList.add("is-entering");
         setTimeout(() => this.el.classList.remove("is-entering"), 2000);
     },
