@@ -890,6 +890,10 @@ a.row__main { transition: background .2s; }
     transition: background .2s, color .2s, transform .3s var(--spring);
 }
 .row__copy:active { transform: scale(.9); }
+/* Bedrijfsgegevens (KvK, btw, IBAN): in het midden, de kopieerknop rechts */
+.row--fact { position: relative; padding-inline: 52px; }
+.row--fact .row__main { justify-content: center; text-align: center; }
+.row--fact .row__copy { position: absolute; top: 50%; right: 6px; margin-top: -22px; }
 .row__copy.is-copied { color: rgb(var(--ok-ink)); }
 @media (hover: hover) { .row__copy:hover { background: var(--tile-hover); color: rgb(var(--fg)); } }
 .row__extra { display: flex; flex-basis: 100%; flex-wrap: wrap; gap: 8px; padding: 0 8px 12px 58px; }
@@ -907,7 +911,7 @@ a.row__main { transition: background .2s; }
     transition: background .2s, border-color .2s;
 }
 @media (hover: hover) { .chip:hover { background: var(--tile-hover); border-color: rgb(var(--fg) / .5); } }
-.row--fact .row__main { padding-left: 14px; }
+.row--fact .row__main { padding-inline: 6px; }   /* gelijke ruimte links en rechts: de gegevens staan echt in het midden */
 .row--fact .row__text { font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* Ons werk: een rij van maximaal vier foto's, in het midden */
@@ -1714,14 +1718,21 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
 .editor__data .btn { padding: 0 6px; }
 .editor__note { display: flex; gap: 8px; font-size: .8125rem; line-height: 1.4; color: rgb(var(--faint)); }
 .editor__note .ico { margin-top: 2px; font-size: 1rem; }
+/* Volgorde van de contactknoppen in de editor */
+.item--order .item__bar { gap: 10px; padding: 6px 8px 6px 0; }
+.order__ico { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; color: #fff; font-size: 1.1rem; }
+.order__text { display: grid; flex: 1; min-width: 0; font-weight: 700; }
+.order__text small { font-size: .8125rem; font-weight: 400; color: rgb(var(--muted)); }
+.item--order.is-off .order__ico, .item--order.is-off .order__text { opacity: .5; }
+
 /* Aankondiging in de editor: tekst, datums, knop en een statusregel */
 .item--notice .item__bar { gap: 6px; padding: 6px 6px 6px 0; }
 .item--notice .item__bar .input { flex: 1; min-width: 0; }
 .notice-edit { display: grid; gap: 10px; padding: 2px 12px 12px 40px; }
-.chip { justify-self: start; display: inline-flex; align-items: center; min-height: 26px; padding: 3px 11px; border-radius: var(--r-pill); font-size: .8125rem; font-weight: 700; background: var(--tile); color: rgb(var(--muted)); }
-.chip--live { background: rgb(var(--ok) / .16); color: rgb(var(--ok-ink)); }
-.chip--plan { background: rgb(var(--p) / .16); color: rgb(var(--p-ink)); }
-.chip--warn { background: rgb(var(--bad) / .14); color: rgb(var(--bad-ink)); }
+.status-chip { justify-self: start; display: inline-flex; align-items: center; min-height: 26px; padding: 3px 11px; border-radius: var(--r-pill); font-size: .8125rem; font-weight: 700; background: var(--tile); color: rgb(var(--muted)); }
+.status-chip--live { background: rgb(var(--ok) / .16); color: rgb(var(--ok-ink)); }
+.status-chip--plan { background: rgb(var(--p) / .16); color: rgb(var(--p-ink)); }
+.status-chip--warn { background: rgb(var(--bad) / .14); color: rgb(var(--bad-ink)); }
 @media (max-width: 380px) { .notice-edit { padding-left: 12px; } }
 
 /* Uitsnede van de omslag kiezen: klik op de foto */
@@ -1829,10 +1840,19 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
 /* De kolommen zijn alleen voor de liggende indeling. Op een telefoon en in de brede indeling
    zijn ze onzichtbaar en staat alles onder elkaar, in dezelfde volgorde als altijd. */
 .card__col { display: contents; }
-/* Telefoon en brede indeling: na de links eerst Ons werk en de reviewknop, dan social media, dan de voet */
-.work, .reviews { order: 1; }
-.socials { order: 2; }
-.foot { order: 3; }
+/* Telefoon en brede indeling, van boven naar beneden: opslaan, contactknoppen, review, links, Handige links,
+   openingstijden, bedrijfsgegevens (KvK), Ons werk, social media, voet. Breed: de review onder de social media. */
+.card .hero { order: 0; }
+.card .cta { order: 1; }
+.card .quick-wrap { order: 2; }
+.card .reviews { order: 3; }
+.card .links { order: 4; }
+.card .more { order: 5; }
+.card .hours { order: 6; }
+.card .group { order: 7; }
+.card .work { order: 8; }
+.card .socials { order: 9; }
+.card .foot { order: 10; }
 .handoff { display: none; }
 .proof { container: kaart / inline-size; }
 @media (min-width: 1000px) {
@@ -2054,9 +2074,11 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
        Rechts: contactknoppen onderaan, op één lijn met de social media. */
     /* even hoog als de rij contactknoppen (31 px rand, opvulling en tussenruimte + icoon en label in rem), dus bij elke lettergrootte op één lijn */
     html[data-desktop="landscape"] .cta { margin-bottom: auto; }
-    html[data-desktop="landscape"] .reviews { order: -1; }   /* rechts bovenaan, boven de openingstijden */   /* werk, reviews en social media onderaan de kolom */
-    html[data-desktop="landscape"] .socials { order: 2; min-height: calc(31px + var(--round, 2.625rem) + 1.05rem); align-items: center; }
-    html[data-desktop="landscape"] .quick-wrap { order: 3; margin-top: auto; }
+    /* In de kolommen geldt de volgorde van de HTML. Rechts: review, links, Handige links, openingstijden,
+       KvK, Ons werk en onderaan de contactknoppen. Links: logo en naam, opslaan, social media. */
+    html[data-desktop="landscape"] .card__col > * { order: 0; }
+    html[data-desktop="landscape"] .socials { min-height: calc(31px + var(--round, 2.625rem) + 1.05rem); align-items: center; }
+    html[data-desktop="landscape"] .quick-wrap { order: 1; margin-top: auto; }
 
     /* Die contactknoppen staan nu onderaan: hun popover opent omhoog */
     html[data-desktop="landscape"] #qa-pop { top: auto; bottom: calc(100% + 12px); transform-origin: var(--ax, 50%) calc(100% + 12px); }
@@ -2077,6 +2099,7 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
 
     /* C. Breed: alles onder elkaar in één brede kolom; de omslag loopt vanzelf mee over de breedte */
     html[data-desktop="wide"] .cover--image { height: 190px; }
+    html[data-desktop="wide"] .card .reviews { order: 10; }   /* onder de social media */
 
 }
 
@@ -2329,7 +2352,8 @@ const DEFAULT_CONFIG = {
             "appleMapsUrl": ""
         },
         // De vier contactknoppen; false = tijdelijk verborgen (de gegevens blijven bewaard)
-        "buttons": { "call": true, "whatsapp": true, "mail": true, "route": true }
+        "buttons": { "call": true, "whatsapp": true, "mail": true, "route": true },
+        "order": ["call", "whatsapp", "mail", "route"]   // volgorde van de knoppen (in de editor: slepen)
     },
 
     // ── 4. OPENINGSTIJDEN ──────────────────────────────────────────────────
@@ -3082,7 +3106,9 @@ function normalizeConfig(raw) {
                 googleMapsUrl: str(address.googleMapsUrl, 2000),
                 appleMapsUrl: str(address.appleMapsUrl, 2000)
             },
-            buttons: Object.fromEntries(["call", "whatsapp", "mail", "route"].map((key) => [key, bool(obj(contact.buttons)[key], true)]))
+            buttons: Object.fromEntries(["call", "whatsapp", "mail", "route"].map((key) => [key, bool(obj(contact.buttons)[key], true)])),
+            /* volgorde: geldige sleutels uit de config, ontbrekende achteraan */
+            order: [...new Set([...list(contact.order).filter((key) => ["call", "whatsapp", "mail", "route"].includes(key)), "call", "whatsapp", "mail", "route"])]
         },
         hours: {
             show: bool(hours.show, false),
@@ -3763,10 +3789,8 @@ function quickItems(config) {
     const phone = digits(contact.phone), whatsapp = whatsappUrl(contact.whatsapp), mail = contact.email.address.trim();
     const mailHref = mail ? safeUrl(`mailto:${mail}${contact.email.subject ? `?subject=${encodeURIComponent(contact.email.subject)}` : ""}`) : "";
     const on = contact.buttons || {};   // tijdelijk verborgen knoppen (oogje in de editor)
-    if (phone && on.call !== false) list.push({ key: "call" });
-    if (whatsapp && on.whatsapp !== false) list.push({ key: "whatsapp" });
-    if (mailHref && on.mail !== false) list.push({ key: "mail" });
-    if ((contact.address.street || contact.address.city) && on.route !== false) list.push({ key: "route" });
+    const has = { call: !!phone, whatsapp: !!whatsapp, mail: !!mailHref, route: !!(contact.address.street || contact.address.city) };
+    (contact.order || ["call", "whatsapp", "mail", "route"]).forEach((key) => { if (has[key] && on[key] !== false) list.push({ key }); });
     return list.map((item) => {
         const meta = QUICK[item.key], rgb = Color.parse(meta.color);
         return { ...item, ...meta, rgb: Color.css(rgb), on: Color.css(Color.on(rgb)) };
@@ -4578,7 +4602,6 @@ const Card = {
                     <div class="hero__text" id="slot-identity" style="--i:2"></div>
                 </header>
                 <section class="cta" id="slot-cta" style="--i:3"></section>
-                <section class="work" id="slot-gallery" style="--i:8"></section>
                 <nav class="socials" id="slot-socials" aria-label="Social media" style="--i:9"></nav>
             </div>
             <div class="card__col card__col--b">
@@ -4588,9 +4611,10 @@ const Card = {
                     <div class="qa-pop" id="qa-pop" role="group" hidden></div>
                 </div>
                 <section class="links" id="slot-links" aria-label="Links" style="--i:5"></section>
-                <section class="hours" id="slot-hours" aria-label="Openingstijden" style="--i:6"></section>
-                <section class="more" id="slot-more" aria-label="Handige links" style="--i:7"></section>
+                <section class="more" id="slot-more" aria-label="Handige links" style="--i:6"></section>
+                <section class="hours" id="slot-hours" aria-label="Openingstijden" style="--i:7"></section>
                 <section class="group" id="slot-business" aria-label="Bedrijfsgegevens" style="--i:8"></section>
+                <section class="work" id="slot-gallery" style="--i:8"></section>
                 <footer class="foot" id="slot-foot" style="--i:10"></footer>
             </div>`;
         this.el.removeAttribute("aria-busy");
@@ -5929,8 +5953,8 @@ const Editor = {
             return `
                 <fieldset class="fieldset">
                     <legend>Knoppen op de kaart</legend>
-                    <p class="field__hint">Met het oogje zet je een knop tijdelijk uit. De gegevens blijven bewaard.</p>
-                    <div class="eyes">${[["call", "Bellen"], ["whatsapp", "WhatsApp"], ["mail", "Mail"], ["route", "Route"]].map(([key, label]) => Field.eye(`contact.buttons.${key}`, label)).join("")}</div>
+                    <p class="field__hint">Sleep aan de greep (of gebruik de pijltjestoetsen) om de volgorde te wijzigen, net als bij de socials. Met het oogje zet je een knop tijdelijk uit; de gegevens blijven bewaard.</p>
+                    <ol class="list" data-list="contact.order">${state.config.contact.order.map((key, i) => this.orderItem(key, i)).join("")}</ol>
                 </fieldset>
                 ${Field.text("contact.phone", "Telefoon", { type: "tel", placeholder: "+31612345678", max: 40, validate: "phone", hint: "Internationaal formaat: begin met + en de landcode." })}
                 <fieldset class="fieldset">
@@ -6118,7 +6142,7 @@ const Editor = {
                     </div>
                     <label class="field"><span class="field__label">Bij een klik</span><select class="select" data-path="announcements.${i}.link">${options.map(([value, text]) => `<option value="${value}"${item.link === value ? " selected" : ""}>${text}</option>`).join("")}</select></label>
                     ${item.link === "custom" ? Field.text(`announcements.${i}.linkUrl`, "Link", { type: "url", max: 2000, placeholder: "https://…" }) : ""}
-                    <span class="chip chip--${tone}" data-chip>${status}</span>
+                    <span class="status-chip status-chip--${tone}" data-chip>${status}</span>
                 </div>
             </li>`;
     },
@@ -6131,7 +6155,7 @@ const Editor = {
             if (!item || !chip) return;
             const [text, tone] = noticeStatus(item, today);
             chip.textContent = text;
-            chip.className = `chip chip--${tone}`;
+            chip.className = `status-chip status-chip--${tone}`;
         });
     },
 
@@ -6153,6 +6177,21 @@ const Editor = {
             $$(`input[data-path="${path}"]`, this.el).forEach((input) => { if (Number(input.value) !== cover[key]) input.value = cover[key]; });
             $$(`[data-echo="${path}"]`, this.el).forEach((node) => { node.textContent = cover[key]; });
         });
+    },
+
+    /* Een contactknop in de lijst: greep, icoon in de eigen kleur, naam en oogje */
+    orderItem(key) {
+        const meta = QUICK[key], c = state.config.contact, on = c.buttons[key] !== false, path = `contact.buttons.${key}`;
+        const has = { call: !!digits(c.phone), whatsapp: !!digits(c.whatsapp.number), mail: !!c.email.address.trim(), route: !!(c.address.street || c.address.city) }[key];
+        return `
+            <li class="item item--order${on ? "" : " is-off"}">
+                <div class="item__bar">
+                    <button type="button" class="item__grip" data-grip aria-label="Verplaats ${meta.label}: sleep of gebruik de pijltjestoetsen">${icon("dots-six-vertical")}</button>
+                    <span class="order__ico" style="background:${meta.color}" aria-hidden="true">${icon(meta.icon)}</span>
+                    <span class="order__text"><strong>${meta.label}</strong>${has ? "" : "<small>Nog niet ingevuld, dus niet op de kaart</small>"}</span>
+                    <button type="button" class="item__star item__eye" data-action="toggle-flag" data-path="${path}" aria-pressed="${on}" aria-label="${meta.label} op de kaart" title="${on ? "Staat op de kaart; klik om te verbergen" : "Verborgen; klik om te tonen"}">${icon(on ? "eye" : "eye-slash")}</button>
+                </div>
+            </li>`;
     },
 
     photoItem(item, i) {
@@ -6339,7 +6378,7 @@ const Editor = {
 
     /* ---------- lijsten ---------- */
     move(listName, from, step, refocus = false) {
-        const list = state.config[listName], to = from + step;
+        const list = getPath(state.config, listName), to = from + step;
         if (from < 0 || to < 0 || to >= list.length) return;
         list.splice(to, 0, list.splice(from, 1)[0]);
         this.renderPanel();
