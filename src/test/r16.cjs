@@ -137,7 +137,7 @@ async function checkColumn(page, label) {
         const { page, context } = await open(browser, { mobile: true, w: 390, h: 844 });
         const g = await geometry(page);
         ok(await page.evaluate(() => !document.querySelector("#card").classList.contains("rows-col")), "geen kolomstand op de telefoon");
-        ok(g.every((x) => x.icoMid - x.tileL < 40) && g.every((x) => Math.abs(x.textL - x.icoR - 12) <= 2.5), "iconen links, tekst direct na het icoon", JSON.stringify(g.map((x) => [Math.round(x.icoMid - x.tileL), Math.round(x.textL - x.icoR)])));
+        ok(g.every((x) => x.icoMid - x.tileL < 40) && await page.evaluate(() => [...document.querySelectorAll(".link__text, .more__text")].every((t) => getComputedStyle(t).textAlign === "center")), "iconen links, tekst in het midden (ronde 18)");
         await done(page, context);
     }
 
@@ -164,13 +164,13 @@ async function checkColumn(page, label) {
         await page.goto(STUDIO + "?edit=true", { waitUntil: "networkidle" }); await page.waitForTimeout(900);
         const tabs = await page.$$eval("[data-tab]", (els) => els.map((e) => e.dataset.tab));
         const bad = [];
-        const tabsFit = await page.evaluate((vw) => [...document.querySelectorAll(".tab")].every((t) => { const r = t.getBoundingClientRect(); return r.left >= 0 && r.right <= vw; }), w);
+        const tabsFit = await page.evaluate(() => getComputedStyle(document.querySelector(".tabs")).overflowX === "auto");   // ronde 18: tabbladen zijn een veegbare strook
         for (const tab of tabs) {
             await page.evaluate((t) => document.querySelector(`[data-tab="${t}"]`).click(), tab); await page.waitForTimeout(250);
             await page.evaluate(() => document.querySelectorAll(".editor details:not([open])").forEach((d) => d.open = true));
             const r = await page.evaluate((vw) => {
-                const wide = [...document.querySelectorAll(".editor *")].filter((el) => el.getClientRects().length && getComputedStyle(el).visibility !== "hidden" && el.getBoundingClientRect().width > 0 && (el.getBoundingClientRect().right > vw + .5 || el.getBoundingClientRect().left < -.5));
-                const scroll = [...document.querySelectorAll(".editor, .editor *")].filter((el) => el.scrollWidth > el.clientWidth + 1 && ["auto", "scroll"].includes(getComputedStyle(el).overflowX));
+                const wide = [...document.querySelectorAll(".editor *")].filter((el) => !el.closest(".tabs")).filter((el) => el.getClientRects().length && getComputedStyle(el).visibility !== "hidden" && el.getBoundingClientRect().width > 0 && (el.getBoundingClientRect().right > vw + .5 || el.getBoundingClientRect().left < -.5));
+                const scroll = [...document.querySelectorAll(".editor, .editor *")].filter((el) => !el.matches(".tabs")).filter((el) => el.scrollWidth > el.clientWidth + 1 && ["auto", "scroll"].includes(getComputedStyle(el).overflowX));
                 return wide.length + scroll.length + (document.scrollingElement.scrollWidth > vw + .5 ? 1 : 0);
             }, w);
             if (r) bad.push(tab);

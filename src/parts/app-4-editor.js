@@ -381,7 +381,7 @@ const Editor = {
                 </div>
                 ${Field.text("profile.company", "Bedrijfsnaam", { max: 80 })}
                 ${Field.text("profile.jobTitle", "Functietitel", { max: 80 })}
-                ${Field.text("profile.tagline", "Slogan", { max: 120 })}
+                ${Field.area("profile.tagline", "Slogan", { rows: 1, max: 120, hint: "Enter = nieuwe regel op de kaart" })}
                 <div class="eyes">${Field.eye("visible.tagline", "Slogan op de kaart")}</div>
                 ${Field.area("profile.bio", "Korte bio", { rows: 3, max: 400, hint: "Optioneel. Komt onder de slogan te staan." })}
                 <div class="eyes">${Field.eye("visible.bio", "Bio op de kaart")}</div>
