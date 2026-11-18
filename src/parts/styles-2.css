@@ -678,6 +678,10 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
 /* Bij bewerken schuift de kaart opzij (desktop) of omhoog (telefoon) */
 @media (min-width: 900px) {
     body.is-editing .stage { padding-right: calc(var(--editor-w) + 40px); }
+    /* Computer: alle tabbladen vast in beeld, op regels die elk de breedte vullen */
+    .tabs { flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+    .tab { flex: 1 1 auto; justify-content: center; }
+    .tabs > :last-child { margin-right: 0; }
 }
 @media (max-width: 899px) {
     .editor {
@@ -691,11 +695,9 @@ body.is-editing .editor { visibility: visible; transform: none; transition: tran
         transform: translateY(104%);
     }
     .editor__grab { display: grid; place-items: center; flex: none; height: 16px; }
-    /* Nooit opzij schuiven: de tabbladen lopen door op een volgende regel en vullen elke regel */
-    .tabs { flex-wrap: wrap; overflow: visible; gap: 6px; padding: 2px 12px 10px; -webkit-mask-image: none; mask-image: none; }
-    .tab { flex: 1 1 auto; justify-content: center; min-height: 34px; padding: 0 10px 0 8px; font-size: .8125rem; }
-    .tab .ico { font-size: 1rem; }
-    .tabs > :last-child { margin-right: 0; }
+    /* Telefoon: de tabbladen staan in één strook waar je met je vinger doorheen veegt */
+    .tabs { overscroll-behavior-x: contain; scroll-snap-type: x proximity; }
+    .tab { scroll-snap-align: start; }
     .editor__grab::before { content: ""; width: 42px; height: 5px; margin-top: 8px; border-radius: 3px; background: rgb(var(--fg) / .28); }
     .editor__head { padding-top: 8px; }
     .editor__state { display: none; }
@@ -1094,9 +1096,7 @@ html[data-text="2"] .quick { grid-template-columns: 1fr 1fr; }   /* het label bl
 html:not([data-card-style="bento"]) :is(.link, .more__head) { position: relative; justify-content: flex-start; padding-right: 44px; }
 html:not([data-card-style="bento"]) :is(.link__text, .more__text) { flex: 1; text-align: left; }
 html:not([data-card-style="bento"]) :is(.link__go, .more__caret) { position: absolute; top: 50%; right: 16px; margin-top: -.5em; }
-@media (hover: hover) and (pointer: fine) {
-    html:not([data-card-style="bento"]) :is(.link__text, .more__text) { text-align: center; }
-}
+html:not([data-card-style="bento"]) :is(.link__text, .more__text) { text-align: center; }   /* overal in het midden, ook op de telefoon */
 /* Computer (ronde 16): de iconen staan in één kolom, zo ver naar rechts dat links van het icoon evenveel
    ruimte is als rechts na de langste tekst. Alle tekst staat in het midden van één gezamenlijke kolom.
    De maten (inspringen en tekstbreedte) rekent Align.rows uit; rows-measure is alleen even voor het meten. */

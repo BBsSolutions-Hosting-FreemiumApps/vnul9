@@ -437,6 +437,7 @@ button.avatar { padding: 0; border: 0; cursor: zoom-in; }
     text-align: center;   /* ook netjes als de regel met grotere letters over twee regels loopt */
     text-wrap: balance;
 }
+.hero__tagline > span { white-space: pre-line; }   /* Enter in de editor = nieuwe regel */
 .hero__tagline .ico { font-size: 1.125em; color: rgb(var(--p-ink)); }
 .hero__bio {
     max-width: 36ch;
